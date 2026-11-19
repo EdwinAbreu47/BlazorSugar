@@ -1,6 +1,7 @@
 @namespace BlazorSugar.Components.Forms
 @typeparam TValue
 @inherits SugarComponentBase
+@implements IDisposable
 
 @{
     var isChecked = Group != null && Group.IsSelected(Value);
@@ -131,6 +132,22 @@
         SugarColor.Danger => "bg-danger",
         _ => "bg-accent"
     };
+
+    protected override void OnInitialized()
+    {
+        if (Group != null)
+        {
+            Group.OnSelectionChanged += StateHasChanged;
+        }
+    }
+
+    public void Dispose()
+    {
+        if (Group != null)
+        {
+            Group.OnSelectionChanged -= StateHasChanged;
+        }
+    }
 
     private async Task HandleChange(ChangeEventArgs e)
     {

@@ -51,6 +51,8 @@
         ? "flex flex-wrap items-center gap-3 sm:gap-4"
         : "flex flex-col gap-2.5";
 
+    public event Action? OnSelectionChanged;
+
     public async Task ToggleValueAsync(TValue val)
     {
         if (Disabled) return;
@@ -67,6 +69,7 @@
 
         Values = list;
         await ValuesChanged.InvokeAsync(list);
+        OnSelectionChanged?.Invoke();
         StateHasChanged();
     }
 
