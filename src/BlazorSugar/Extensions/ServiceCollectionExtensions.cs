@@ -11,6 +11,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddBlazorSugar(this IServiceCollection services)
     {
         services.AddScoped<ISugarThemeService, SugarThemeService>();
+        services.AddScoped<ISugarToastService, SugarToastService>();
         return services;
     }
 }

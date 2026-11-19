@@ -31,8 +31,8 @@
     <!-- ========================================== -->
     <div class="space-y-4">
         <div>
-            <h3 class="text-lg font-bold text-foreground">1. SugarModal (Diálogo Modal Centrado)</h3>
-            <p class="text-xs text-muted">Soporta escalas de tamaño (<code>Sm</code>, <code>Md</code>, <code>Lg</code>, <code>Xl</code>), cierre por clic en el fondo (<code>IsDismissable</code>) y ranuras <code>ChildContent</code> / <code>FooterContent</code>.</p>
+            <h3 class="text-lg font-bold text-foreground">1. SugarModal (Diálogo Modal Centrado con Animación Abrir/Cerrar)</h3>
+            <p class="text-xs text-muted">Soporta animación suave de entrada y salida (<code>sugar-modal-enter</code> y <code>sugar-modal-exit</code> con fundido de fondo <code>sugar-backdrop-enter/exit</code>), escalas de tamaño (<code>Sm</code>, <code>Md</code>, <code>Lg</code>, <code>Xl</code>), cierre por clic en el fondo (<code>IsDismissable</code>) y ranuras <code>ChildContent</code> / <code>FooterContent</code>.</p>
         </div>
 
         <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 shadow-surface flex flex-wrap items-center gap-3">
@@ -55,19 +55,22 @@
     <!-- ========================================== -->
     <div class="space-y-4">
         <div>
-            <h3 class="text-lg font-bold text-foreground">2. SugarDrawer (Panel Deslizante Lateral / Inferior)</h3>
-            <p class="text-xs text-muted">Panel deslizante configurable en 4 posiciones (<code>right</code>, <code>left</code>, <code>bottom</code>, <code>top</code>) con ancho personalizable, cuerpo con scroll independiente y pie fijo de acciones.</p>
+            <h3 class="text-lg font-bold text-foreground">2. SugarDrawer (Panel Deslizante con Animación en 4 Bordes)</h3>
+            <p class="text-xs text-muted">Panel deslizante con animación completa de entrada y salida configurable en las 4 posiciones (<code>right</code>, <code>left</code>, <code>bottom</code>, <code>top</code>), ancho personalizable, cuerpo con scroll independiente y pie de acciones.</p>
         </div>
 
         <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 shadow-surface flex flex-wrap items-center gap-3">
             <SugarButton Variant="SugarVariant.Primary" OnClick='() => OpenDrawerWithPlacement("right")'>
-                Abrir Drawer Derecha (Right)
+                Abrir Derecha (Right)
             </SugarButton>
             <SugarButton Variant="SugarVariant.Secondary" OnClick='() => OpenDrawerWithPlacement("left")'>
-                Abrir Drawer Izquierda (Left)
+                Abrir Izquierda (Left)
             </SugarButton>
             <SugarButton Variant="SugarVariant.Outline" OnClick='() => OpenDrawerWithPlacement("bottom")'>
-                Abrir Drawer Inferior (Bottom)
+                Abrir Inferior (Bottom)
+            </SugarButton>
+            <SugarButton Variant="SugarVariant.Ghost" OnClick='() => OpenDrawerWithPlacement("top")'>
+                Abrir Superior (Top)
             </SugarButton>
         </div>
 

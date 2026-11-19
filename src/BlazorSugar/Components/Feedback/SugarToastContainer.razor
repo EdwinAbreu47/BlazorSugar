@@ -1,0 +1,134 @@
+@namespace BlazorSugar.Components.Feedback
+@inherits SugarComponentBase
+@implements IDisposable
+@inject ISugarToastService ToastService
+
+@{
+    var toasts = ToastService.ActiveToasts;
+}
+
+@if (toasts.Count > 0)
+{
+    var grouped = toasts.GroupBy(t => t.Placement);
+
+    @foreach (var group in grouped)
+    {
+        var containerClass = GetContainerPlacementClass(group.Key);
+
+        <div class="@containerClass" role="region" aria-live="polite" aria-label="Notificaciones">
+            @foreach (var toast in group)
+            {
+                var animClass = GetToastAnimationClass(toast);
+
+                <div @key="toast.Id"
+                     class="pointer-events-auto w-full max-w-sm flex items-start gap-3 p-4 rounded-2xl bg-surface/95 backdrop-blur-md text-foreground border shadow-overlay border-border/90 overflow-hidden transition-all @animClass">
+
+                    <!-- Semantic Icon -->
+                    <div class="shrink-0 mt-0.5">
+                        @switch (toast.Color)
+                        {
+                            case SugarColor.Success:
+                                <div class="w-7 h-7 rounded-xl bg-success/15 border border-success/30 flex items-center justify-center text-success">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+                                break;
+                            case SugarColor.Warning:
+                                <div class="w-7 h-7 rounded-xl bg-warning/15 border border-warning/30 flex items-center justify-center text-warning">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                    </svg>
+                                </div>
+                                break;
+                            case SugarColor.Danger:
+                                <div class="w-7 h-7 rounded-xl bg-danger/15 border border-danger/30 flex items-center justify-center text-danger">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </div>
+                                break;
+                            default:
+                                <div class="w-7 h-7 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center text-accent">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                                break;
+                        }
+                    </div>
+
+                    <!-- Content -->
+                    <div class="grow min-w-0 pr-1">
+                        @if (!string.IsNullOrEmpty(toast.Title))
+                        {
+                            <h5 class="text-xs sm:text-sm font-bold text-foreground tracking-tight leading-snug">@toast.Title</h5>
+                        }
+                        @if (!string.IsNullOrEmpty(toast.Message))
+                        {
+                            <p class="text-xs text-muted mt-0.5 leading-relaxed break-words">@toast.Message</p>
+                        }
+                        @if (!string.IsNullOrEmpty(toast.ActionText) && toast.OnAction != null)
+                        {
+                            <button type="button"
+                                    class="mt-2 text-xs font-semibold text-accent hover:underline cursor-pointer"
+                                    @onclick="toast.OnAction">
+                                @toast.ActionText
+                            </button>
+                        }
+                    </div>
+
+                    <!-- Close Button -->
+                    <button type="button"
+                            aria-label="Cerrar notificación"
+                            class="shrink-0 w-6 h-6 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary flex items-center justify-center transition-colors cursor-pointer"
+                            @onclick="() => ToastService.CloseAsync(toast.Id)">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            }
+        </div>
+    }
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        ToastService.OnToastsChanged += HandleToastsChanged;
+    }
+
+    private void HandleToastsChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private static string GetContainerPlacementClass(SugarPlacement placement) => placement switch
+    {
+        SugarPlacement.TopLeft => "fixed top-5 left-5 z-[110] flex flex-col gap-2.5 pointer-events-none max-w-sm w-full",
+        SugarPlacement.TopCenter => "fixed top-5 left-1/2 -translate-x-1/2 z-[110] flex flex-col items-center gap-2.5 pointer-events-none max-w-md w-full",
+        SugarPlacement.BottomRight => "fixed bottom-5 right-5 z-[110] flex flex-col gap-2.5 pointer-events-none max-w-sm w-full",
+        SugarPlacement.BottomLeft => "fixed bottom-5 left-5 z-[110] flex flex-col gap-2.5 pointer-events-none max-w-sm w-full",
+        SugarPlacement.BottomCenter => "fixed bottom-5 left-1/2 -translate-x-1/2 z-[110] flex flex-col items-center gap-2.5 pointer-events-none max-w-md w-full",
+        _ => "fixed top-5 right-5 z-[110] flex flex-col gap-2.5 pointer-events-none max-w-sm w-full"
+    };
+
+    private static string GetToastAnimationClass(SugarToastModel toast)
+    {
+        return toast.Placement switch
+        {
+            SugarPlacement.TopLeft or SugarPlacement.BottomLeft =>
+                toast.IsClosing ? "sugar-toast-exit-left" : "sugar-toast-enter-left",
+            SugarPlacement.BottomRight or SugarPlacement.BottomCenter =>
+                toast.IsClosing ? "sugar-toast-exit-bottom" : "sugar-toast-enter-bottom",
+            _ =>
+                toast.IsClosing ? "sugar-toast-exit-top" : "sugar-toast-enter-top"
+        };
+    }
+
+    public void Dispose()
+    {
+        ToastService.OnToastsChanged -= HandleToastsChanged;
+    }
+}

@@ -42,7 +42,7 @@
             </div>
         }
 
-        <div class="grow">
+        <div class="grow min-w-0">
             @if (!string.IsNullOrEmpty(Title))
             {
                 <h5 class="font-semibold text-sm leading-snug">@Title</h5>
@@ -70,6 +70,13 @@
 
 @code {
     private bool _visible = true;
+    private bool _isClosing = false;
+
+    [Parameter]
+    public bool IsOpen { get; set; } = true;
+
+    [Parameter]
+    public EventCallback<bool> IsOpenChanged { get; set; }
 
     [Parameter]
     public string? Title { get; set; }
@@ -92,7 +99,21 @@
     [Parameter]
     public EventCallback OnClosed { get; set; }
 
+    protected override void OnParametersSet()
+    {
+        if (IsOpen && !_visible)
+        {
+            _visible = true;
+            _isClosing = false;
+        }
+        else if (!IsOpen && _visible && !_isClosing)
+        {
+            _ = Close();
+        }
+    }
+
     protected string ComputedClass => CssBuilder.Default("relative flex items-start p-4 border shadow-xs transition-all duration-150")
+        .AddClass(_isClosing ? "sugar-alert-exit" : "sugar-alert-enter")
         .AddClass(GetRadiusClass(Radius))
         .AddClass(GetColorStyle(Color))
         .AddClass(Class)
@@ -107,9 +128,20 @@
         _ => "bg-accent/10 border-accent/30 text-foreground"
     };
 
-    private async Task Close()
+    public async Task Close()
     {
+        if (_isClosing) return;
+
+        _isClosing = true;
+        IsOpen = false;
+        await IsOpenChanged.InvokeAsync(false);
+        StateHasChanged();
+
+        await Task.Delay(200);
+
         _visible = false;
+        _isClosing = false;
+        StateHasChanged();
         await OnClosed.InvokeAsync();
     }
 }

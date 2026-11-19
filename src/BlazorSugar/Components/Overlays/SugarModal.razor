@@ -1,18 +1,18 @@
 @namespace BlazorSugar.Components.Overlays
 @inherits SugarComponentBase
 
-@if (IsOpen)
+@if (_isRendered)
 {
     <div class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto p-4 sm:p-6"
          role="dialog"
          aria-modal="true"
          aria-labelledby="@(Id + "-title")">
 
-        <!-- Backdrop -->
-        <div class="fixed inset-0 bg-black/65 backdrop-blur-xs transition-opacity duration-200"
+        <!-- Backdrop with animated fade-in and fade-out -->
+        <div class="@ComputedBackdropClass"
              @onclick="HandleBackdropClick"></div>
 
-        <!-- Dialog Container -->
+        <!-- Dialog Container with animated scale-in and scale-out -->
         <div @ref="Element"
              id="@Id"
              class="@ComputedDialogClass"
@@ -60,6 +60,7 @@
 @code {
     [Parameter] public bool IsOpen { get; set; }
     [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+    [Parameter] public EventCallback OnClosed { get; set; }
     [Parameter] public string? Title { get; set; }
     [Parameter] public string? Subtitle { get; set; }
     [Parameter] public RenderFragment? HeaderContent { get; set; }
@@ -68,7 +69,28 @@
     [Parameter] public SugarRadius Radius { get; set; } = SugarRadius.Xl;
     [Parameter] public bool IsDismissable { get; set; } = true;
 
-    protected string ComputedDialogClass => CssBuilder.Default("relative z-10 w-full bg-surface text-surface-foreground border border-border/90 shadow-overlay overflow-hidden animate-in fade-in zoom-in-95 duration-200")
+    private bool _isRendered;
+    private bool _isClosing;
+
+    protected override void OnParametersSet()
+    {
+        if (IsOpen && !_isRendered)
+        {
+            _isRendered = true;
+            _isClosing = false;
+        }
+        else if (!IsOpen && _isRendered && !_isClosing)
+        {
+            _ = TriggerCloseAnimationAsync();
+        }
+    }
+
+    protected string ComputedBackdropClass =>
+        "fixed inset-0 bg-black/65 backdrop-blur-xs transition-opacity duration-200 " +
+        (_isClosing ? "sugar-backdrop-exit" : "sugar-backdrop-enter");
+
+    protected string ComputedDialogClass => CssBuilder.Default("relative z-10 w-full bg-surface text-surface-foreground border border-border/90 shadow-overlay overflow-hidden")
+        .AddClass(_isClosing ? "sugar-modal-exit" : "sugar-modal-enter")
         .AddClass(GetRadiusClass(Radius))
         .AddClass(GetSizeClass(Size))
         .AddClass(Class)
@@ -83,10 +105,34 @@
         _ => "max-w-lg"
     };
 
-    private async Task CloseAsync()
+    public async Task CloseAsync()
     {
+        if (_isClosing || !_isRendered) return;
+
+        _isClosing = true;
         IsOpen = false;
         await IsOpenChanged.InvokeAsync(false);
+        StateHasChanged();
+
+        await Task.Delay(180);
+
+        _isRendered = false;
+        _isClosing = false;
+        StateHasChanged();
+        await OnClosed.InvokeAsync();
+    }
+
+    private async Task TriggerCloseAnimationAsync()
+    {
+        _isClosing = true;
+        StateHasChanged();
+
+        await Task.Delay(180);
+
+        _isRendered = false;
+        _isClosing = false;
+        StateHasChanged();
+        await OnClosed.InvokeAsync();
     }
 
     private async Task HandleBackdropClick()

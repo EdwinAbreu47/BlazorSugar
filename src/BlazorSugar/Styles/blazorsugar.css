@@ -104,3 +104,147 @@
     -webkit-backdrop-filter: blur(var(--backdrop-blur, 16px));
   }
 }
+
+/* Animations for Overlays, Modals, Drawers, Toasts and Alerts */
+@keyframes sugarModalIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes sugarModalOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.95); }
+}
+
+@keyframes sugarBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sugarBackdropOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes sugarDrawerInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes sugarDrawerOutRight {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes sugarDrawerInLeft {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes sugarDrawerOutLeft {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+@keyframes sugarDrawerInBottom {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes sugarDrawerOutBottom {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+@keyframes sugarDrawerInTop {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes sugarDrawerOutTop {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100%); }
+}
+
+@keyframes sugarToastInTop {
+  from { opacity: 0; transform: translateY(-1.25rem) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes sugarToastOutTop {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-1.25rem) scale(0.96); }
+}
+
+@keyframes sugarToastInBottom {
+  from { opacity: 0; transform: translateY(1.25rem) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes sugarToastOutBottom {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(1.25rem) scale(0.96); }
+}
+
+@keyframes sugarToastInLeft {
+  from { opacity: 0; transform: translateX(-1.5rem) scale(0.96); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes sugarToastOutLeft {
+  from { opacity: 1; transform: translateX(0) scale(1); }
+  to { opacity: 0; transform: translateX(-1.5rem) scale(0.96); }
+}
+
+@keyframes sugarToastInRight {
+  from { opacity: 0; transform: translateX(1.5rem) scale(0.96); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes sugarToastOutRight {
+  from { opacity: 1; transform: translateX(0) scale(1); }
+  to { opacity: 0; transform: translateX(1.5rem) scale(0.96); }
+}
+
+@keyframes sugarAlertIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sugarAlertOut {
+  from { opacity: 1; transform: translateY(0); max-height: 200px; }
+  to { opacity: 0; transform: translateY(-6px); max-height: 0; padding-top: 0; padding-bottom: 0; margin-top: 0; margin-bottom: 0; }
+}
+
+.sugar-modal-enter { animation: sugarModalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.sugar-modal-exit { animation: sugarModalOut 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+.sugar-backdrop-enter { animation: sugarBackdropIn 0.2s ease-out forwards; }
+.sugar-backdrop-exit { animation: sugarBackdropOut 0.18s ease-in forwards; }
+
+.sugar-drawer-enter-right { animation: sugarDrawerInRight 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.sugar-drawer-exit-right { animation: sugarDrawerOutRight 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+.sugar-drawer-enter-left { animation: sugarDrawerInLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.sugar-drawer-exit-left { animation: sugarDrawerOutLeft 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+.sugar-drawer-enter-bottom { animation: sugarDrawerInBottom 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.sugar-drawer-exit-bottom { animation: sugarDrawerOutBottom 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+.sugar-drawer-enter-top { animation: sugarDrawerInTop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.sugar-drawer-exit-top { animation: sugarDrawerOutTop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+.sugar-toast-enter-top { animation: sugarToastInTop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.sugar-toast-exit-top { animation: sugarToastOutTop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+.sugar-toast-enter-bottom { animation: sugarToastInBottom 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.sugar-toast-exit-bottom { animation: sugarToastOutBottom 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+.sugar-toast-enter-left { animation: sugarToastInLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.sugar-toast-exit-left { animation: sugarToastOutLeft 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+.sugar-toast-enter-right { animation: sugarToastInRight 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.sugar-toast-exit-right { animation: sugarToastOutRight 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+.sugar-alert-enter { animation: sugarAlertIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.sugar-alert-exit { animation: sugarAlertOut 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; overflow: hidden; }

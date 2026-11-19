@@ -488,5 +488,80 @@ public class ComponentTests : BunitContext
         Assert.False(isOpen);
     }
 
+    [Fact]
+    public void SugarModal_RendersOpenWithAnimationAndCloses()
+    {
+        var isOpen = true;
+
+        var cut = Render<BlazorSugar.Components.Overlays.SugarModal>(parameters => parameters
+            .Add(p => p.IsOpen, isOpen)
+            .Add(p => p.IsOpenChanged, EventCallback.Factory.Create<bool>(this, v => isOpen = v))
+            .Add(p => p.Title, "Modal de Confirmación")
+            .AddChildContent("<p>Cuerpo del diálogo</p>")
+        );
+
+        Assert.Contains("Modal de Confirmación", cut.Markup);
+        Assert.Contains("Cuerpo del diálogo", cut.Markup);
+        Assert.Contains("sugar-modal-enter", cut.Markup);
+        Assert.Contains("sugar-backdrop-enter", cut.Markup);
+
+        cut.Find("button[aria-label='Cerrar modal']").Click();
+        Assert.False(isOpen);
+    }
+
+    [Fact]
+    public void SugarBadge_RendersPingAnimationAndPlacement()
+    {
+        var cut = Render<SugarBadge>(parameters => parameters
+            .Add(p => p.Text, "99+")
+            .Add(p => p.Placement, "bottom-left")
+            .Add(p => p.Animation, SugarBadgeAnimation.Ping)
+            .Add(p => p.Color, SugarColor.Accent)
+            .AddChildContent("<button>Buzón</button>")
+        );
+
+        Assert.Contains("99+", cut.Markup);
+        Assert.Contains("bottom-0 left-0", cut.Markup);
+        Assert.Contains("animate-ping", cut.Markup);
+        Assert.Contains("bg-accent", cut.Markup);
+    }
+
+    [Fact]
+    public void SugarAlert_SupportsClosableAndAnimation()
+    {
+        var isOpen = true;
+        var cut = Render<SugarAlert>(parameters => parameters
+            .Add(p => p.Title, "Alerta Animada")
+            .Add(p => p.Closable, true)
+            .Add(p => p.IsOpen, isOpen)
+            .Add(p => p.IsOpenChanged, EventCallback.Factory.Create<bool>(this, v => isOpen = v))
+        );
+
+        Assert.Contains("Alerta Animada", cut.Markup);
+        Assert.Contains("sugar-alert-enter", cut.Markup);
+
+        cut.Find("button[aria-label='Cerrar alerta']").Click();
+        Assert.False(isOpen);
+    }
+
+    [Fact]
+    public void SugarToastService_TracksToastsAndFiresEvents()
+    {
+        var service = new BlazorSugar.Services.SugarToastService();
+        var changeFired = false;
+        service.OnToastsChanged += () => changeFired = true;
+
+        var id = service.Success("Operación Exitosa", "Detalle de prueba", SugarPlacement.TopLeft, 0);
+
+        Assert.True(changeFired);
+        Assert.Single(service.ActiveToasts);
+        Assert.Equal("Operación Exitosa", service.ActiveToasts[0].Title);
+        Assert.Equal(SugarPlacement.TopLeft, service.ActiveToasts[0].Placement);
+        Assert.Equal(SugarColor.Success, service.ActiveToasts[0].Color);
+
+        service.ClearAll();
+        Assert.Empty(service.ActiveToasts);
+    }
+
     public record TestItem(string Name, string Status);
 }

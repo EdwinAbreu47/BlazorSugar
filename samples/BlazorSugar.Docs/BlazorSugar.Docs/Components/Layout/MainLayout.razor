@@ -101,7 +101,8 @@
                     <span>Trend Chip</span>
                 </NavLink>
                 <NavLink href="docs/badge" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>Alert, Badge &amp; Progress</span>
+                    <span>Badge, Alert &amp; Toast</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Updated</span>
                 </NavLink>
                 <NavLink href="docs/empty-state" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
                     <span>Empty State</span>
@@ -275,6 +276,9 @@
             <SugarButton Variant="SugarVariant.Primary" OnClick="() => _showHelpModal = false">Entendido</SugarButton>
         </FooterContent>
     </SugarModal>
+
+    <!-- Global Floating Toast Notifications Container -->
+    <SugarToastContainer />
 </div>
 
 @code {

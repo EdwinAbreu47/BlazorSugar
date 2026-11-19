@@ -1,98 +1,418 @@
 @page "/docs/badge"
+@inject ISugarToastService ToastService
 
-<PageTitle>SugarBadge &amp; Feedback - BlazorSugar</PageTitle>
+<PageTitle>SugarBadge, SugarAlert &amp; Notificaciones Toast - BlazorSugar</PageTitle>
 
-<div class="space-y-10 max-w-5xl">
+<div class="space-y-12 max-w-5xl">
     <!-- Header -->
     <div class="border-b border-border/60 pb-6">
         <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
-            Feedback &amp; Indicators
+            Feedback, Indicators &amp; Overlays
         </div>
         <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-            Badge, Alertas &amp; Barras de Progreso
+            Badge, Alertas &amp; Notificaciones Toast
         </h1>
-        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
-            Indicadores flotantes relativos, notificaciones descartables con iconos semánticos y barras de progreso SVG.
+        <p class="mt-2 text-base text-muted max-w-3xl leading-relaxed">
+            Sistema completo de retroalimentación para Blazor: badges relativos con animaciones (<code>Ping</code>, <code>Pulse</code>, <code>Bounce</code>) y 4 posiciones de anclaje; alertas semánticas con animaciones suaves de entrada y salida; y servicio global de notificaciones toast flotantes con soporte multi-posición (<code>TopRight</code>, <code>TopLeft</code>, <code>TopCenter</code>, <code>BottomRight</code>, <code>BottomLeft</code>, <code>BottomCenter</code>).
         </p>
+
+        @if (!string.IsNullOrEmpty(_feedbackStatus))
+        {
+            <div class="mt-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-accent/10 border border-accent/25 text-xs font-mono text-accent">
+                <span class="w-2 h-2 rounded-full bg-accent animate-ping"></span>
+                <span>Estado: <strong>@_feedbackStatus</strong></span>
+            </div>
+        }
     </div>
 
-    <!-- Live Interactive Playground -->
-    <div class="space-y-4">
-        <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+    <!-- ========================================== -->
+    <!-- 1. SISTEMA DE NOTIFICACIONES TOAST         -->
+    <!-- ========================================== -->
+    <div class="space-y-5">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-accent/20 text-accent font-mono text-xs font-bold">PRO</span>
+                <h3 class="text-xl font-bold text-foreground">1. Centro de Control de Notificaciones Toast</h3>
+            </div>
+            <p class="text-xs text-muted mt-1">
+                Selecciona la posición de la pantalla por donde saldrán las notificaciones, su severidad semántica y duración. Las notificaciones se deslizan suavemente con animación de entrada y se desvanecen al cerrarse o expirar.
+            </p>
+        </div>
 
         <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
-            <!-- Badges over avatars -->
+            <!-- Position Selector -->
             <div>
-                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">Badges Relativos sobre Avatares y Botones</span>
-                <div class="flex flex-wrap items-center gap-6">
-                    <SugarBadge Content="5" Color="SugarColor.Danger">
-                        <div class="w-10 h-10 rounded-xl bg-surface-secondary border border-border flex items-center justify-center font-bold text-foreground">
-                            EA
-                        </div>
-                    </SugarBadge>
-
-                    <SugarBadge Content="PRO" Color="SugarColor.Accent">
-                        <div class="w-10 h-10 rounded-full bg-surface-secondary border border-border flex items-center justify-center font-bold text-foreground">
-                            US
-                        </div>
-                    </SugarBadge>
-
-                    <SugarBadge IsDot="true" Color="SugarColor.Success">
-                        <SugarButton Variant="SugarVariant.Secondary" Size="SugarSize.Sm">Notificaciones</SugarButton>
-                    </SugarBadge>
+                <label class="text-xs font-semibold uppercase tracking-wider text-muted block mb-2.5">
+                    1. Posición de Pantalla (Placement): <strong class="text-accent normal-case font-mono">@_selectedPlacement</strong>
+                </label>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                    @foreach (var pos in Enum.GetValues<SugarPlacement>())
+                    {
+                        var isSel = _selectedPlacement == pos;
+                        <button type="button"
+                                @onclick="() => _selectedPlacement = pos"
+                                class="px-3 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer @(isSel ? "bg-accent text-accent-foreground border-accent shadow-sm" : "bg-surface-secondary/70 hover:bg-surface-secondary text-muted hover:text-foreground border-border")">
+                            @GetPlacementLabel(pos)
+                        </button>
+                    }
                 </div>
             </div>
 
-            <!-- Alerts -->
-            <div class="pt-4 border-t border-border/60 space-y-3">
-                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">Alertas Semánticas Descartables</span>
-                <SugarAlert Color="SugarColor.Success" Title="Librería compilada con éxito">
-                    BlazorSugar v0.1.0-preview está listo para distribución en NuGet y consumo en proyectos .NET 10.
-                </SugarAlert>
-                <SugarAlert Color="SugarColor.Warning" Title="Atención requerida">
-                    Asegúrate de configurar los temas claro y oscuro para accesibilidad completa WCAG AAA.
-                </SugarAlert>
+            <!-- Severity Selector -->
+            <div>
+                <label class="text-xs font-semibold uppercase tracking-wider text-muted block mb-2.5">
+                    2. Severidad Semántica (Color): <strong class="text-accent normal-case font-mono">@_selectedSeverity</strong>
+                </label>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button"
+                            @onclick="() => _selectedSeverity = SugarColor.Success"
+                            class="px-3.5 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer @(_selectedSeverity == SugarColor.Success ? "bg-success text-success-foreground border-success shadow-sm" : "bg-surface-secondary/70 text-muted hover:text-foreground border-border")">
+                        Éxito (Success)
+                    </button>
+                    <button type="button"
+                            @onclick="() => _selectedSeverity = SugarColor.Warning"
+                            class="px-3.5 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer @(_selectedSeverity == SugarColor.Warning ? "bg-warning text-warning-foreground border-warning shadow-sm" : "bg-surface-secondary/70 text-muted hover:text-foreground border-border")">
+                        Advertencia (Warning)
+                    </button>
+                    <button type="button"
+                            @onclick="() => _selectedSeverity = SugarColor.Danger"
+                            class="px-3.5 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer @(_selectedSeverity == SugarColor.Danger ? "bg-danger text-danger-foreground border-danger shadow-sm" : "bg-surface-secondary/70 text-muted hover:text-foreground border-border")">
+                        Error (Danger)
+                    </button>
+                    <button type="button"
+                            @onclick="() => _selectedSeverity = SugarColor.Accent"
+                            class="px-3.5 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer @(_selectedSeverity == SugarColor.Accent ? "bg-accent text-accent-foreground border-accent shadow-sm" : "bg-surface-secondary/70 text-muted hover:text-foreground border-border")">
+                        Información (Accent)
+                    </button>
+                </div>
             </div>
 
-            <!-- Progress Bars -->
-            <div class="pt-4 border-t border-border/60 space-y-4">
-                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">Barra de Progreso Reactiva</span>
-                <div class="space-y-2">
-                    <div class="flex items-center justify-between text-xs text-muted">
-                        <span>Descargando paquetes de componentes</span>
-                        <span class="font-mono font-semibold text-accent">@_progress%</span>
+            <!-- Editable Fields -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border/60">
+                <SugarInput @bind-Value="_toastTitle"
+                            Label="Título de la Notificación"
+                            Placeholder="Ej: Tarea completada" />
+
+                <SugarInput @bind-Value="_toastMessage"
+                            Label="Mensaje de Detalle"
+                            Placeholder="Ej: Los cambios se han sincronizado con la nube." />
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="pt-4 border-t border-border/60 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <SugarButton Variant="SugarVariant.Primary" OnClick="LaunchCustomToast">
+                        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        Lanzar Notificación (@GetPlacementLabel(_selectedPlacement))
+                    </SugarButton>
+
+                    <SugarButton Variant="SugarVariant.Secondary" OnClick="LaunchFourCornersToasts">
+                        Lanzar en 4 Esquinas
+                    </SugarButton>
+                </div>
+
+                <SugarButton Variant="SugarVariant.Ghost" OnClick="ClearAllToasts">
+                    Limpiar Todas (@ToastService.ActiveToasts.Count)
+                </SugarButton>
+            </div>
+        </div>
+
+        <SugarCodeBlock Title="Cómo usar ISugarToastService en C#" Language="csharp" Code="@_toastCodeSnippet" />
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. SUGAR BADGE CON ANIMACIÓN Y POSICIÓN    -->
+    <!-- ========================================== -->
+    <div class="space-y-5">
+        <div>
+            <h3 class="text-xl font-bold text-foreground">2. SugarBadge (Posicionamiento y Animaciones)</h3>
+            <p class="text-xs text-muted mt-1">
+                Badges superpuestos sobre cualquier elemento con soporte para anclaje en 4 esquinas (<code>top-right</code>, <code>top-left</code>, <code>bottom-right</code>, <code>bottom-left</code>) y efectos animados reactivos: <code>Ping</code> (radar ripple), <code>Pulse</code> (latido) o <code>Bounce</code> (rebote).
+            </p>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <!-- Controls for Badge -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Placement selector -->
+                <div>
+                    <label class="text-xs font-semibold uppercase tracking-wider text-muted block mb-2">Posición (Placement)</label>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button type="button"
+                                @onclick='() => _badgePlacement = "top-right"'
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-all @(_badgePlacement == "top-right" ? "bg-accent text-accent-foreground border-accent" : "bg-surface-secondary text-muted border-border")">
+                            Top-Right
+                        </button>
+                        <button type="button"
+                                @onclick='() => _badgePlacement = "top-left"'
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-all @(_badgePlacement == "top-left" ? "bg-accent text-accent-foreground border-accent" : "bg-surface-secondary text-muted border-border")">
+                            Top-Left
+                        </button>
+                        <button type="button"
+                                @onclick='() => _badgePlacement = "bottom-right"'
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-all @(_badgePlacement == "bottom-right" ? "bg-accent text-accent-foreground border-accent" : "bg-surface-secondary text-muted border-border")">
+                            Bottom-Right
+                        </button>
+                        <button type="button"
+                                @onclick='() => _badgePlacement = "bottom-left"'
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-all @(_badgePlacement == "bottom-left" ? "bg-accent text-accent-foreground border-accent" : "bg-surface-secondary text-muted border-border")">
+                            Bottom-Left
+                        </button>
                     </div>
-                    <SugarProgressBar Value="@_progress" Color="SugarColor.Accent" />
                 </div>
-                <div class="flex items-center gap-2">
-                    <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Secondary" OnClick="() => _progress = Math.Min(100, _progress + 15)">
-                        Aumentar +15%
-                    </SugarButton>
-                    <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Ghost" OnClick="() => _progress = 10">
-                        Reiniciar
-                    </SugarButton>
+
+                <!-- Animation selector -->
+                <div>
+                    <label class="text-xs font-semibold uppercase tracking-wider text-muted block mb-2">Animación (Animation)</label>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button type="button"
+                                @onclick="() => _badgeAnimation = SugarBadgeAnimation.None"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-all @(_badgeAnimation == SugarBadgeAnimation.None ? "bg-accent text-accent-foreground border-accent" : "bg-surface-secondary text-muted border-border")">
+                            None
+                        </button>
+                        <button type="button"
+                                @onclick="() => _badgeAnimation = SugarBadgeAnimation.Ping"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-all @(_badgeAnimation == SugarBadgeAnimation.Ping ? "bg-accent text-accent-foreground border-accent" : "bg-surface-secondary text-muted border-border")">
+                            Ping (Radar)
+                        </button>
+                        <button type="button"
+                                @onclick="() => _badgeAnimation = SugarBadgeAnimation.Pulse"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-all @(_badgeAnimation == SugarBadgeAnimation.Pulse ? "bg-accent text-accent-foreground border-accent" : "bg-surface-secondary text-muted border-border")">
+                            Pulse
+                        </button>
+                        <button type="button"
+                                @onclick="() => _badgeAnimation = SugarBadgeAnimation.Bounce"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-all @(_badgeAnimation == SugarBadgeAnimation.Bounce ? "bg-accent text-accent-foreground border-accent" : "bg-surface-secondary text-muted border-border")">
+                            Bounce
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Value and Dot mode -->
+                <div>
+                    <label class="text-xs font-semibold uppercase tracking-wider text-muted block mb-2">Contador / Modo Punto</label>
+                    <div class="flex items-center gap-2">
+                        <SugarButton Size="SugarSize.Sm" Variant="SugarVariant.Secondary" OnClick="() => _badgeCount = Math.Max(0, _badgeCount - 1)">-1</SugarButton>
+                        <span class="px-3 py-1.5 rounded-xl bg-surface-secondary border border-border font-mono text-xs font-bold text-foreground min-w-10 text-center">
+                            @_badgeCount
+                        </span>
+                        <SugarButton Size="SugarSize.Sm" Variant="SugarVariant.Secondary" OnClick="() => _badgeCount++">+1</SugarButton>
+                        <SugarButton Size="SugarSize.Sm" Variant="@(_badgeIsDot ? SugarVariant.Primary : SugarVariant.Outline)" OnClick="() => _badgeIsDot = !_badgeIsDot">
+                            Dot: @(_badgeIsDot ? "Sí" : "No")
+                        </SugarButton>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Badge Preview Cards -->
+            <div class="pt-6 border-t border-border/60">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-4">Vista Previa Reactiva en Vivo</span>
+                <div class="flex flex-wrap items-center gap-8">
+                    <!-- Over Avatar 1 -->
+                    <div class="flex flex-col items-center gap-2">
+                        <SugarBadge Text="@(_badgeCount.ToString())"
+                                    IsDot="@_badgeIsDot"
+                                    Placement="@_badgePlacement"
+                                    Animation="@_badgeAnimation"
+                                    Color="SugarColor.Danger">
+                            <div class="w-12 h-12 rounded-2xl bg-surface-secondary border border-border flex items-center justify-center font-bold text-sm text-foreground shadow-xs">
+                                EA
+                            </div>
+                        </SugarBadge>
+                        <span class="text-[11px] text-muted font-mono">Avatar Cuadrado</span>
+                    </div>
+
+                    <!-- Over Avatar Circle -->
+                    <div class="flex flex-col items-center gap-2">
+                        <SugarBadge Text="PRO"
+                                    IsDot="@_badgeIsDot"
+                                    Placement="@_badgePlacement"
+                                    Animation="@_badgeAnimation"
+                                    Color="SugarColor.Accent">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-accent/20 to-sky-400/20 border border-accent/40 flex items-center justify-center font-bold text-sm text-accent shadow-xs">
+                                BS
+                            </div>
+                        </SugarBadge>
+                        <span class="text-[11px] text-muted font-mono">Avatar Circular</span>
+                    </div>
+
+                    <!-- Over Button -->
+                    <div class="flex flex-col items-center gap-2">
+                        <SugarBadge Text="@(_badgeCount.ToString())"
+                                    IsDot="@_badgeIsDot"
+                                    Placement="@_badgePlacement"
+                                    Animation="@_badgeAnimation"
+                                    Color="SugarColor.Success">
+                            <SugarButton Variant="SugarVariant.Secondary">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                                </svg>
+                                Mensajes
+                            </SugarButton>
+                        </SugarBadge>
+                        <span class="text-[11px] text-muted font-mono">Botón con Icono</span>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <SugarCodeBlock Title="Ejemplo de SugarBadge con Animación" Language="razor" Code="@_badgeCodeSnippet" />
     </div>
 
-    <!-- Code Example -->
-    <div class="space-y-3">
-        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
-        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    <!-- ========================================== -->
+    <!-- 3. SUGAR ALERT CON ANIMACIÓN               -->
+    <!-- ========================================== -->
+    <div class="space-y-5">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="text-xl font-bold text-foreground">3. SugarAlert (Alertas Descartables Animadas)</h3>
+                <p class="text-xs text-muted mt-1">
+                    Cierra las alertas con la cruz (<code>X</code>) para observar la animación de salida suave (<code>sugar-alert-exit</code>). Puedes restaurarlas con el botón inferior para ver la animación de entrada.
+                </p>
+            </div>
+            <SugarButton Variant="SugarVariant.Outline" Size="SugarSize.Sm" OnClick="RestoreAlerts">
+                Restaurar Alertas
+            </SugarButton>
+        </div>
+
+        <div class="space-y-3.5">
+            <SugarAlert @bind-IsOpen="_alertSuccess"
+                        Color="SugarColor.Success"
+                        Title="Despliegue ejecutado con éxito"
+                        Closable="true"
+                        OnClosed='() => _feedbackStatus = "Alerta de éxito cerrada"'>
+                Todos los paquetes de componentes fueron compilados y publicados sin incidencias en el repositorio de artefactos.
+            </SugarAlert>
+
+            <SugarAlert @bind-IsOpen="_alertWarning"
+                        Color="SugarColor.Warning"
+                        Title="Cuota de memoria al 85%"
+                        Closable="true"
+                        OnClosed='() => _feedbackStatus = "Alerta de advertencia cerrada"'>
+                El proceso de prerenderizado superó el umbral recomendado de 512 MB. Considera activar la compresión Brotli estática.
+            </SugarAlert>
+
+            <SugarAlert @bind-IsOpen="_alertDanger"
+                        Color="SugarColor.Danger"
+                        Title="Fallo de conexión a la base de datos"
+                        Closable="true"
+                        OnClosed='() => _feedbackStatus = "Alerta de error cerrada"'>
+                No se pudo establecer el socket con el clúster primario. Reintentando con retroceso exponencial.
+            </SugarAlert>
+
+            <SugarAlert @bind-IsOpen="_alertInfo"
+                        Color="SugarColor.Accent"
+                        Title="Nueva actualización disponible"
+                        Closable="true"
+                        OnClosed='() => _feedbackStatus = "Alerta informativa cerrada"'>
+                BlazorSugar v0.2.0-preview incluye el nuevo sistema de animaciones para modales, drawers y alertas.
+            </SugarAlert>
+        </div>
+
+        <SugarCodeBlock Title="Ejemplo de SugarAlert con Animación y Cierre" Language="razor" Code="@_alertCodeSnippet" />
     </div>
 </div>
 
 @code {
-    private int _progress = 72;
+    private SugarPlacement _selectedPlacement = SugarPlacement.TopRight;
+    private SugarColor _selectedSeverity = SugarColor.Success;
+    private string _toastTitle = "Operación completada";
+    private string _toastMessage = "Los cambios han sido guardados y sincronizados con el servidor.";
+    private string? _feedbackStatus;
 
-    private const string _codeExample = @"<SugarBadge Content=""5"" Color=""SugarColor.Danger"">
-    <SugarButton>Buzón</SugarButton>
+    // Badge interactive state
+    private string _badgePlacement = "top-right";
+    private SugarBadgeAnimation _badgeAnimation = SugarBadgeAnimation.Ping;
+    private int _badgeCount = 5;
+    private bool _badgeIsDot = false;
+
+    // Alert interactive state
+    private bool _alertSuccess = true;
+    private bool _alertWarning = true;
+    private bool _alertDanger = true;
+    private bool _alertInfo = true;
+
+    private static string GetPlacementLabel(SugarPlacement p) => p switch
+    {
+        SugarPlacement.TopRight => "Top Right",
+        SugarPlacement.TopLeft => "Top Left",
+        SugarPlacement.TopCenter => "Top Center",
+        SugarPlacement.BottomRight => "Bottom Right",
+        SugarPlacement.BottomLeft => "Bottom Left",
+        SugarPlacement.BottomCenter => "Bottom Center",
+        _ => "Top Right"
+    };
+
+    private void LaunchCustomToast()
+    {
+        ToastService.Show(_toastTitle, _toastMessage, _selectedSeverity, _selectedPlacement, 4500);
+        _feedbackStatus = $"Toast lanzado en {GetPlacementLabel(_selectedPlacement)} ({_selectedSeverity})";
+    }
+
+    private void LaunchFourCornersToasts()
+    {
+        ToastService.Success("Éxito en Top-Left", "Validación completada.", SugarPlacement.TopLeft, 4000);
+        ToastService.Info("Información en Top-Right", "Nuevo mensaje recibido.", SugarPlacement.TopRight, 4000);
+        ToastService.Warning("Atención en Bottom-Left", "Verifica la configuración.", SugarPlacement.BottomLeft, 4000);
+        ToastService.Danger("Alerta en Bottom-Right", "Tiempo de espera agotado.", SugarPlacement.BottomRight, 4000);
+        _feedbackStatus = "4 Notificaciones lanzadas a las 4 esquinas de la pantalla";
+    }
+
+    private void ClearAllToasts()
+    {
+        ToastService.ClearAll();
+        _feedbackStatus = "Todas las notificaciones fueron eliminadas";
+    }
+
+    private void RestoreAlerts()
+    {
+        _alertSuccess = true;
+        _alertWarning = true;
+        _alertDanger = true;
+        _alertInfo = true;
+        _feedbackStatus = "Alertas restauradas con animación de entrada";
+    }
+
+    private const string _toastCodeSnippet = @"@inject ISugarToastService ToastService
+
+<SugarButton Variant=""SugarVariant.Primary"" OnClick=""LaunchNotification"">
+    Lanzar Notificación
+</SugarButton>
+
+@code {
+    private void LaunchNotification()
+    {
+        // Métodos semánticos directos con elección de posición en pantalla:
+        ToastService.Success(""Guardado exitoso"", ""El registro se actualizó."", SugarPlacement.TopRight);
+        ToastService.Warning(""Atención requerida"", ""Revisa los campos obligatorios."", SugarPlacement.TopLeft);
+        ToastService.Danger(""Error en servidor"", ""No se pudo conectar al endpoint."", SugarPlacement.BottomRight);
+        ToastService.Info(""Nueva versión"", ""BlazorSugar v0.2.0 está disponible."", SugarPlacement.BottomCenter);
+    }
+}";
+
+    private const string _badgeCodeSnippet = @"<!-- Badge con efecto Ping (radar ripple) en la esquina superior derecha -->
+<SugarBadge Text=""5""
+            Color=""SugarColor.Danger""
+            Placement=""top-right""
+            Animation=""SugarBadgeAnimation.Ping"">
+    <SugarButton>Mensajes</SugarButton>
 </SugarBadge>
 
-<SugarAlert Color=""SugarColor.Success"" Title=""Operación Exitosa"">
-    Los cambios han sido guardados en el servidor.
-</SugarAlert>
+<!-- Badge con efecto Pulse en la esquina superior izquierda -->
+<SugarBadge Text=""PRO""
+            Color=""SugarColor.Accent""
+            Placement=""top-left""
+            Animation=""SugarBadgeAnimation.Pulse"">
+    <SugarAvatar Name=""Usuario"" />
+</SugarBadge>";
 
-<SugarProgressBar Value=""72"" Color=""SugarColor.Accent"" />";
+    private const string _alertCodeSnippet = @"<SugarAlert @bind-IsOpen=""_showAlert""
+            Color=""SugarColor.Success""
+            Title=""Operación exitosa""
+            Closable=""true""
+            OnClosed=""HandleClosed"">
+    Los cambios fueron procesados correctamente. Al cerrar se ejecuta sugar-alert-exit con animación suave.
+</SugarAlert>";
 }

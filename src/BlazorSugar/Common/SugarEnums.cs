@@ -91,3 +91,27 @@ public enum SugarTheme
     Dark,
     Glass
 }
+
+/// <summary>
+/// Screen placements for overlays, drawers, and notifications.
+/// </summary>
+public enum SugarPlacement
+{
+    TopRight,
+    TopLeft,
+    TopCenter,
+    BottomRight,
+    BottomLeft,
+    BottomCenter
+}
+
+/// <summary>
+/// Animation variants for badges and indicators.
+/// </summary>
+public enum SugarBadgeAnimation
+{
+    None,
+    Pulse,
+    Ping,
+    Bounce
+}
