@@ -1,16 +1,27 @@
 @namespace BlazorSugar.Components.Data
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 @inherits SugarComponentBase
 
-<div class="@CssBuilder.Default("w-full rounded-2xl border border-border/80 bg-surface/85 backdrop-blur-md overflow-hidden shadow-surface select-none").AddClass(Class).Build()"
+<div id="@_wrapperId"
+     class="@CssBuilder.Default("w-full rounded-2xl border border-border/80 bg-surface/90 backdrop-blur-md overflow-hidden shadow-surface select-none flex flex-col").AddClass(Class).Build()"
      style="@Style"
      @attributes="AdditionalAttributes">
 
-    <!-- Top Map Toolbar -->
+    <!-- Top Header & mapcn Layer / Basemap Toolbar -->
     <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-surface-secondary/60 border-b border-border/70">
         <div class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-success animate-pulse"></span>
             <div>
-                <h4 class="text-xs sm:text-sm font-bold text-foreground tracking-tight">@(Title ?? "Mapa Global de Nodos y Telemetría")</h4>
+                <div class="flex items-center gap-2">
+                    <h4 class="text-xs sm:text-sm font-bold text-foreground tracking-tight">
+                        @(Title ?? "Interactive Vector Map")
+                    </h4>
+                    <span class="px-1.5 py-0.2 text-[9px] font-mono font-bold uppercase rounded bg-accent/15 text-accent border border-accent/25">
+                        MapLibre GL • CARTO
+                    </span>
+                </div>
                 @if (!string.IsNullOrEmpty(Subtitle))
                 {
                     <p class="text-[11px] text-muted">@Subtitle</p>
@@ -18,163 +29,175 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-2">
-            <!-- View Mode Switcher -->
-            <div class="inline-flex p-0.5 rounded-xl bg-surface border border-border text-[11px]">
+        <div class="flex flex-wrap items-center gap-2">
+            <!-- GeoJSON Layer Toggles (Route, Polygon, Heatmap) -->
+            <div class="inline-flex items-center p-0.5 rounded-xl bg-surface border border-border text-[11px] gap-0.5">
                 <button type="button"
-                        @onclick='() => _showArcs = !_showArcs'
-                        class="px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer @(_showArcs ? "bg-accent text-accent-foreground" : "text-muted hover:text-foreground")">
-                    Rutas Red
+                        @onclick="ToggleRouteLayer"
+                        class="px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer @(ShowRoute ? "bg-accent text-accent-foreground shadow-2xs" : "text-muted hover:text-foreground")">
+                    Route
                 </button>
                 <button type="button"
-                        @onclick='() => _showGrid = !_showGrid'
-                        class="px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer @(_showGrid ? "bg-accent/15 text-accent" : "text-muted hover:text-foreground")">
-                    Grilla
+                        @onclick="TogglePolygonLayer"
+                        class="px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer @(ShowPolygon ? "bg-accent text-accent-foreground shadow-2xs" : "text-muted hover:text-foreground")">
+                    Geofence
+                </button>
+                <button type="button"
+                        @onclick="ToggleHeatmapLayer"
+                        class="px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer @(ShowHeatmap ? "bg-accent text-accent-foreground shadow-2xs" : "text-muted hover:text-foreground")">
+                    Heatmap
                 </button>
             </div>
 
-            <!-- Zoom Controls -->
-            <div class="inline-flex items-center rounded-xl bg-surface border border-border p-0.5">
-                <button type="button" @onclick="ZoomOut" title="Alejar" class="w-6 h-6 rounded-lg hover:bg-surface-secondary text-foreground font-bold text-xs flex items-center justify-center cursor-pointer">−</button>
-                <span class="px-2 text-[10px] font-mono font-bold text-muted">@((_zoom * 100).ToString("0"))%</span>
-                <button type="button" @onclick="ZoomIn" title="Acercar" class="w-6 h-6 rounded-lg hover:bg-surface-secondary text-foreground font-bold text-xs flex items-center justify-center cursor-pointer">+</button>
+            <!-- CARTO Basemap Provider Switcher -->
+            <div class="inline-flex items-center p-0.5 rounded-xl bg-surface border border-border text-[11px] gap-0.5">
+                @foreach (var bm in _basemaps)
+                {
+                    var isActive = Basemap == bm.Key;
+                    <button type="button"
+                            @onclick="() => ChangeBasemap(bm.Key)"
+                            class="px-2 py-1 rounded-lg font-semibold transition-all cursor-pointer @(isActive ? "bg-surface-secondary text-accent font-bold border border-accent/30" : "text-muted hover:text-foreground")">
+                        @bm.Label
+                    </button>
+                }
             </div>
         </div>
     </div>
 
-    <!-- Interactive Map Viewport -->
-    <div class="relative w-full overflow-hidden bg-surface-secondary/30" style="height: @(Height)px;">
-        <!-- Stylized SVG Cartographic Layer -->
-        <svg viewBox="0 0 1000 500"
-             preserveAspectRatio="xMidYMid slice"
-             class="w-full h-full transition-transform duration-300 ease-out"
-             style="transform: scale(@_zoom.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)); transform-origin: center;">
+    <!-- Map Canvas Container + Floating mapcn Controls & Popup Overlays -->
+    <div class="relative w-full overflow-hidden bg-surface-secondary/40" style="height: @(Height)px;">
+        <!-- Live MapLibre GL Container -->
+        <div id="@_mapContainerId" class="absolute inset-0 w-full h-full z-10"></div>
 
-            @if (_showGrid)
-            {
-                <!-- Lat/Lon Cartographic Grid Lines -->
-                <g class="stroke-border/40" stroke-width="1" stroke-dasharray="4 4">
-                    @for (int x = 100; x < 1000; x += 100)
-                    {
-                        <line x1="@x" y1="0" x2="@x" y2="500" />
-                    }
-                    @for (int y = 100; y < 500; y += 100)
-                    {
-                        <line x1="0" y1="@y" x2="1000" y2="@y" />
-                    }
-                    <!-- Equator & Prime Meridian -->
-                    <line x1="0" y1="250" x2="1000" y2="250" class="stroke-accent/25" stroke-width="1.5" />
-                    <line x1="500" y1="0" x2="500" y2="500" class="stroke-accent/25" stroke-width="1.5" />
-                </g>
-            }
+        <!-- Floating mapcn Navigation Controls Group (Top-Right) -->
+        <div class="absolute top-3 right-3 z-20 flex flex-col gap-1.5">
+            <div class="flex flex-col rounded-xl border border-border/80 bg-surface/90 backdrop-blur-md shadow-overlay overflow-hidden divide-y divide-border/60">
+                <button type="button"
+                        @onclick="ZoomInAsync"
+                        title="Acercar (Zoom In)"
+                        aria-label="Acercar"
+                        class="w-8 h-8 flex items-center justify-center text-foreground hover:bg-surface-secondary transition-colors cursor-pointer font-bold text-sm">
+                    +
+                </button>
+                <button type="button"
+                        @onclick="ZoomOutAsync"
+                        title="Alejar (Zoom Out)"
+                        aria-label="Alejar"
+                        class="w-8 h-8 flex items-center justify-center text-foreground hover:bg-surface-secondary transition-colors cursor-pointer font-bold text-sm">
+                    −
+                </button>
+                <button type="button"
+                        @onclick="ResetNorthAsync"
+                        title="Reiniciar Norte (Compass)"
+                        aria-label="Reiniciar Norte"
+                        class="w-8 h-8 flex items-center justify-center text-muted hover:text-foreground hover:bg-surface-secondary transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                    </svg>
+                </button>
+                <button type="button"
+                        @onclick="TogglePitchAsync"
+                        title="Alternar Vista 3D (Pitch)"
+                        aria-label="Vista 3D"
+                        class="w-8 h-8 flex items-center justify-center text-[10px] font-extrabold font-mono text-accent hover:bg-surface-secondary transition-colors cursor-pointer">
+                    3D
+                </button>
+            </div>
 
-            <!-- Stylized Continents Silhouette Paths -->
-            <g class="fill-surface-tertiary/80 stroke-border/70" stroke-width="1.5" stroke-linejoin="round">
-                <!-- North America -->
-                <path d="M 110 90 L 230 75 L 310 110 L 285 185 L 235 225 L 185 245 L 155 210 L 115 155 Z" />
-                <!-- South America -->
-                <path d="M 245 265 L 325 280 L 345 355 L 305 445 L 265 450 L 240 365 Z" />
-                <!-- Europe -->
-                <path d="M 445 85 L 555 75 L 585 145 L 535 180 L 465 185 L 435 145 Z" />
-                <!-- Africa -->
-                <path d="M 450 205 L 560 205 L 605 275 L 565 395 L 510 415 L 470 330 L 435 265 Z" />
-                <!-- Asia -->
-                <path d="M 590 80 L 825 85 L 885 155 L 835 245 L 745 275 L 665 250 L 595 190 Z" />
-                <!-- Australia / Oceania -->
-                <path d="M 760 330 L 875 325 L 895 405 L 815 430 L 755 395 Z" />
-            </g>
-
-            <!-- Curved Network Arcs between Primary Hub & Other Markers -->
-            @if (_showArcs && Markers.Count > 1)
-            {
-                var hub = ActiveMarker ?? Markers[0];
-                var hx = hub.X * 10.0;
-                var hy = hub.Y * 5.0;
-
-                @foreach (var target in Markers.Where(m => m.Id != hub.Id))
-                {
-                    var tx = target.X * 10.0;
-                    var ty = target.Y * 5.0;
-                    var cx = (hx + tx) / 2.0;
-                    var cy = Math.Min(hy, ty) - 65.0;
-                    var arcPath = $"M {hx.ToString("F0", System.Globalization.CultureInfo.InvariantCulture)} {hy.ToString("F0", System.Globalization.CultureInfo.InvariantCulture)} Q {cx.ToString("F0", System.Globalization.CultureInfo.InvariantCulture)} {cy.ToString("F0", System.Globalization.CultureInfo.InvariantCulture)} {tx.ToString("F0", System.Globalization.CultureInfo.InvariantCulture)} {ty.ToString("F0", System.Globalization.CultureInfo.InvariantCulture)}";
-
-                    <path d="@arcPath"
-                          fill="none"
-                          stroke="var(--color-accent, #3b82f6)"
-                          stroke-width="2"
-                          stroke-dasharray="6 4"
-                          stroke-opacity="0.55" />
-                }
-            }
-        </svg>
-
-        <!-- Interactive HTML Pin Markers Overlay -->
-        <div class="absolute inset-0 pointer-events-none"
-             style="transform: scale(@_zoom.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)); transform-origin: center;">
-            @foreach (var marker in Markers)
-            {
-                var isSelected = ActiveMarker?.Id == marker.Id;
-                <div class="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-auto"
-                     style="left: @(marker.X.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%; top: @(marker.Y.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;">
-                    <button type="button"
-                            @onclick="() => SelectMarker(marker)"
-                            class="relative group flex items-center justify-center focus:outline-none cursor-pointer">
-                        <!-- Radar Pulse Ring -->
-                        <span class="absolute w-7 h-7 rounded-full opacity-40 animate-ping @GetDotColorClass(marker.Color)"></span>
-                        <!-- Outer Ring -->
-                        <span class="relative w-4 h-4 rounded-full border-2 border-surface shadow-md flex items-center justify-center transition-transform duration-150 @(isSelected ? "scale-125 ring-4 ring-accent/30" : "group-hover:scale-125") @GetDotColorClass(marker.Color)">
-                            <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
-                        </span>
-                        <!-- Floating Mini Label -->
-                        <span class="absolute top-5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap border shadow-xs transition-all @(isSelected ? "bg-accent text-accent-foreground border-accent scale-105 z-20" : "bg-surface/90 text-foreground border-border/80 opacity-85 group-hover:opacity-100")">
-                            @marker.Name
-                        </span>
-                    </button>
-                </div>
-            }
+            <div class="flex flex-col rounded-xl border border-border/80 bg-surface/90 backdrop-blur-md shadow-overlay overflow-hidden divide-y divide-border/60">
+                <button type="button"
+                        @onclick="LocateUserAsync"
+                        title="Mi Ubicación (Locate Me)"
+                        aria-label="Mi Ubicación"
+                        class="w-8 h-8 flex items-center justify-center text-muted hover:text-accent hover:bg-surface-secondary transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </button>
+                <button type="button"
+                        @onclick="ToggleFullscreenAsync"
+                        title="Pantalla Completa (Fullscreen)"
+                        aria-label="Pantalla Completa"
+                        class="w-8 h-8 flex items-center justify-center text-muted hover:text-foreground hover:bg-surface-secondary transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                    </svg>
+                </button>
+            </div>
         </div>
 
-        <!-- Selected Marker HUD Overlay Card -->
+        <!-- Camera Telemetry Pill (Top-Left) -->
+        <div class="absolute top-3 left-3 z-20 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-border/80 bg-surface/90 backdrop-blur-md shadow-xs text-[11px] font-mono text-muted">
+            <span class="text-accent font-bold">LNG/LAT:</span>
+            <span>@_currentLng.ToString("F4", System.Globalization.CultureInfo.InvariantCulture), @_currentLat.ToString("F4", System.Globalization.CultureInfo.InvariantCulture)</span>
+            <span class="text-border">|</span>
+            <span>Z: @_currentZoom.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)</span>
+        </div>
+
+        <!-- Selected MarkerPopup HUD Card (Bottom-Left) -->
         @if (ActiveMarker != null)
         {
-            <div class="absolute bottom-3 left-3 right-3 sm:right-auto sm:w-72 p-3.5 rounded-xl border border-border/90 bg-surface/95 backdrop-blur-md shadow-overlay z-20 animate-in fade-in duration-150">
+            <div class="absolute bottom-3 left-3 right-3 sm:right-auto sm:w-80 p-4 rounded-2xl border border-border/90 bg-surface/95 backdrop-blur-md shadow-overlay z-20 animate-in fade-in duration-150">
                 <div class="flex items-start justify-between gap-2">
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full @GetDotColorClass(ActiveMarker.Color)"></span>
-                            <span class="text-xs font-bold text-foreground">@ActiveMarker.Name</span>
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold text-white shrink-0 shadow-xs"
+                              style="background-color: @GetHexColor(ActiveMarker.Color);">
+                            @(ActiveMarker.Icon ?? "📍")
+                        </span>
+                        <div class="min-w-0">
+                            <span class="text-xs sm:text-sm font-bold text-foreground block truncate">@ActiveMarker.Name</span>
+                            <span class="text-[10px] font-mono text-muted block">
+                                @(!string.IsNullOrEmpty(ActiveMarker.Coordinates)
+                                    ? ActiveMarker.Coordinates
+                                    : $"{ActiveMarker.Lat:F4}° N, {ActiveMarker.Lng:F4}° W")
+                            </span>
                         </div>
-                        <span class="text-[10px] font-mono text-muted block mt-0.5">@ActiveMarker.Coordinates</span>
                     </div>
+
                     @if (!string.IsNullOrEmpty(ActiveMarker.Metric))
                     {
-                        <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-accent/15 text-accent">
+                        <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded-lg bg-accent/15 text-accent border border-accent/25 shrink-0">
                             @ActiveMarker.Metric
                         </span>
                     }
                 </div>
+
                 @if (!string.IsNullOrEmpty(ActiveMarker.Description))
                 {
-                    <p class="text-[11px] text-muted mt-2 leading-relaxed">@ActiveMarker.Description</p>
+                    <p class="text-xs text-muted mt-2.5 leading-relaxed">@ActiveMarker.Description</p>
                 }
+
+                <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-border/60 text-[11px]">
+                    <span class="text-muted font-mono">ID: @ActiveMarker.Id</span>
+                    <button type="button"
+                            @onclick="() => FlyToMarkerAsync(ActiveMarker)"
+                            class="text-accent hover:underline font-semibold flex items-center gap-1 cursor-pointer">
+                        <span>Centrar Cámara</span>
+                        <span>➔</span>
+                    </button>
+                </div>
             </div>
         }
     </div>
 
-    <!-- Bottom Quick-Select Region Bar -->
+    <!-- Bottom Quick-Select Marker Strip -->
     @if (Markers.Any())
     {
-        <div class="px-4 py-2.5 bg-surface-secondary/40 border-t border-border/70 flex items-center gap-2 overflow-x-auto">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-muted shrink-0">Regiones:</span>
+        <div class="px-4 py-2.5 bg-surface-secondary/50 border-t border-border/70 flex items-center gap-2 overflow-x-auto">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-muted shrink-0">Puntos (@Markers.Count):</span>
             @foreach (var m in Markers)
             {
                 var isSelected = ActiveMarker?.Id == m.Id;
                 <button type="button"
-                        @onclick="() => SelectMarker(m)"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer @(isSelected ? "bg-accent text-accent-foreground font-semibold shadow-2xs" : "bg-surface hover:bg-surface-secondary text-muted hover:text-foreground border border-border/60")">
-                    <span class="w-1.5 h-1.5 rounded-full @(isSelected ? "bg-white" : GetDotColorClass(m.Color))"></span>
+                        @onclick="() => FlyToMarkerAsync(m)"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-medium transition-all shrink-0 cursor-pointer @(isSelected ? "bg-accent text-accent-foreground font-semibold shadow-2xs" : "bg-surface hover:bg-surface-secondary text-muted hover:text-foreground border border-border/60")">
+                    <span class="w-2 h-2 rounded-full" style="background-color: @(isSelected ? "#ffffff" : GetHexColor(m.Color));"></span>
                     <span>@m.Name</span>
+                    @if (!string.IsNullOrEmpty(m.Metric))
+                    {
+                        <span class="text-[10px] opacity-75 font-mono">(@m.Metric)</span>
+                    }
                 </button>
             }
         </div>
@@ -186,43 +209,291 @@
     {
         public string Id { get; set; } = Guid.NewGuid().ToString("N")[..6];
         public string Name { get; set; } = string.Empty;
-        public string Coordinates { get; set; } = "0.00° N, 0.00° E";
-        public double X { get; set; } = 50; // 0..100 percentage horizontally
-        public double Y { get; set; } = 50; // 0..100 percentage vertically
+        public string Coordinates { get; set; } = string.Empty;
+        public double Lng { get; set; } = -69.9312;
+        public double Lat { get; set; } = 18.4861;
+        public double X { get; set; } = 50;
+        public double Y { get; set; } = 50;
+        public string? Icon { get; set; }
         public string? Metric { get; set; }
         public string? Description { get; set; }
+        public double Weight { get; set; } = 1.0;
         public SugarColor Color { get; set; } = SugarColor.Primary;
     }
 
+    private readonly string _mapContainerId = $"sugar-maplibre-{Guid.NewGuid():N}";
+    private readonly string _wrapperId = $"sugar-map-wrap-{Guid.NewGuid():N}";
+    private DotNetObjectReference<SugarMap>? _dotNetRef;
+    private bool _mapInitialized;
+
+    private double _currentLng = -69.9312;
+    private double _currentLat = 18.4861;
+    private double _currentZoom = 12.8;
+    private double _currentBearing = 0;
+
     [Parameter] public string? Title { get; set; }
     [Parameter] public string? Subtitle { get; set; }
-    [Parameter] public double Height { get; set; } = 320;
+    [Parameter] public double Height { get; set; } = 420;
+    [Parameter] public string Basemap { get; set; } = "auto"; // "auto", "dark", "light", "voyager"
+    [Parameter] public double CenterLng { get; set; } = -69.9312;
+    [Parameter] public double CenterLat { get; set; } = 18.4861;
+    [Parameter] public double Zoom { get; set; } = 12.8;
+    [Parameter] public double Pitch { get; set; } = 38;
+    [Parameter] public bool ShowRoute { get; set; } = true;
+    [Parameter] public bool ShowPolygon { get; set; } = true;
+    [Parameter] public bool ShowHeatmap { get; set; } = false;
     [Parameter] public List<MapMarker> Markers { get; set; } = new();
+    [Parameter] public List<double[]>? RouteCoordinates { get; set; }
+    [Parameter] public List<double[]>? PolygonCoordinates { get; set; }
     [Parameter] public MapMarker? SelectedMarker { get; set; }
     [Parameter] public EventCallback<MapMarker> SelectedMarkerChanged { get; set; }
 
     private MapMarker? _internalSelected;
-    private double _zoom = 1.0;
-    private bool _showArcs = true;
-    private bool _showGrid = true;
-
     private MapMarker? ActiveMarker => SelectedMarker ?? _internalSelected ?? Markers.FirstOrDefault();
 
-    private async Task SelectMarker(MapMarker marker)
+    private readonly (string Key, string Label)[] _basemaps = new[]
+    {
+        ("auto", "Auto"),
+        ("dark", "Dark Matter"),
+        ("light", "Positron"),
+        ("voyager", "Voyager")
+    };
+
+    protected override void OnParametersSet()
+    {
+        _currentLng = CenterLng;
+        _currentLat = CenterLat;
+        _currentZoom = Zoom;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                _dotNetRef = DotNetObjectReference.Create(this);
+                var config = BuildJsConfig();
+                _mapInitialized = await JS.InvokeAsync<bool>("SugarMapInterop.initMap", _mapContainerId, config, _dotNetRef);
+            }
+            catch
+            {
+                // Safe fallback in headless bUnit test environments
+            }
+        }
+        else if (_mapInitialized)
+        {
+            try
+            {
+                var config = BuildJsConfig();
+                await JS.InvokeVoidAsync("SugarMapInterop.updateMapData", _mapContainerId, config);
+            }
+            catch { }
+        }
+    }
+
+    private object BuildJsConfig()
+    {
+        var routeCoords = RouteCoordinates;
+        if ((routeCoords == null || !routeCoords.Any()) && Markers.Count >= 2)
+        {
+            routeCoords = Markers.Select(m => new[] { m.Lng, m.Lat }).ToList();
+        }
+
+        var polyCoords = PolygonCoordinates;
+        if ((polyCoords == null || !polyCoords.Any()) && Markers.Any())
+        {
+            var cLng = CenterLng;
+            var cLat = CenterLat;
+            polyCoords = new List<double[]>
+            {
+                new[] { cLng - 0.028, cLat + 0.018 },
+                new[] { cLng + 0.028, cLat + 0.018 },
+                new[] { cLng + 0.032, cLat - 0.018 },
+                new[] { cLng - 0.025, cLat - 0.020 }
+            };
+        }
+
+        return new
+        {
+            basemap = Basemap,
+            centerLng = CenterLng,
+            centerLat = CenterLat,
+            zoom = Zoom,
+            pitch = Pitch,
+            bearing = _currentBearing,
+            showRoute = ShowRoute,
+            showPolygon = ShowPolygon,
+            showHeatmap = ShowHeatmap,
+            selectedId = ActiveMarker?.Id,
+            routeCoords = routeCoords,
+            polygonCoords = polyCoords,
+            markers = Markers.Select(m => new
+            {
+                id = m.Id,
+                name = m.Name,
+                lng = m.Lng,
+                lat = m.Lat,
+                icon = m.Icon ?? "●",
+                weight = m.Weight,
+                colorHex = GetHexColor(m.Color)
+            }).ToList()
+        };
+    }
+
+    private async Task SyncJsAsync()
+    {
+        if (!_mapInitialized) return;
+        try
+        {
+            await JS.InvokeVoidAsync("SugarMapInterop.updateMapData", _mapContainerId, BuildJsConfig());
+        }
+        catch { }
+    }
+
+    private async Task ChangeBasemap(string key)
+    {
+        Basemap = key;
+        await SyncJsAsync();
+    }
+
+    private async Task ToggleRouteLayer()
+    {
+        ShowRoute = !ShowRoute;
+        await SyncJsAsync();
+    }
+
+    private async Task TogglePolygonLayer()
+    {
+        ShowPolygon = !ShowPolygon;
+        await SyncJsAsync();
+    }
+
+    private async Task ToggleHeatmapLayer()
+    {
+        ShowHeatmap = !ShowHeatmap;
+        await SyncJsAsync();
+    }
+
+    public async Task FlyToMarkerAsync(MapMarker marker)
     {
         _internalSelected = marker;
         SelectedMarker = marker;
+        _currentLng = marker.Lng;
+        _currentLat = marker.Lat;
         await SelectedMarkerChanged.InvokeAsync(marker);
+
+        if (_mapInitialized)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("SugarMapInterop.flyTo", _mapContainerId, marker.Lng, marker.Lat, 14.2, 42, 0);
+                await SyncJsAsync();
+            }
+            catch { }
+        }
     }
 
-    private void ZoomIn() => _zoom = Math.Min(1.6, Math.Round(_zoom + 0.15, 2));
-    private void ZoomOut() => _zoom = Math.Max(0.85, Math.Round(_zoom - 0.15, 2));
-
-    private static string GetDotColorClass(SugarColor color) => color switch
+    private async Task ZoomInAsync()
     {
-        SugarColor.Success => "bg-success",
-        SugarColor.Warning => "bg-warning",
-        SugarColor.Danger => "bg-danger",
-        _ => "bg-accent"
+        if (_mapInitialized)
+        {
+            try { await JS.InvokeVoidAsync("SugarMapInterop.zoomIn", _mapContainerId); } catch { }
+        }
+    }
+
+    private async Task ZoomOutAsync()
+    {
+        if (_mapInitialized)
+        {
+            try { await JS.InvokeVoidAsync("SugarMapInterop.zoomOut", _mapContainerId); } catch { }
+        }
+    }
+
+    private async Task ResetNorthAsync()
+    {
+        if (_mapInitialized)
+        {
+            try { await JS.InvokeVoidAsync("SugarMapInterop.resetNorth", _mapContainerId); } catch { }
+        }
+    }
+
+    private async Task TogglePitchAsync()
+    {
+        if (_mapInitialized)
+        {
+            try { await JS.InvokeVoidAsync("SugarMapInterop.rotatePitch", _mapContainerId); } catch { }
+        }
+    }
+
+    private async Task LocateUserAsync()
+    {
+        if (_mapInitialized)
+        {
+            try { await JS.InvokeVoidAsync("SugarMapInterop.locateUser", _mapContainerId, _dotNetRef); } catch { }
+        }
+    }
+
+    private async Task ToggleFullscreenAsync()
+    {
+        if (_mapInitialized)
+        {
+            try { await JS.InvokeVoidAsync("SugarMapInterop.toggleFullscreen", _wrapperId); } catch { }
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnMarkerSelectedFromJs(string markerId)
+    {
+        var found = Markers.FirstOrDefault(m => m.Id == markerId);
+        if (found != null)
+        {
+            _internalSelected = found;
+            SelectedMarker = found;
+            _currentLng = found.Lng;
+            _currentLat = found.Lat;
+            await SelectedMarkerChanged.InvokeAsync(found);
+            await SyncJsAsync();
+            StateHasChanged();
+        }
+    }
+
+    [JSInvokable]
+    public void OnCameraMovedFromJs(double lng, double lat, double zoom, double bearing)
+    {
+        _currentLng = lng;
+        _currentLat = lat;
+        _currentZoom = zoom;
+        _currentBearing = bearing;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void OnUserLocatedFromJs(double lng, double lat)
+    {
+        _currentLng = lng;
+        _currentLat = lat;
+        StateHasChanged();
+    }
+
+    private static string GetHexColor(SugarColor color) => color switch
+    {
+        SugarColor.Success => "#10b981",
+        SugarColor.Warning => "#f59e0b",
+        SugarColor.Danger => "#ef4444",
+        _ => "#3b82f6"
     };
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_mapInitialized)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("SugarMapInterop.destroyMap", _mapContainerId);
+            }
+            catch { }
+        }
+        _dotNetRef?.Dispose();
+    }
 }

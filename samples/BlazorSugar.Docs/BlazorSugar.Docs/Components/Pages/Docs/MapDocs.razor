@@ -1,37 +1,95 @@
 @page "/docs/map"
 
-<PageTitle>SugarMap - BlazorSugar</PageTitle>
+<PageTitle>SugarMap (MapLibre GL &amp; CARTO) - BlazorSugar</PageTitle>
 
 <div class="space-y-10 max-w-5xl">
     <!-- Header -->
     <div class="border-b border-border/60 pb-6">
         <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
-            Data &amp; Geospatial Telemetry
+            Geospatial &amp; MapLibre GL Engine
         </div>
         <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
             Map
         </h1>
         <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
-            Mapa vectorial interactivo de geolocalización y telemetría (<code>SugarMap</code>) sin requerir llaves de API externas. Incluye marcadores con pulso de radar, arcos curvos de conexión de red, controles de zoom, grilla cartográfica y tarjeta HUD de inspección.
+            Componente de mapas vectoriales interactivos impulsado por <strong>MapLibre GL</strong> y teselas <strong>CARTO</strong> (<code>Dark Matter</code>, <code>Positron</code>, <code>Voyager</code>) sin requerir llaves de API. Incluye controles de cámara 3D, marcadores anclados con etiqueta (<code>MapMarker</code>), tarjetas de detalle (<code>MarkerPopup</code>), trazado de rutas GeoJSON (<code>MapRoute</code>), geocercas poligonales (<code>MapPolygon</code>) y mapas de calor (<code>Heatmap</code>).
         </p>
     </div>
 
-    <!-- Live Interactive Playground -->
+    <!-- Preset Scenario Switcher (Delivery, Service Area, EV Charging, Heatmap) -->
     <div class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
-                <p class="text-xs text-muted">Haz clic en cualquier marcador del mapa o en la barra inferior de regiones para inspeccionar su telemetría y trazar rutas de red hacia ese hub.</p>
+                <h3 class="text-lg font-bold text-foreground">Playground Interactivo MapLibre GL en Vivo</h3>
+                <p class="text-xs text-muted">Cambia entre los escenarios preconfigurados, haz zoom, inclina la cámara en 3D o selecciona cualquier marcador para volar hacia sus coordenadas.</p>
             </div>
-            <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Primary" OnClick="AddRandomNode">
-                + Desplegar Nuevo Nodo
-            </SugarButton>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+                <div class="inline-flex items-center p-1 rounded-xl bg-surface-secondary border border-border text-xs gap-1">
+                    <button type="button"
+                            @onclick='() => ApplyScenario("delivery")'
+                            class="px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer @(_scenario == "delivery" ? "bg-accent text-accent-foreground shadow-2xs" : "text-muted hover:text-foreground")">
+                        🚚 Delivery Route
+                    </button>
+                    <button type="button"
+                            @onclick='() => ApplyScenario("geofence")'
+                            class="px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer @(_scenario == "geofence" ? "bg-accent text-accent-foreground shadow-2xs" : "text-muted hover:text-foreground")">
+                        🛡️ Service Area
+                    </button>
+                    <button type="button"
+                            @onclick='() => ApplyScenario("ev")'
+                            class="px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer @(_scenario == "ev" ? "bg-accent text-accent-foreground shadow-2xs" : "text-muted hover:text-foreground")">
+                        ⚡ EV Charging
+                    </button>
+                    <button type="button"
+                            @onclick='() => ApplyScenario("heatmap")'
+                            class="px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer @(_scenario == "heatmap" ? "bg-accent text-accent-foreground shadow-2xs" : "text-muted hover:text-foreground")">
+                        🔥 Density Heatmap
+                    </button>
+                </div>
+
+                <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Primary" OnClick="AddLivePoint">
+                    + Pin GPS
+                </SugarButton>
+            </div>
         </div>
 
-        <SugarMap Title="Red Global de Edge Computing &amp; Latencia"
-                  Subtitle="6 regiones activas • Sincronización cada 500ms"
-                  Height="360"
+        <SugarMap Title="@_mapTitle"
+                  Subtitle="@_mapSubtitle"
+                  Height="450"
+                  CenterLng="-69.9312"
+                  CenterLat="18.4761"
+                  Zoom="13.2"
+                  Pitch="42"
+                  ShowRoute="@_showRoute"
+                  ShowPolygon="@_showPolygon"
+                  ShowHeatmap="@_showHeatmap"
                   Markers="@_markers" />
+    </div>
+
+    <!-- Architecture & Features Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="p-4 rounded-2xl border border-border/80 bg-surface/70 space-y-1.5">
+            <span class="text-xs font-bold text-accent uppercase tracking-wider">Zero-Config Tiles</span>
+            <h4 class="text-sm font-bold text-foreground">CARTO Vector Basemaps</h4>
+            <p class="text-xs text-muted leading-relaxed">
+                Sincronización automática con el tema claro y oscuro de la aplicación usando <code>dark-matter</code>, <code>positron</code> y <code>voyager</code> sin API keys.
+            </p>
+        </div>
+        <div class="p-4 rounded-2xl border border-border/80 bg-surface/70 space-y-1.5">
+            <span class="text-xs font-bold text-emerald-500 uppercase tracking-wider">GeoJSON Layers</span>
+            <h4 class="text-sm font-bold text-foreground">Routes, Polygons &amp; Heatmaps</h4>
+            <p class="text-xs text-muted leading-relaxed">
+                Capas nativas WebGL para rutas logísticas multi-parada, polígonos de zona de cobertura y densidad térmica por GPU.
+            </p>
+        </div>
+        <div class="p-4 rounded-2xl border border-border/80 bg-surface/70 space-y-1.5">
+            <span class="text-xs font-bold text-amber-500 uppercase tracking-wider">Camera &amp; Controls</span>
+            <h4 class="text-sm font-bold text-foreground">FlyTo 3D &amp; Locate Me</h4>
+            <p class="text-xs text-muted leading-relaxed">
+                Controles flotantes de zoom, brújula, inclinación 3D, geolocalización del navegador y pantalla completa.
+            </p>
+        </div>
     </div>
 
     <!-- Code Example -->
@@ -42,109 +100,203 @@
 </div>
 
 @code {
-    private List<SugarMap.MapMarker> _markers = new()
+    private string _scenario = "delivery";
+    private string _mapTitle = "Delivery & Logistics Route • Santo Domingo";
+    private string _mapSubtitle = "Ruta activa multi-parada con geocerca de cobertura y telemetría GPS";
+    private bool _showRoute = true;
+    private bool _showPolygon = true;
+    private bool _showHeatmap = false;
+
+    private List<SugarMap.MapMarker> _markers = GetDeliveryMarkers();
+
+    private static List<SugarMap.MapMarker> GetDeliveryMarkers() => new()
     {
         new()
         {
-            Id = "us-east",
-            Name = "US East (Virginia)",
-            Coordinates = "38.90° N, 77.03° W",
-            X = 24,
-            Y = 34,
-            Metric = "12 ms • 99.99%",
-            Description = "Hub primario de Norteamérica. Procesando 42,800 req/s con balanceo activo.",
+            Id = "hub-01",
+            Name = "Hub Central Piantini",
+            Coordinates = "18.4725° N, 69.9388° W",
+            Lng = -69.9388,
+            Lat = 18.4725,
+            Icon = "🏢",
+            Metric = "Salida • 09:15",
+            Description = "Centro principal de distribución y despacho de flota.",
             Color = SugarColor.Primary
         },
         new()
         {
-            Id = "latam-sdq",
-            Name = "Caribe (Santo Domingo)",
-            Coordinates = "18.48° N, 69.93° W",
-            X = 27,
-            Y = 47,
-            Metric = "8 ms • 100%",
-            Description = "Nodo de borde de baja latencia para el Caribe y Centroamérica.",
+            Id = "drv-02",
+            Name = "Unidad #42 (En Ruta)",
+            Coordinates = "18.4789° N, 69.9295° W",
+            Lng = -69.9295,
+            Lat = 18.4789,
+            Icon = "🚚",
+            Metric = "ETA 4 min • 42 km/h",
+            Description = "Conductor: Carlos Mendoza • 3 paquetes prioritarios a bordo.",
             Color = SugarColor.Success
         },
         new()
         {
-            Id = "sa-east",
-            Name = "São Paulo (BR)",
-            Coordinates = "23.55° S, 46.63° W",
-            X = 31,
-            Y = 72,
-            Metric = "24 ms • 99.95%",
-            Description = "Cluster regional de Sudamérica con replicación síncrona habilitada.",
-            Color = SugarColor.Success
-        },
-        new()
-        {
-            Id = "eu-central",
-            Name = "Frankfurt (EU)",
-            Coordinates = "50.11° N, 8.68° E",
-            X = 50,
-            Y = 28,
-            Metric = "18 ms • 99.99%",
-            Description = "Centro de datos europeo con cumplimiento estricto GDPR y cifrado extremo a extremo.",
-            Color = SugarColor.Primary
-        },
-        new()
-        {
-            Id = "ap-east",
-            Name = "Tokio (APAC)",
-            Coordinates = "35.67° N, 139.65° E",
-            X = 82,
-            Y = 36,
-            Metric = "34 ms • Carga Alta",
-            Description = "Pico de tráfico detectado en Asia-Pacífico; auto-escalado horizontal en progreso.",
+            Id = "stp-03",
+            Name = "Parada Naco Tower",
+            Coordinates = "18.4832° N, 69.9210° W",
+            Lng = -69.9210,
+            Lat = 18.4832,
+            Icon = "📦",
+            Metric = "Parada #2",
+            Description = "Entrega programada en recepción corporativa piso 14.",
             Color = SugarColor.Warning
         },
         new()
         {
-            Id = "au-syd",
-            Name = "Sídney (AU)",
-            Coordinates = "33.86° S, 151.20° E",
-            X = 84,
-            Y = 76,
-            Metric = "29 ms • Online",
-            Description = "Región Oceanía operando en estado óptimo.",
-            Color = SugarColor.Success
+            Id = "dst-04",
+            Name = "Destino Bella Vista Mall",
+            Coordinates = "18.4568° N, 69.9462° W",
+            Lng = -69.9462,
+            Lat = 18.4568,
+            Icon = "🏁",
+            Metric = "Destino Final",
+            Description = "Punto final del recorrido logístico matutino.",
+            Color = SugarColor.Primary
         }
     };
 
-    private void AddRandomNode()
-    {
-        var rand = new Random();
-        var count = _markers.Count + 1;
-        _markers.Add(new()
-        {
-            Id = $"node-{count}",
-            Name = $"Edge Node #{count}",
-            Coordinates = $"{rand.Next(10, 60)}.00° N, {rand.Next(10, 140)}.00° E",
-            X = rand.Next(18, 82),
-            Y = rand.Next(22, 75),
-            Metric = $"{rand.Next(5, 35)} ms • Nuevo",
-            Description = "Nodo desplegado dinámicamente desde el playground interactivo.",
-            Color = SugarColor.Primary
-        });
-    }
-
-    private const string _codeExample = @"<SugarMap Title=""Red Global de Nodos""
-          Subtitle=""Monitoreo en Tiempo Real""
-          Height=""360""
-          Markers=""@mapMarkers"" />
-
-@code {
-    private List<SugarMap.MapMarker> mapMarkers = new()
+    private static List<SugarMap.MapMarker> GetEvMarkers() => new()
     {
         new()
         {
-            Name = ""Santo Domingo"",
-            Coordinates = ""18.48° N, 69.93° W"",
-            X = 27,
-            Y = 47,
-            Metric = ""8 ms"",
-            Description = ""Nodo regional activo."",
+            Id = "ev-01",
+            Name = "Supercharger BlueMall",
+            Coordinates = "18.4728° N, 69.9415° W",
+            Lng = -69.9415,
+            Lat = 18.4728,
+            Icon = "⚡",
+            Metric = "250 kW • 5/6 Libres",
+            Description = "Cargadores CCS2 ultra-rápidos disponibles en nivel S1.",
+            Color = SugarColor.Success
+        },
+        new()
+        {
+            Id = "ev-02",
+            Name = "Estación Ágora Eco",
+            Coordinates = "18.4839° N, 69.9392° W",
+            Lng = -69.9392,
+            Lat = 18.4839,
+            Icon = "⚡",
+            Metric = "150 kW • 2/4 Libres",
+            Description = "Tarifa preferencial activa y monitoreo de carga en vivo.",
+            Color = SugarColor.Primary
+        },
+        new()
+        {
+            Id = "ev-03",
+            Name = "Hub Eléctrico Malecón",
+            Coordinates = "18.4615° N, 69.9185° W",
+            Lng = -69.9185,
+            Lat = 18.4615,
+            Icon = "🔌",
+            Metric = "120 kW • Ocupado",
+            Description = "Tiempo estimado de liberación del próximo conector: 8 min.",
+            Color = SugarColor.Warning
+        }
+    };
+
+    private void ApplyScenario(string key)
+    {
+        _scenario = key;
+        switch (key)
+        {
+            case "delivery":
+                _mapTitle = "Delivery & Logistics Route • Santo Domingo";
+                _mapSubtitle = "Ruta activa multi-parada con geocerca de cobertura y telemetría GPS";
+                _markers = GetDeliveryMarkers();
+                _showRoute = true;
+                _showPolygon = false;
+                _showHeatmap = false;
+                break;
+            case "geofence":
+                _mapTitle = "Service Area Geofence • Zona Metropolitana";
+                _mapSubtitle = "Polígono GeoJSON de cobertura operativa con relleno y borde perimetral";
+                _markers = GetDeliveryMarkers();
+                _showRoute = false;
+                _showPolygon = true;
+                _showHeatmap = false;
+                break;
+            case "ev":
+                _mapTitle = "EV Charging Stations & Places";
+                _mapSubtitle = "Puntos de carga rápida con disponibilidad y potencia en tiempo real";
+                _markers = GetEvMarkers();
+                _showRoute = false;
+                _showPolygon = false;
+                _showHeatmap = false;
+                break;
+            case "heatmap":
+                _mapTitle = "GPU Density Heatmap • Concentración de Demanda";
+                _mapSubtitle = "Visualización térmica por densidad de puntos sobre MapLibre GL";
+                _markers = GetDeliveryMarkers();
+                _showRoute = true;
+                _showPolygon = true;
+                _showHeatmap = true;
+                break;
+        }
+    }
+
+    private void AddLivePoint()
+    {
+        var rand = new Random();
+        var dLng = (rand.NextDouble() - 0.5) * 0.035;
+        var dLat = (rand.NextDouble() - 0.5) * 0.025;
+        var lng = Math.Round(-69.9312 + dLng, 4);
+        var lat = Math.Round(18.4761 + dLat, 4);
+        var num = _markers.Count + 1;
+
+        _markers.Add(new()
+        {
+            Id = $"gps-{num}",
+            Name = $"Punto GPS #{num}",
+            Coordinates = $"{lat:F4}° N, {Math.Abs(lng):F4}° W",
+            Lng = lng,
+            Lat = lat,
+            Icon = "📍",
+            Metric = "Online • Nuevo",
+            Description = "Marcador anclado dinámicamente sobre el lienzo MapLibre GL.",
+            Color = SugarColor.Success
+        });
+    }
+
+    private const string _codeExample = @"<SugarMap Title=""Delivery & Logistics Route""
+          Subtitle=""MapLibre GL + CARTO Vector Tiles""
+          Height=""450""
+          Basemap=""auto""
+          CenterLng=""-69.9312""
+          CenterLat=""18.4761""
+          Zoom=""13.2""
+          Pitch=""42""
+          ShowRoute=""true""
+          ShowPolygon=""true""
+          Markers=""@markers"" />
+
+@code {
+    private List<SugarMap.MapMarker> markers = new()
+    {
+        new()
+        {
+            Name = ""Hub Central Piantini"",
+            Lng = -69.9388,
+            Lat = 18.4725,
+            Icon = ""🏢"",
+            Metric = ""Salida • 09:15"",
+            Description = ""Centro principal de distribución."",
+            Color = SugarColor.Primary
+        },
+        new()
+        {
+            Name = ""Unidad #42 (En Ruta)"",
+            Lng = -69.9295,
+            Lat = 18.4789,
+            Icon = ""🚚"",
+            Metric = ""ETA 4 min"",
+            Description = ""3 paquetes prioritarios a bordo."",
             Color = SugarColor.Success
         }
     };
