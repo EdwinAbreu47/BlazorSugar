@@ -650,6 +650,13 @@ public class ComponentTests : BunitContext
 
         // Strength meter check (length >= 12, upper, lower, digits, symbols = score 4 = Excelente)
         Assert.Contains("Excelente", cut.Markup);
+
+        // Click clear button
+        var clearBtn = cut.Find("button[aria-label='Limpiar contraseña']");
+        clearBtn.Click();
+
+        input = cut.Find("input");
+        Assert.Equal(string.Empty, input.GetAttribute("value"));
     }
 
     [Fact]

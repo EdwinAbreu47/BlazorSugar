@@ -78,7 +78,7 @@
         <div class="flex items-center justify-between">
             <div>
                 <h3 class="text-lg font-bold text-foreground">SugarPasswordInput (Contraseña &amp; Fortaleza)</h3>
-                <p class="text-xs text-muted">Alternador de visibilidad (ojo), cálculo automático de fuerza (0-4), detección de Bloq Mayús y validación.</p>
+                <p class="text-xs text-muted">Alternador de visibilidad (ojo), botón de limpiar (×), cálculo automático de fuerza (0-4), detección de Bloq Mayús y validación.</p>
             </div>
             <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/25">
                 Nuevo Componente
@@ -239,10 +239,11 @@
                 OnSearch=""HandleSearch""
                 OnClear=""HandleSearchClear"" />
 
-<!-- 2. Campo de Contraseña con Medidor de Fuerza y Revelador Visual -->
+<!-- 2. Campo de Contraseña con Medidor de Fuerza, Botón de Limpiar y Revelador Visual -->
 <SugarPasswordInput @bind-Value=""@userPassword""
                     Label=""Contraseña""
                     ShowStrengthMeter=""true""
+                    ShowClearButton=""true""
                     ShowLockIcon=""true""
                     ShowCapsLockWarning=""true"" />
 
