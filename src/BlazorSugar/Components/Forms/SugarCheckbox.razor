@@ -1,8 +1,8 @@
 @namespace BlazorSugar.Components.Forms
 @inherits Microsoft.AspNetCore.Components.Forms.InputBase<bool>
 
-<label for="@Id" class="inline-flex items-center gap-2.5 cursor-pointer select-none">
-    <div class="relative inline-flex items-center">
+<label for="@Id" class="@RootClass">
+    <div class="relative inline-flex items-center shrink-0">
         <input @ref="Element"
                id="@Id"
                type="checkbox"
@@ -12,19 +12,25 @@
                class="sr-only peer"
                @attributes="AdditionalAttributes" />
         <div class="@BoxClass">
-            @if (CurrentValue)
+            @if (IsIndeterminate)
             {
-                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="@IconSizeClass text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M20 12H4"></path>
+                </svg>
+            }
+            else if (CurrentValue)
+            {
+                <svg class="@IconSizeClass text-white animate-in zoom-in-50 duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
                 </svg>
             }
         </div>
     </div>
 
-    @if (!string.IsNullOrEmpty(Label) || ChildContent != null)
+    @if (!string.IsNullOrEmpty(Label) || !string.IsNullOrEmpty(Description) || ChildContent != null)
     {
-        <div class="flex flex-col">
-            <span class="text-sm font-medium text-foreground">
+        <div class="flex flex-col min-w-0">
+            <span class="@LabelClass">
                 @if (ChildContent != null)
                 {
                     @ChildContent
@@ -36,7 +42,7 @@
             </span>
             @if (!string.IsNullOrEmpty(Description))
             {
-                <span class="text-xs text-muted">@Description</span>
+                <span class="text-xs text-muted leading-relaxed mt-0.5">@Description</span>
             }
         </div>
     }
@@ -58,15 +64,67 @@
     public bool Disabled { get; set; }
 
     [Parameter]
+    public bool IsIndeterminate { get; set; }
+
+    [Parameter]
+    public bool IsCard { get; set; }
+
+    [Parameter]
+    public SugarSize Size { get; set; } = SugarSize.Md;
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Md;
+
+    [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
     [Parameter]
     public SugarColor Color { get; set; } = SugarColor.Accent;
 
-    protected string BoxClass => BlazorSugar.Common.CssBuilder.Default("w-5 h-5 rounded-md border flex items-center justify-center transition-all duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2")
-        .AddClass(CurrentValue ? $"{GetColorClass(Color)} border-transparent" : "border-border bg-field")
-        .AddClass("opacity-50 cursor-not-allowed", Disabled)
+    protected string RootClass => BlazorSugar.Common.CssBuilder.Default(
+        IsCard
+            ? "relative flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer " +
+              (CurrentValue ? "bg-accent/5 border-accent shadow-sm" : "bg-surface-secondary/60 hover:bg-surface-secondary border-border")
+            : "inline-flex items-center gap-2.5 cursor-pointer select-none"
+    )
+    .AddClass("opacity-50 cursor-not-allowed pointer-events-none", Disabled)
+    .Build();
+
+    protected string BoxClass => BlazorSugar.Common.CssBuilder.Default("border flex items-center justify-center transition-all duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 shrink-0")
+        .AddClass(GetSizeClass(Size))
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass((CurrentValue || IsIndeterminate) ? $"{GetColorClass(Color)} border-transparent" : "border-border bg-field")
         .Build();
+
+    private static string GetSizeClass(SugarSize size) => size switch
+    {
+        SugarSize.Sm => "w-4 h-4",
+        SugarSize.Lg => "w-6 h-6",
+        _ => "w-5 h-5"
+    };
+
+    private string IconSizeClass => Size switch
+    {
+        SugarSize.Sm => "w-3 h-3",
+        SugarSize.Lg => "w-4 h-4",
+        _ => "w-3.5 h-3.5"
+    };
+
+    private string LabelClass => Size switch
+    {
+        SugarSize.Sm => "text-xs font-medium text-foreground",
+        SugarSize.Lg => "text-base font-semibold text-foreground",
+        _ => "text-sm font-medium text-foreground"
+    };
+
+    private static string GetRadiusClass(SugarRadius radius) => radius switch
+    {
+        SugarRadius.None => "rounded-none",
+        SugarRadius.Sm => "rounded-xs",
+        SugarRadius.Lg => "rounded-lg",
+        SugarRadius.Full => "rounded-full",
+        _ => "rounded-md"
+    };
 
     private async Task OnChange(ChangeEventArgs e)
     {

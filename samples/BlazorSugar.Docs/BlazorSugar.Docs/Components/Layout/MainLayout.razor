@@ -157,6 +157,10 @@
                 <NavLink href="docs/datepicker" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
                     <span>DatePicker &amp; Calendar</span>
                 </NavLink>
+                <NavLink href="docs/radio-checkbox" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Radio &amp; CheckBox</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Nuevo</span>
+                </NavLink>
             </div>
 
             <!-- Category: Table & Data -->
@@ -221,6 +225,10 @@
                 </NavLink>
                 <NavLink href="docs/modal" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
                     <span>Modal, Drawer &amp; Command</span>
+                </NavLink>
+                <NavLink href="docs/popover" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Popover</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Nuevo</span>
                 </NavLink>
             </div>
 
@@ -320,7 +328,9 @@
         new("kpi", "KPI Cards & Sparklines", "Analytics", "⌘P"),
         new("dg", "DataGrid Enterprise", "Data", "⌘G"),
         new("btn", "Button & ButtonGroup", "Forms", "⌘B"),
-        new("llms", "llms.txt (Contexto para Modelos de IA)", "Getting Started", "⌘L")
+        new("llms", "llms.txt (Contexto para Modelos de IA)", "Getting Started", "⌘L"),
+        new("pop", "Popover (Superposición Flotante con Flecha)", "Navigation", "⌘O"),
+        new("rad", "Radio & CheckBox (Selección y Cards)", "Forms", "⌘X")
     };
 
     private void NavigateToSearchResult(SugarCommandItem item)
@@ -328,6 +338,8 @@
         _showCommand = false;
         var route = item.Id switch
         {
+            "pop" => "docs/popover",
+            "rad" => "docs/radio-checkbox",
             "llms" => "docs/llms",
             "sid" => "docs/sidebar",
             "navb" => "docs/navbar",

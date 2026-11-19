@@ -1,0 +1,295 @@
+@namespace BlazorSugar.Components.Overlays
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     class="@CssBuilder.Default("relative inline-flex").AddClass(Class).Build()"
+     style="@Style"
+     @onmouseleave="HandleMouseLeave"
+     @attributes="AdditionalAttributes">
+
+    <!-- Trigger -->
+    <div @onclick="HandleTriggerClick"
+         @onmouseenter="HandleMouseEnter"
+         class="inline-flex items-center cursor-pointer select-none">
+        @if (TriggerContent != null)
+        {
+            @TriggerContent
+        }
+        else
+        {
+            <SugarButton Variant="SugarVariant.Secondary" Size="SugarSize.Sm">
+                @(TriggerText ?? "Abrir Popover")
+            </SugarButton>
+        }
+    </div>
+
+    <!-- Popover Portal / Overlay -->
+    @if (_isRendered)
+    {
+        <!-- Backdrop / Click-away surface -->
+        @if (Backdrop != "none")
+        {
+            <div class="@ComputedBackdropClass"
+                 @onclick="HandleBackdropClick"></div>
+        }
+
+        <!-- Popover Container -->
+        <div role="dialog"
+             aria-modal="true"
+             @onmouseenter="HandlePopoverMouseEnter"
+             @onmouseleave="HandleMouseLeave"
+             class="@ComputedPopoverClass"
+             style="@GetPopoverStyle()">
+
+            <!-- Arrow Pointer -->
+            @if (ShowArrow)
+            {
+                <div class="@ComputedArrowClass"></div>
+            }
+
+            <!-- Header -->
+            @if (!string.IsNullOrEmpty(Title) || HeaderContent != null || ShowCloseButton)
+            {
+                <div class="px-4 py-2.5 border-b border-border/80 flex items-center justify-between gap-3 bg-surface-secondary/40 shrink-0">
+                    <div class="min-w-0">
+                        @if (!string.IsNullOrEmpty(Title))
+                        {
+                            <h4 class="text-xs font-bold text-foreground tracking-tight truncate">@Title</h4>
+                        }
+                        @HeaderContent
+                    </div>
+                    @if (ShowCloseButton)
+                    {
+                        <button type="button"
+                                aria-label="Cerrar popover"
+                                class="w-5 h-5 rounded-md text-muted hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
+                                @onclick="CloseAsync">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    }
+                </div>
+            }
+
+            <!-- Body -->
+            <div class="p-4 text-xs text-foreground overflow-y-auto max-h-80">
+                @if (ChildContent != null)
+                {
+                    @ChildContent
+                }
+                else if (PopContent != null)
+                {
+                    @PopContent
+                }
+            </div>
+
+            <!-- Footer -->
+            @if (FooterContent != null)
+            {
+                <div class="px-4 py-2.5 bg-surface-secondary/50 border-t border-border/80 flex items-center justify-end gap-2 shrink-0">
+                    @FooterContent
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+    [Parameter] public RenderFragment? TriggerContent { get; set; }
+    [Parameter] public RenderFragment? PopContent { get; set; }
+    [Parameter] public RenderFragment? HeaderContent { get; set; }
+    [Parameter] public RenderFragment? FooterContent { get; set; }
+    [Parameter] public string? TriggerText { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string Placement { get; set; } = "bottom"; // "top", "bottom", "left", "right", "top-start", "top-end", "bottom-start", "bottom-end"
+    [Parameter] public bool ShowArrow { get; set; } = true;
+    [Parameter] public string Backdrop { get; set; } = "transparent"; // "transparent", "blur", "opaque", "none"
+    [Parameter] public string Trigger { get; set; } = "click"; // "click", "hover"
+    [Parameter] public int HoverDelayMs { get; set; } = 150;
+    [Parameter] public int Offset { get; set; } = 8;
+    [Parameter] public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+    [Parameter] public SugarColor Color { get; set; } = SugarColor.Default;
+    [Parameter] public bool ShowCloseButton { get; set; } = false;
+    [Parameter] public bool CloseOnEscape { get; set; } = true;
+    [Parameter] public bool CloseOnOutsideClick { get; set; } = true;
+    [Parameter] public string? Width { get; set; } // e.g. "280px", "max-w-xs"
+
+    private bool _isRendered;
+    private bool _isClosing;
+    private CancellationTokenSource? _hoverCts;
+
+    protected override void OnParametersSet()
+    {
+        if (IsOpen && !_isRendered)
+        {
+            _isRendered = true;
+            _isClosing = false;
+        }
+        else if (!IsOpen && _isRendered && !_isClosing)
+        {
+            _ = TriggerCloseAnimationAsync();
+        }
+    }
+
+    private string ComputedBackdropClass => Backdrop switch
+    {
+        "blur" => "fixed inset-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity duration-150 " + (_isClosing ? "sugar-backdrop-exit" : "sugar-backdrop-enter"),
+        "opaque" => "fixed inset-0 z-40 bg-black/50 transition-opacity duration-150 " + (_isClosing ? "sugar-backdrop-exit" : "sugar-backdrop-enter"),
+        _ => "fixed inset-0 z-40 cursor-default"
+    };
+
+    private string ComputedPopoverClass => CssBuilder.Default("absolute z-50 bg-surface text-surface-foreground border border-border/90 shadow-overlay overflow-hidden select-none transition-all")
+        .AddClass(_isClosing ? "sugar-modal-exit" : "sugar-modal-enter")
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass(GetPlacementClass(Placement))
+        .AddClass(GetColorClass(Color))
+        .Build();
+
+    private static string GetPlacementClass(string placement) => placement switch
+    {
+        "top" => "bottom-full left-1/2 -translate-x-1/2 mb-2",
+        "top-start" => "bottom-full left-0 mb-2",
+        "top-end" => "bottom-full right-0 mb-2",
+        "left" => "right-full top-1/2 -translate-y-1/2 mr-2",
+        "left-start" => "right-full top-0 mr-2",
+        "left-end" => "right-full bottom-0 mr-2",
+        "right" => "left-full top-1/2 -translate-y-1/2 ml-2",
+        "right-start" => "left-full top-0 ml-2",
+        "right-end" => "left-full bottom-0 ml-2",
+        "bottom-start" => "top-full left-0 mt-2",
+        "bottom-end" => "top-full right-0 mt-2",
+        _ => "top-full left-1/2 -translate-x-1/2 mt-2"
+    };
+
+    private string ComputedArrowClass => CssBuilder.Default("absolute w-2.5 h-2.5 bg-surface border-border/80 rotate-45 pointer-events-none")
+        .AddClass("top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 border-t border-l", Placement == "bottom")
+        .AddClass("top-0 left-4 -translate-y-1/2 border-t border-l", Placement == "bottom-start")
+        .AddClass("top-0 right-4 -translate-y-1/2 border-t border-l", Placement == "bottom-end")
+        .AddClass("bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 border-b border-r", Placement == "top")
+        .AddClass("bottom-0 left-4 translate-y-1/2 border-b border-r", Placement == "top-start")
+        .AddClass("bottom-0 right-4 translate-y-1/2 border-b border-r", Placement == "top-end")
+        .AddClass("right-0 top-1/2 -translate-y-1/2 translate-x-1/2 border-t border-r", Placement.StartsWith("left"))
+        .AddClass("left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 border-b border-l", Placement.StartsWith("right"))
+        .Build();
+
+    private static string GetColorClass(SugarColor color) => color switch
+    {
+        SugarColor.Accent => "border-accent/40",
+        SugarColor.Success => "border-success/40",
+        SugarColor.Warning => "border-warning/40",
+        SugarColor.Danger => "border-danger/40",
+        _ => "border-border/90"
+    };
+
+    private string GetPopoverStyle()
+    {
+        var style = $"min-width: 14rem; {Style}";
+        if (!string.IsNullOrEmpty(Width))
+        {
+            style += $"; width: {Width};";
+        }
+        return style;
+    }
+
+    private async Task HandleTriggerClick()
+    {
+        if (Trigger == "click")
+        {
+            if (IsOpen)
+            {
+                await CloseAsync();
+            }
+            else
+            {
+                await OpenAsync();
+            }
+        }
+    }
+
+    private async Task HandleMouseEnter()
+    {
+        if (Trigger == "hover")
+        {
+            _hoverCts?.Cancel();
+            _hoverCts = new CancellationTokenSource();
+            try
+            {
+                await Task.Delay(HoverDelayMs, _hoverCts.Token);
+                await OpenAsync();
+            }
+            catch (TaskCanceledException) { }
+        }
+    }
+
+    private void HandlePopoverMouseEnter()
+    {
+        if (Trigger == "hover")
+        {
+            _hoverCts?.Cancel();
+        }
+    }
+
+    private async Task HandleMouseLeave()
+    {
+        if (Trigger == "hover" && IsOpen)
+        {
+            _hoverCts?.Cancel();
+            _hoverCts = new CancellationTokenSource();
+            try
+            {
+                await Task.Delay(250, _hoverCts.Token);
+                await CloseAsync();
+            }
+            catch (TaskCanceledException) { }
+        }
+    }
+
+    public async Task OpenAsync()
+    {
+        _isRendered = true;
+        _isClosing = false;
+        IsOpen = true;
+        await IsOpenChanged.InvokeAsync(true);
+        StateHasChanged();
+    }
+
+    public async Task CloseAsync()
+    {
+        if (_isClosing || !_isRendered) return;
+
+        _isClosing = true;
+        IsOpen = false;
+        await IsOpenChanged.InvokeAsync(false);
+        StateHasChanged();
+
+        await Task.Delay(150);
+
+        _isRendered = false;
+        _isClosing = false;
+        StateHasChanged();
+    }
+
+    private async Task TriggerCloseAnimationAsync()
+    {
+        _isClosing = true;
+        StateHasChanged();
+
+        await Task.Delay(150);
+
+        _isRendered = false;
+        _isClosing = false;
+        StateHasChanged();
+    }
+
+    private async Task HandleBackdropClick()
+    {
+        if (CloseOnOutsideClick)
+        {
+            await CloseAsync();
+        }
+    }
+}

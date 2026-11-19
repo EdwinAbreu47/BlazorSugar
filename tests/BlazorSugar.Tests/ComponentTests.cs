@@ -563,5 +563,67 @@ public class ComponentTests : BunitContext
         Assert.Empty(service.ActiveToasts);
     }
 
+    [Fact]
+    public void SugarPopover_RendersOpenWithArrowAndPlacement()
+    {
+        var isOpen = true;
+        var cut = Render<BlazorSugar.Components.Overlays.SugarPopover>(parameters => parameters
+            .Add(p => p.IsOpen, isOpen)
+            .Add(p => p.Placement, "top")
+            .Add(p => p.Title, "Detalles Rápidos")
+            .Add(p => p.ShowArrow, true)
+            .Add(p => p.ChildContent, (RenderFragment)(b => b.AddContent(0, "Cuerpo del Popover")))
+        );
+
+        Assert.Contains("Detalles Rápidos", cut.Markup);
+        Assert.Contains("Cuerpo del Popover", cut.Markup);
+        Assert.Contains("bottom-full", cut.Markup); // top placement
+    }
+
+    [Fact]
+    public void SugarRadioGroup_SelectsValueAndRendersDot()
+    {
+        var selected = "dev";
+        var cut = Render<SugarRadioGroup<string>>(parameters => parameters
+            .Add(p => p.Value, selected)
+            .Add(p => p.ValueChanged, EventCallback.Factory.Create<string>(this, v => selected = v))
+            .Add(p => p.ChildContent, (RenderFragment)(b =>
+            {
+                b.OpenComponent<SugarRadio<string>>(0);
+                b.AddAttribute(1, "Value", "dev");
+                b.AddAttribute(2, "Label", "Desarrollo");
+                b.CloseComponent();
+
+                b.OpenComponent<SugarRadio<string>>(3);
+                b.AddAttribute(4, "Value", "prod");
+                b.AddAttribute(5, "Label", "Producción");
+                b.CloseComponent();
+            }))
+        );
+
+        Assert.Contains("Desarrollo", cut.Markup);
+        Assert.Contains("Producción", cut.Markup);
+        Assert.Contains("scale-100", cut.Markup); // checked indicator
+    }
+
+    [Fact]
+    public void SugarCheckbox_RendersIndeterminateAndCardMode()
+    {
+        var isChecked = false;
+        var cut = Render<SugarCheckbox>(parameters => parameters
+            .Add(p => p.Value, isChecked)
+            .Add(p => p.ValueExpression, () => isChecked)
+            .Add(p => p.ValueChanged, EventCallback.Factory.Create<bool>(this, v => isChecked = v))
+            .Add(p => p.IsIndeterminate, true)
+            .Add(p => p.IsCard, true)
+            .Add(p => p.Label, "Selección Parcial")
+        );
+
+        Assert.Contains("Selección Parcial", cut.Markup);
+        Assert.Contains("rounded-2xl", cut.Markup); // Card mode
+        // Indeterminate renders a horizontal line svg
+        Assert.Contains("d=\"M20 12H4\"", cut.Markup);
+    }
+
     public record TestItem(string Name, string Status);
 }

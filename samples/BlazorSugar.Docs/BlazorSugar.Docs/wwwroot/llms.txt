@@ -95,6 +95,7 @@ builder.Services.AddBlazorSugar();
 - `SugarPressableFeedback`: Tactile scale and ripple feedback wrapper.
 
 ### 2. Overlays & Dialogs
+- `SugarPopover`: Floating overlay anchored to trigger with 8 placements (`top`, `bottom`, `left`, `right`, `top-start`, `top-end`, `bottom-start`, `bottom-end`), directional arrow pointer (`ShowArrow="true"`), click/hover triggers, backdrops (`transparent`, `blur`, `opaque`), header/footer slots, and escape key dismiss.
 - `SugarModal`: Centered modal dialog with animated backdrop fade (`sugar-backdrop-enter/exit`) and modal scale (`sugar-modal-enter/exit`), `Size` (`Sm`, `Md`, `Lg`, `Xl`), `IsDismissable`, `HeaderContent`, `ChildContent`, `FooterContent`.
 - `SugarDrawer`: Off-canvas sliding panel with bidirectional animations in 4 edge positions: `right`, `left`, `bottom`, `top`.
 - `SugarCommand`: Spotlight ⌘K command palette with real-time fuzzy filtering, category grouping, arrow key navigation, shortcut badges, and execution callbacks.
@@ -107,7 +108,10 @@ builder.Services.AddBlazorSugar();
 - `SugarInput`: Text input with floating/fixed labels, helper text, clear button, and validation states.
 - `SugarTextArea`: Auto-expanding multi-line text input.
 - `SugarSwitch`: Accessible toggle switch with perfectly centered thumb, label, and description.
-- `SugarCheckbox`: Custom checkbox with check/indeterminate SVG indicators.
+- `SugarCheckbox`: Custom checkbox with check/indeterminate SVG indicators, full circular radius, and card mode (`IsCard="true"`).
+- `SugarCheckboxGroup<TValue>`: Multi-selection checkbox list bound to `List<TValue>`.
+- `SugarRadio<TValue>`: Circular radio button with animated inner dot, custom sizes/colors, and card mode (`IsCard="true"`).
+- `SugarRadioGroup<TValue>`: Radio group container supporting horizontal/vertical orientations and `@bind-Value`.
 - `SugarSlider`: Continuous range slider with value indicator and unit label.
 - `SugarNumberStepper`: Increment/decrement number stepper with clamp limits.
 - `SugarInputOtp`: Multi-segment PIN / OTP input with auto-focus advancing.

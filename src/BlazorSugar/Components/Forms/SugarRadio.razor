@@ -1,0 +1,142 @@
+@namespace BlazorSugar.Components.Forms
+@typeparam TValue
+@inherits SugarComponentBase
+
+@{
+    var isChecked = Group != null && Group.IsSelected(Value);
+    var isDisabled = Disabled || (Group != null && Group.Disabled);
+    var activeColor = Color ?? Group?.Color ?? SugarColor.Accent;
+    var activeSize = Size ?? Group?.Size ?? SugarSize.Md;
+}
+
+<label for="@Id"
+       class="@GetRootClass(isChecked, isDisabled)"
+       style="@Style"
+       @attributes="AdditionalAttributes">
+
+    <input type="radio"
+           id="@Id"
+           name="@(Group?.Id ?? "sugar-radio-group")"
+           checked="@isChecked"
+           disabled="@isDisabled"
+           @onchange="HandleChange"
+           class="sr-only peer" />
+
+    <!-- Radio Circle Indicator -->
+    <div class="@GetIndicatorClass(isChecked, isDisabled, activeColor, activeSize)">
+        <span class="@GetDotClass(isChecked, activeColor, activeSize)"></span>
+    </div>
+
+    <!-- Label & Description -->
+    @if (!string.IsNullOrEmpty(Label) || !string.IsNullOrEmpty(Description) || ChildContent != null)
+    {
+        <div class="flex flex-col min-w-0 select-none">
+            <span class="@GetLabelClass(isChecked, isDisabled, activeSize)">
+                @if (ChildContent != null)
+                {
+                    @ChildContent
+                }
+                else
+                {
+                    @Label
+                }
+            </span>
+            @if (!string.IsNullOrEmpty(Description))
+            {
+                <span class="text-xs text-muted leading-relaxed mt-0.5">@Description</span>
+            }
+        </div>
+    }
+</label>
+
+@code {
+    [CascadingParameter] public SugarRadioGroup<TValue>? Group { get; set; }
+
+    [Parameter, EditorRequired] public TValue Value { get; set; } = default!;
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public bool IsCard { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public SugarColor? Color { get; set; }
+    [Parameter] public SugarSize? Size { get; set; }
+
+    private string GetRootClass(bool isChecked, bool isDisabled)
+    {
+        var baseClass = IsCard
+            ? "relative flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer " +
+              (isChecked ? "bg-accent/5 border-accent shadow-sm" : "bg-surface-secondary/60 hover:bg-surface-secondary border-border")
+            : "inline-flex items-center gap-2.5 cursor-pointer";
+
+        if (isDisabled)
+        {
+            baseClass += " opacity-50 cursor-not-allowed pointer-events-none";
+        }
+
+        return CssBuilder.Default(baseClass).AddClass(Class).Build();
+    }
+
+    private static string GetIndicatorClass(bool isChecked, bool isDisabled, SugarColor color, SugarSize size)
+    {
+        var sizeClass = size switch
+        {
+            SugarSize.Sm => "w-4 h-4",
+            SugarSize.Lg => "w-6 h-6",
+            _ => "w-5 h-5"
+        };
+
+        var borderClass = isChecked ? GetCheckedBorderColor(color) : "border-border bg-field";
+
+        return $"relative shrink-0 rounded-full border-2 flex items-center justify-center transition-all duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 {sizeClass} {borderClass}";
+    }
+
+    private static string GetDotClass(bool isChecked, SugarColor color, SugarSize size)
+    {
+        var dotSize = size switch
+        {
+            SugarSize.Sm => "w-2 h-2",
+            SugarSize.Lg => "w-3 h-3",
+            _ => "w-2.5 h-2.5"
+        };
+
+        var bg = GetDotBgColor(color);
+        var scale = isChecked ? "scale-100 opacity-100" : "scale-0 opacity-0";
+
+        return $"rounded-full transition-all duration-150 ease-out {dotSize} {bg} {scale}";
+    }
+
+    private static string GetLabelClass(bool isChecked, bool isDisabled, SugarSize size)
+    {
+        var textClass = size switch
+        {
+            SugarSize.Sm => "text-xs",
+            SugarSize.Lg => "text-base font-semibold",
+            _ => "text-sm font-medium"
+        };
+
+        return $"{textClass} {(isChecked ? "text-foreground font-semibold" : "text-muted hover:text-foreground")} transition-colors";
+    }
+
+    private static string GetCheckedBorderColor(SugarColor color) => color switch
+    {
+        SugarColor.Success => "border-success",
+        SugarColor.Warning => "border-warning",
+        SugarColor.Danger => "border-danger",
+        _ => "border-accent"
+    };
+
+    private static string GetDotBgColor(SugarColor color) => color switch
+    {
+        SugarColor.Success => "bg-success",
+        SugarColor.Warning => "bg-warning",
+        SugarColor.Danger => "bg-danger",
+        _ => "bg-accent"
+    };
+
+    private async Task HandleChange(ChangeEventArgs e)
+    {
+        if (Group != null)
+        {
+            await Group.SelectValueAsync(Value);
+        }
+    }
+}

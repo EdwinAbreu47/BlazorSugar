@@ -1,0 +1,74 @@
+@namespace BlazorSugar.Components.Forms
+@typeparam TValue
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     role="group"
+     aria-labelledby="@(string.IsNullOrEmpty(Label) ? null : Id + "-label")"
+     class="@CssBuilder.Default("flex flex-col gap-2 select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <span id="@(Id + "-label")" class="text-xs font-semibold uppercase tracking-wider text-muted">
+            @Label
+        </span>
+    }
+
+    <!-- Options Container -->
+    <div class="@OptionsContainerClass">
+        <CascadingValue Value="this" IsFixed="false">
+            @ChildContent
+        </CascadingValue>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ErrorMessage))
+    {
+        <p class="text-xs text-danger font-medium mt-0.5">@ErrorMessage</p>
+    }
+    else if (!string.IsNullOrEmpty(Description))
+    {
+        <p class="text-xs text-muted mt-0.5">@Description</p>
+    }
+</div>
+
+@code {
+    [Parameter] public List<TValue> Values { get; set; } = new();
+    [Parameter] public EventCallback<List<TValue>> ValuesChanged { get; set; }
+    [Parameter] public System.Linq.Expressions.Expression<Func<List<TValue>>>? ValuesExpression { get; set; }
+
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string? ErrorMessage { get; set; }
+    [Parameter] public SugarOrientation Orientation { get; set; } = SugarOrientation.Vertical;
+    [Parameter] public SugarColor Color { get; set; } = SugarColor.Accent;
+    [Parameter] public SugarSize Size { get; set; } = SugarSize.Md;
+    [Parameter] public bool Disabled { get; set; }
+
+    private string OptionsContainerClass => Orientation == SugarOrientation.Horizontal
+        ? "flex flex-wrap items-center gap-3 sm:gap-4"
+        : "flex flex-col gap-2.5";
+
+    public async Task ToggleValueAsync(TValue val)
+    {
+        if (Disabled) return;
+
+        var list = new List<TValue>(Values);
+        if (list.Contains(val))
+        {
+            list.Remove(val);
+        }
+        else
+        {
+            list.Add(val);
+        }
+
+        Values = list;
+        await ValuesChanged.InvokeAsync(list);
+        StateHasChanged();
+    }
+
+    public bool IsChecked(TValue val) => Values.Contains(val);
+}
