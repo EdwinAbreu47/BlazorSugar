@@ -18,17 +18,27 @@
 
     <!-- 1. Interactive Kanban Board -->
     <div class="space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h3 class="text-lg font-bold text-foreground">1. SugarKanban (Tablero de Tareas Interactivo)</h3>
-                <p class="text-xs text-muted">Usa las flechas en cada tarjeta para mover las tareas entre columnas en tiempo real.</p>
+                <h3 class="text-lg font-bold text-foreground">1. SugarKanban (Drag &amp; Drop Nativo)</h3>
+                <p class="text-xs text-muted">Arrastra y suelta las tarjetas entre columnas o sobre otra tarjeta para reordenarlas en tiempo real.</p>
             </div>
-            <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Primary" OnClick="AddKanbanTask">
-                + Nueva Tarea
-            </SugarButton>
+            <div class="flex items-center gap-3">
+                @if (!string.IsNullOrEmpty(_lastMovedInfo))
+                {
+                    <span class="px-2.5 py-1 rounded-lg bg-accent/10 border border-accent/20 text-[11px] font-mono text-accent">
+                        @_lastMovedInfo
+                    </span>
+                }
+                <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Primary" OnClick="AddKanbanTask">
+                    + Nueva Tarea
+                </SugarButton>
+            </div>
         </div>
 
-        <SugarKanban Columns="@_kanbanCols" Cards="@_kanbanCards" />
+        <SugarKanban Columns="@_kanbanCols"
+                     Cards="@_kanbanCards"
+                     OnCardMoved="c => _lastMovedInfo = $&quot;{c.Code} ➔ {c.ColumnKey.ToUpper()}&quot;" />
     </div>
 
     <!-- 2. File Tree & Carousel -->
@@ -78,6 +88,7 @@
 
 @code {
     private string? _selectedFile = "Program.cs";
+    private string? _lastMovedInfo;
 
     private List<SugarKanban.KanbanColumn> _kanbanCols = new()
     {

@@ -401,5 +401,40 @@ public class ComponentTests : BunitContext
         Assert.Contains("8 ms", cut.Markup);
     }
 
+    [Fact]
+    public void SugarKanban_MovesCardWithDragAndDrop()
+    {
+        var cols = new List<BlazorSugar.Components.Data.SugarKanban.KanbanColumn>
+        {
+            new("todo", "Por Hacer"),
+            new("done", "Completado")
+        };
+        var card = new BlazorSugar.Components.Data.SugarKanban.KanbanCard
+        {
+            Id = "c1",
+            Code = "SUG-01",
+            Title = "Tarea Arrastrable",
+            ColumnKey = "todo"
+        };
+        var cards = new List<BlazorSugar.Components.Data.SugarKanban.KanbanCard> { card };
+        BlazorSugar.Components.Data.SugarKanban.KanbanCard? movedCard = null;
+
+        var cut = Render<BlazorSugar.Components.Data.SugarKanban>(parameters => parameters
+            .Add(p => p.Columns, cols)
+            .Add(p => p.Cards, cards)
+            .Add(p => p.OnCardMoved, EventCallback.Factory.Create<BlazorSugar.Components.Data.SugarKanban.KanbanCard>(this, c => movedCard = c))
+        );
+
+        var draggableEl = cut.Find("[draggable='true']");
+        draggableEl.TriggerEvent("ondragstart", new Microsoft.AspNetCore.Components.Web.DragEventArgs());
+
+        var columnEls = cut.FindAll("[ondragover]");
+        // Trigger drop on the second column ("done")
+        columnEls.Last().TriggerEvent("ondrop", new Microsoft.AspNetCore.Components.Web.DragEventArgs());
+
+        Assert.Equal("done", card.ColumnKey);
+        Assert.NotNull(movedCard);
+    }
+
     public record TestItem(string Name, string Status);
 }

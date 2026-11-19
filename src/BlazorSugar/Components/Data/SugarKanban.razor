@@ -6,8 +6,15 @@
      @attributes="AdditionalAttributes">
     @foreach (var col in Columns)
     {
-        var colCards = Cards.Where(c => c.ColumnKey == col.Key).ToList();
-        <div class="flex flex-col rounded-2xl border border-border/80 bg-surface-secondary/40 p-3.5 gap-3 min-h-[260px]">
+        var colKey = col.Key;
+        var colCards = Cards.Where(c => c.ColumnKey == colKey).ToList();
+        var isColumnDragOver = _draggingCard != null && _dragOverColumnKey == colKey;
+
+        <div @key="colKey"
+             ondragover="event.preventDefault();"
+             @ondragenter="EventUtil.AsNonRenderingEventHandler(() => HandleColumnDragEnter(colKey))"
+             @ondrop="() => HandleDropOnColumnAsync(colKey)"
+             class="@GetColumnClasses(isColumnDragOver)">
             <!-- Column Header -->
             <div class="flex items-center justify-between px-1">
                 <div class="flex items-center gap-2">
@@ -19,18 +26,48 @@
                 </span>
             </div>
 
-            <!-- Cards -->
+            <!-- Cards Drop Area -->
             <div class="flex flex-col gap-2.5 flex-1">
                 @foreach (var card in colCards)
                 {
-                    <div @key="card.Id" class="p-3.5 rounded-xl border border-border/80 bg-surface/90 shadow-xs hover:border-accent/40 transition-all group">
+                    var isBeingDragged = _draggingCard?.Id == card.Id;
+                    var isCardDropTarget = _draggingCard != null && _draggingCard.Id != card.Id && _dragOverCardId == card.Id;
+
+                    <div @key="card.Id"
+                         draggable="true"
+                         ondragover="event.preventDefault();"
+                         @ondragstart="() => HandleDragStart(card)"
+                         @ondragend="HandleDragEnd"
+                         @ondragenter="EventUtil.AsNonRenderingEventHandler(() => HandleCardDragEnter(colKey, card.Id))"
+                         @ondrop="() => HandleDropOnCardAsync(card)"
+                         @ondrop:stopPropagation="true"
+                         class="@GetCardClasses(isBeingDragged, isCardDropTarget)">
+
+                        @if (isCardDropTarget)
+                        {
+                            <div class="h-1 w-full rounded-full bg-accent mb-2 animate-pulse"></div>
+                        }
+
                         <div class="flex items-center justify-between gap-2 mb-1.5">
-                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md @GetTagClass(card.Priority)">
-                                @card.Priority
-                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <!-- Drag Grip Icon -->
+                                <svg class="w-3.5 h-3.5 text-muted/60 group-hover:text-accent transition-colors shrink-0" viewBox="0 0 16 16" fill="currentColor">
+                                    <circle cx="5" cy="3" r="1.2" />
+                                    <circle cx="11" cy="3" r="1.2" />
+                                    <circle cx="5" cy="8" r="1.2" />
+                                    <circle cx="11" cy="8" r="1.2" />
+                                    <circle cx="5" cy="13" r="1.2" />
+                                    <circle cx="11" cy="13" r="1.2" />
+                                </svg>
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md @GetTagClass(card.Priority)">
+                                    @card.Priority
+                                </span>
+                            </div>
                             <span class="text-[10px] font-mono text-muted">@card.Code</span>
                         </div>
+
                         <h6 class="text-xs sm:text-sm font-semibold text-foreground leading-snug">@card.Title</h6>
+
                         @if (!string.IsNullOrEmpty(card.Assignee))
                         {
                             <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-border/50">
@@ -59,6 +96,15 @@
                         }
                     </div>
                 }
+
+                @if (colCards.Count == 0 || isColumnDragOver)
+                {
+                    <div class="flex-1 min-h-[72px] rounded-xl border-2 border-dashed flex items-center justify-center p-3 text-center transition-colors @(isColumnDragOver ? "border-accent bg-accent/10 text-accent font-semibold" : "border-border/60 text-muted/70")">
+                        <span class="text-xs">
+                            @(isColumnDragOver ? "Soltar tarjeta aquí" : "Arrastra una tarjeta a esta columna")
+                        </span>
+                    </div>
+                }
             </div>
         </div>
     }
@@ -79,6 +125,92 @@
     [Parameter] public List<KanbanColumn> Columns { get; set; } = new();
     [Parameter] public List<KanbanCard> Cards { get; set; } = new();
     [Parameter] public EventCallback<KanbanCard> OnCardMoved { get; set; }
+
+    private KanbanCard? _draggingCard;
+    private string? _dragOverColumnKey;
+    private string? _dragOverCardId;
+
+    private void HandleDragStart(KanbanCard card)
+    {
+        _draggingCard = card;
+        _dragOverColumnKey = card.ColumnKey;
+        _dragOverCardId = null;
+    }
+
+    private void HandleDragEnd()
+    {
+        _draggingCard = null;
+        _dragOverColumnKey = null;
+        _dragOverCardId = null;
+    }
+
+    // Usa EventUtil.AsNonRenderingEventHandler para solo disparar StateHasChanged()
+    // cuando realmente cambia la columna destino (blazor-performance rule #8 & #9).
+    private void HandleColumnDragEnter(string columnKey)
+    {
+        if (_draggingCard == null) return;
+        if (_dragOverColumnKey != columnKey)
+        {
+            _dragOverColumnKey = columnKey;
+            _dragOverCardId = null;
+            StateHasChanged();
+        }
+    }
+
+    private void HandleCardDragEnter(string columnKey, string cardId)
+    {
+        if (_draggingCard == null || _draggingCard.Id == cardId) return;
+        if (_dragOverColumnKey != columnKey || _dragOverCardId != cardId)
+        {
+            _dragOverColumnKey = columnKey;
+            _dragOverCardId = cardId;
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleDropOnColumnAsync(string targetColumnKey)
+    {
+        if (_draggingCard == null) return;
+
+        var movedCard = _draggingCard;
+        movedCard.ColumnKey = targetColumnKey;
+
+        // Mover al final de la lista para que quede al final de la columna
+        if (Cards.Remove(movedCard))
+        {
+            Cards.Add(movedCard);
+        }
+
+        HandleDragEnd();
+        await OnCardMoved.InvokeAsync(movedCard);
+    }
+
+    private async Task HandleDropOnCardAsync(KanbanCard targetCard)
+    {
+        if (_draggingCard == null) return;
+        if (_draggingCard.Id == targetCard.Id)
+        {
+            HandleDragEnd();
+            return;
+        }
+
+        var movedCard = _draggingCard;
+        movedCard.ColumnKey = targetCard.ColumnKey;
+
+        Cards.Remove(movedCard);
+        var targetIndex = Cards.IndexOf(targetCard);
+        if (targetIndex >= 0)
+        {
+            Cards.Insert(targetIndex, movedCard);
+        }
+        else
+        {
+            Cards.Add(movedCard);
+        }
+
+        HandleDragEnd();
+        await OnCardMoved.InvokeAsync(movedCard);
+    }
 
     private bool CanMoveLeft(KanbanCard card)
     {
@@ -101,6 +233,23 @@
             card.ColumnKey = Columns[nextIdx].Key;
             await OnCardMoved.InvokeAsync(card);
         }
+    }
+
+    private static string GetColumnClasses(bool isDragOver)
+    {
+        return CssBuilder.Default("flex flex-col rounded-2xl border p-3.5 gap-3 min-h-[280px] transition-all duration-150")
+            .AddClass("border-accent bg-accent/5 ring-2 ring-accent/20 shadow-sm", isDragOver)
+            .AddClass("border-border/80 bg-surface-secondary/40", !isDragOver)
+            .Build();
+    }
+
+    private static string GetCardClasses(bool isBeingDragged, bool isCardDropTarget)
+    {
+        return CssBuilder.Default("p-3.5 rounded-xl border bg-surface/90 shadow-xs transition-all duration-150 group cursor-grab active:cursor-grabbing")
+            .AddClass("opacity-40 scale-[0.97] border-dashed border-accent", isBeingDragged)
+            .AddClass("border-accent ring-1 ring-accent/30", isCardDropTarget && !isBeingDragged)
+            .AddClass("border-border/80 hover:border-accent/40", !isBeingDragged && !isCardDropTarget)
+            .Build();
     }
 
     private static string GetTagClass(string priority) => priority.ToLowerInvariant() switch
