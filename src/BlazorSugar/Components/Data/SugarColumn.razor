@@ -1,6 +1,6 @@
 @namespace BlazorSugar.Components.Data
 @typeparam TItem
-@inherits SugarComponentBase
+@inherits Microsoft.AspNetCore.Components.ComponentBase
 @implements IDisposable
 
 @code {
@@ -29,6 +29,10 @@
     {
         ParentGrid?.RegisterColumn(this);
     }
+
+    // SugarColumn es una definición declarativa sin salida DOM propia;
+    // evitar cualquier ciclo de renderizado (blazor-performance rule #1).
+    protected override bool ShouldRender() => false;
 
     public void Dispose()
     {

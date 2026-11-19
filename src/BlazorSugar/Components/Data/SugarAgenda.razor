@@ -76,7 +76,7 @@
         {
             @foreach (var ev in filtered)
             {
-                <div class="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group">
+                <div @key="ev.Id" class="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group">
                     <!-- Left: Time & Color Bar + Info -->
                     <div class="flex items-start gap-3.5 min-w-0">
                         <!-- Time Column -->

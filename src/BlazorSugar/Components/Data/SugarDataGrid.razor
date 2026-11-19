@@ -1,6 +1,19 @@
 @namespace BlazorSugar.Components.Data
+@using Microsoft.AspNetCore.Components.Web.Virtualization
 @typeparam TItem
 @inherits SugarComponentBase
+
+@{
+    var processedList = GetProcessedItemsList();
+    var totalCount = processedList.Count;
+    var totalPages = Paging && !Virtualize && PageSize > 0
+        ? (int)Math.Ceiling((double)totalCount / PageSize)
+        : 1;
+    var visibleItems = (Paging && !Virtualize)
+        ? processedList.Skip((_currentPage - 1) * PageSize).Take(PageSize).ToList()
+        : processedList;
+    var isAllVisibleSelected = visibleItems.Count > 0 && visibleItems.All(i => SelectedItems.Contains(i));
+}
 
 <div @ref="Element"
      id="@Id"
@@ -10,6 +23,7 @@
 
     <CascadingValue Value="this" IsFixed="true">
         @Columns
+        @ChildContent
     </CascadingValue>
 
     <!-- Top Toolbar: Search & Record Count -->
@@ -47,8 +61,8 @@
                     {
                         <th class="p-3 w-10 text-center">
                             <input type="checkbox"
-                                   checked="@IsAllSelected"
-                                   @onchange="ToggleSelectAll"
+                                   checked="@isAllVisibleSelected"
+                                   @onchange="e => ToggleSelectAll(e, visibleItems)"
                                    class="rounded border-border text-accent focus:ring-accent cursor-pointer" />
                         </th>
                     }
@@ -56,7 +70,8 @@
                     @foreach (var col in _columns)
                     {
                         var isCurrentSort = _sortColumn == col;
-                        <th style="@(string.IsNullOrEmpty(col.Width) ? "" : $"width: {col.Width};")"
+                        <th @key="col"
+                            style="@(string.IsNullOrEmpty(col.Width) ? "" : $"width: {col.Width};")"
                             class="p-3.5 @(col.Align == "right" ? "text-right" : col.Align == "center" ? "text-center" : "text-left") @(col.Sortable ? "cursor-pointer hover:text-foreground" : "")"
                             @onclick="@(() => SortBy(col))">
                             <div class="inline-flex items-center gap-1.5">
@@ -86,36 +101,20 @@
 
             <!-- Table Body -->
             <tbody class="divide-y divide-border">
-                @if (PagedItems.Any())
+                @if (visibleItems.Count > 0)
                 {
-                    @foreach (var item in PagedItems)
+                    @if (Virtualize)
                     {
-                        var isSelected = SelectedItems.Contains(item);
-                        <tr class="transition-colors duration-150 @(isSelected ? "bg-accent/10" : Hoverable ? "hover:bg-surface-secondary/60" : "")">
-                            @if (Selectable)
-                            {
-                                <td class="p-3 text-center">
-                                    <input type="checkbox"
-                                           checked="@isSelected"
-                                           @onchange="@(() => ToggleSelectItem(item))"
-                                           class="rounded border-border text-accent focus:ring-accent cursor-pointer" />
-                                </td>
-                            }
-
-                            @foreach (var col in _columns)
-                            {
-                                <td class="p-3.5 text-foreground @(col.Align == "right" ? "text-right" : col.Align == "center" ? "text-center" : "text-left")">
-                                    @if (col.CellTemplate != null)
-                                    {
-                                        @col.CellTemplate(item)
-                                    }
-                                    else if (col.Property != null)
-                                    {
-                                        @col.Property(item)
-                                    }
-                                </td>
-                            }
-                        </tr>
+                        <Virtualize Items="@processedList" Context="item" ItemSize="@ItemSize">
+                            @RenderRow(item)
+                        </Virtualize>
+                    }
+                    else
+                    {
+                        @foreach (var item in visibleItems)
+                        {
+                            @RenderRow(item)
+                        }
                     }
                 }
                 else
@@ -131,11 +130,11 @@
     </div>
 
     <!-- Bottom Pagination -->
-    @if (Paging && TotalPages > 1)
+    @if (Paging && !Virtualize && totalPages > 1)
     {
         <div class="p-3.5 border-t border-border bg-surface-secondary/30 flex items-center justify-between text-xs text-muted">
             <span>
-                Mostrando @((_currentPage - 1) * PageSize + 1) - @(Math.Min(_currentPage * PageSize, ProcessedItems.Count())) de @ProcessedItems.Count() registros
+                Mostrando @((_currentPage - 1) * PageSize + 1) - @(Math.Min(_currentPage * PageSize, totalCount)) de @totalCount registros
             </span>
 
             <div class="flex items-center gap-1">
@@ -147,12 +146,12 @@
                 </button>
 
                 <span class="px-2 font-medium text-foreground">
-                    @_currentPage / @TotalPages
+                    @_currentPage / @totalPages
                 </span>
 
                 <button type="button"
-                        disabled="@(_currentPage >= TotalPages)"
-                        @onclick="NextPage"
+                        disabled="@(_currentPage >= totalPages)"
+                        @onclick="() => NextPage(totalPages)"
                         class="px-2.5 py-1.5 rounded-lg border border-border bg-surface text-foreground hover:bg-surface-secondary transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
                     Siguiente
                 </button>
@@ -175,7 +174,21 @@
     public bool ShowSearch { get; set; } = true;
 
     [Parameter]
+    public bool EnableSearch
+    {
+        get => ShowSearch;
+        set => ShowSearch = value;
+    }
+
+    [Parameter]
     public bool Selectable { get; set; }
+
+    [Parameter]
+    public bool EnableSelection
+    {
+        get => Selectable;
+        set => Selectable = value;
+    }
 
     [Parameter]
     public HashSet<TItem> SelectedItems { get; set; } = new();
@@ -193,6 +206,12 @@
     public int PageSize { get; set; } = 10;
 
     [Parameter]
+    public bool Virtualize { get; set; }
+
+    [Parameter]
+    public float ItemSize { get; set; } = 48f;
+
+    [Parameter]
     public SugarRadius Radius { get; set; } = SugarRadius.Xl;
 
     private readonly List<SugarColumn<TItem>> _columns = new();
@@ -200,6 +219,37 @@
     private bool _sortAscending = true;
     private string _searchQuery = string.Empty;
     private int _currentPage = 1;
+
+    // RenderFragment reutilizable sin overhead de instancia por fila (blazor-performance rule #3b)
+    private RenderFragment<TItem> RenderRow => item => __builder =>
+    {
+        var isSelected = SelectedItems.Contains(item);
+        <tr @key="item" class="transition-colors duration-150 @(isSelected ? "bg-accent/10" : Hoverable ? "hover:bg-surface-secondary/60" : "")">
+            @if (Selectable)
+            {
+                <td class="p-3 text-center">
+                    <input type="checkbox"
+                           checked="@isSelected"
+                           @onchange="@(() => ToggleSelectItem(item))"
+                           class="rounded border-border text-accent focus:ring-accent cursor-pointer" />
+                </td>
+            }
+
+            @foreach (var col in _columns)
+            {
+                <td class="p-3.5 text-foreground @(col.Align == "right" ? "text-right" : col.Align == "center" ? "text-center" : "text-left")">
+                    @if (col.CellTemplate != null)
+                    {
+                        @col.CellTemplate(item)
+                    }
+                    else if (col.Property != null)
+                    {
+                        @col.Property(item)
+                    }
+                </td>
+            }
+        </tr>
+    };
 
     internal void RegisterColumn(SugarColumn<TItem> column)
     {
@@ -237,69 +287,53 @@
         _currentPage = 1;
     }
 
-    private IEnumerable<TItem> ProcessedItems
+    private List<TItem> GetProcessedItemsList()
     {
-        get
+        var data = Items ?? Enumerable.Empty<TItem>();
+
+        if (!string.IsNullOrWhiteSpace(_searchQuery))
         {
-            var data = Items ?? Enumerable.Empty<TItem>();
-
-            // Filter
-            if (!string.IsNullOrWhiteSpace(_searchQuery))
-            {
-                data = data.Where(item =>
-                    _columns.Any(c => c.Property?.Invoke(item)?.ToString()?.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) == true));
-            }
-
-            // Sort
-            if (_sortColumn?.Property != null)
-            {
-                data = _sortAscending
-                    ? data.OrderBy(_sortColumn.Property)
-                    : data.OrderByDescending(_sortColumn.Property);
-            }
-
-            return data;
+            data = data.Where(item =>
+                _columns.Any(c => c.Property?.Invoke(item)?.ToString()?.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) == true));
         }
+
+        if (_sortColumn?.Property != null)
+        {
+            data = _sortAscending
+                ? data.OrderBy(_sortColumn.Property)
+                : data.OrderByDescending(_sortColumn.Property);
+        }
+
+        return data.ToList();
     }
-
-    private int TotalPages => (int)Math.Ceiling((double)ProcessedItems.Count() / PageSize);
-
-    private IEnumerable<TItem> PagedItems =>
-        Paging
-            ? ProcessedItems.Skip((_currentPage - 1) * PageSize).Take(PageSize)
-            : ProcessedItems;
 
     private void PreviousPage()
     {
         if (_currentPage > 1) _currentPage--;
     }
 
-    private void NextPage()
+    private void NextPage(int totalPages)
     {
-        if (_currentPage < TotalPages) _currentPage++;
+        if (_currentPage < totalPages) _currentPage++;
     }
 
-    private bool IsAllSelected => PagedItems.Any() && PagedItems.All(i => SelectedItems.Contains(i));
-
-    private async Task ToggleSelectAll(ChangeEventArgs e)
+    private async Task ToggleSelectAll(ChangeEventArgs e, List<TItem> visibleItems)
     {
         var check = (bool)(e.Value ?? false);
         if (check)
         {
-            foreach (var item in PagedItems) SelectedItems.Add(item);
+            foreach (var item in visibleItems) SelectedItems.Add(item);
         }
         else
         {
-            foreach (var item in PagedItems) SelectedItems.Remove(item);
+            foreach (var item in visibleItems) SelectedItems.Remove(item);
         }
         await SelectedItemsChanged.InvokeAsync(SelectedItems);
     }
 
     private async Task ToggleSelectItem(TItem item)
     {
-        if (SelectedItems.Contains(item))
-            SelectedItems.Remove(item);
-        else
+        if (!SelectedItems.Remove(item))
             SelectedItems.Add(item);
 
         await SelectedItemsChanged.InvokeAsync(SelectedItems);

@@ -1,15 +1,17 @@
 @namespace BlazorSugar.Components.Data
-@inherits SugarComponentBase
+@inherits Microsoft.AspNetCore.Components.ComponentBase
 
 <td class="@GetCellClasses()"
-    style="@Style"
-    @attributes="AdditionalAttributes">
+    style="@Style">
     @ChildContent
 </td>
 
 @code {
     [CascadingParameter] private SugarTable? Table { get; set; }
     [Parameter] public string Align { get; set; } = "left"; // "left", "center", "right"
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Style { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string GetCellClasses()
     {

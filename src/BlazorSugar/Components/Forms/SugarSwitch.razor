@@ -2,7 +2,7 @@
 @inherits Microsoft.AspNetCore.Components.Forms.InputBase<bool>
 
 <label for="@Id" class="inline-flex items-center gap-3 cursor-pointer select-none">
-    <div class="relative inline-flex items-center">
+    <div class="relative inline-flex items-center shrink-0">
         <input @ref="Element"
                id="@Id"
                type="checkbox"
@@ -12,14 +12,14 @@
                class="sr-only peer"
                @attributes="AdditionalAttributes" />
         <div class="@TrackClass">
-            <div class="@ThumbClass"></div>
+            <span class="@ThumbClass"></span>
         </div>
     </div>
 
     @if (!string.IsNullOrEmpty(Label) || ChildContent != null)
     {
         <div class="flex flex-col">
-            <span class="text-sm font-medium text-foreground">
+            <span class="text-sm font-medium text-foreground leading-tight">
                 @if (ChildContent != null)
                 {
                     @ChildContent
@@ -31,7 +31,7 @@
             </span>
             @if (!string.IsNullOrEmpty(Description))
             {
-                <span class="text-xs text-muted">@Description</span>
+                <span class="text-xs text-muted mt-0.5">@Description</span>
             }
         </div>
     }
@@ -58,16 +58,16 @@
     [Parameter]
     public SugarColor Color { get; set; } = SugarColor.Accent;
 
-    protected string TrackClass => BlazorSugar.Common.CssBuilder.Default("w-11 h-6 rounded-full transition-colors duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2")
-        .AddClass(CurrentValue ? GetColorClass(Color) : "bg-default")
+    protected string TrackClass => BlazorSugar.Common.CssBuilder.Default("inline-flex items-center w-11 h-6 p-0.5 shrink-0 rounded-full transition-colors duration-200 ease-in-out peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2")
+        .AddClass(CurrentValue ? GetColorClass(Color) : "bg-surface-tertiary border border-border/80")
         .AddClass("opacity-50 cursor-not-allowed", Disabled)
         .Build();
 
-    protected string ThumbClass => BlazorSugar.Common.CssBuilder.Default("w-5 h-5 bg-white rounded-full shadow-xs transition-transform duration-200 ease-out")
-        .AddClass(CurrentValue ? "translate-x-5.5 ml-0.5" : "translate-x-0.5")
+    protected string ThumbClass => BlazorSugar.Common.CssBuilder.Default("pointer-events-none block w-5 h-5 shrink-0 bg-white rounded-full shadow-sm transition-transform duration-200 ease-in-out")
+        .AddClass(CurrentValue ? "translate-x-5" : "translate-x-0")
         .Build();
 
-    private async Task OnChange(ChangeEventArgs e)
+    private void OnChange(ChangeEventArgs e)
     {
         if (e.Value is bool val)
         {
