@@ -1,0 +1,32 @@
+@namespace BlazorSugar.Components.Layout
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full divide-y divide-border/60 rounded-2xl border border-border/80 bg-surface/70 overflow-hidden shadow-surface").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</div>
+
+@code {
+    [Parameter] public bool AllowMultiple { get; set; } = false;
+
+    private readonly HashSet<string> _openItemIds = new();
+
+    public bool IsItemOpen(string id) => _openItemIds.Contains(id);
+
+    public void ToggleItem(string id)
+    {
+        if (_openItemIds.Contains(id))
+        {
+            _openItemIds.Remove(id);
+        }
+        else
+        {
+            if (!AllowMultiple) _openItemIds.Clear();
+            _openItemIds.Add(id);
+        }
+        StateHasChanged();
+    }
+}

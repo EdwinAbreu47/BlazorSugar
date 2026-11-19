@@ -1,0 +1,49 @@
+@page "/docs/empty-state"
+
+<PageTitle>SugarEmptyState - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Feedback &amp; Placeholders
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Empty State
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Estados vacíos cuando no hay registros, listas de tareas vacías o búsquedas sin coincidencias.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface">
+            <SugarEmptyState Title="No se encontraron pedidos recientes"
+                             Description="Aún no tienes órdenes registradas en este periodo. Comienza creando un nuevo pedido de demostración.">
+                <ActionContent>
+                    <SugarButton Variant="SugarVariant.Primary" Size="SugarSize.Sm">
+                        Crear Nuevo Pedido
+                    </SugarButton>
+                </ActionContent>
+            </SugarEmptyState>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private const string _codeExample = @"<SugarEmptyState Title=""Bandeja Vacía""
+                 Description=""No tienes mensajes pendientes en tu buzón."">
+    <ActionContent>
+        <SugarButton Variant=""SugarVariant.Primary"">Redactar Mensaje</SugarButton>
+    </ActionContent>
+</SugarEmptyState>";
+}

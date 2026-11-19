@@ -1,0 +1,78 @@
+@namespace BlazorSugar.Components.Feedback
+@inherits SugarComponentBase
+
+<span class="@GetChipClasses()" style="@Style" @attributes="AdditionalAttributes">
+    @if (ShowIcon)
+    {
+        @if (IsPositive)
+        {
+            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+            </svg>
+        }
+        else if (IsNegative)
+        {
+            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+            </svg>
+        }
+        else
+        {
+            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4"></path>
+            </svg>
+        }
+    }
+    
+    <span>@FormatText()</span>
+</span>
+
+@code {
+    [Parameter] public double Value { get; set; }
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public bool ShowIcon { get; set; } = true;
+    [Parameter] public bool InvertColors { get; set; }
+    [Parameter] public SugarSize Size { get; set; } = SugarSize.Sm;
+
+    private bool IsPositive => Value > 0;
+    private bool IsNegative => Value < 0;
+
+    private string FormatText()
+    {
+        if (!string.IsNullOrEmpty(Text)) return Text;
+        var prefix = Value > 0 ? "+" : "";
+        return $"{prefix}{Value:0.#}%";
+    }
+
+    private string GetChipClasses()
+    {
+        var builder = CssBuilder.Default("inline-flex items-center gap-1 font-semibold rounded-full select-none transition-colors");
+
+        // Size
+        if (Size == SugarSize.Xs)
+            builder.AddClass("text-[10px] px-1.5 py-0.2");
+        else if (Size == SugarSize.Sm)
+            builder.AddClass("text-xs px-2 py-0.5");
+        else
+            builder.AddClass("text-sm px-2.5 py-1");
+
+        // Semantic trend colors
+        var isGood = InvertColors ? IsNegative : IsPositive;
+        var isBad = InvertColors ? IsPositive : IsNegative;
+
+        if (isGood)
+        {
+            builder.AddClass("bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20");
+        }
+        else if (isBad)
+        {
+            builder.AddClass("bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20");
+        }
+        else
+        {
+            builder.AddClass("bg-surface-secondary text-muted border border-border");
+        }
+
+        return builder.AddClass(Class).Build();
+    }
+}

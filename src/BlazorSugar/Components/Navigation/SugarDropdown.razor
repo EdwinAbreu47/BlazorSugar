@@ -1,0 +1,56 @@
+@namespace BlazorSugar.Components.Navigation
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("relative inline-block text-left select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    <!-- Trigger -->
+    <div @onclick="ToggleOpen">
+        @if (Trigger != null)
+        {
+            @Trigger
+        }
+        else
+        {
+            <button type="button"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl bg-surface-secondary hover:bg-surface-tertiary border border-border text-foreground transition-all cursor-pointer shadow-2xs">
+                <span>@(ButtonText ?? "Opciones")</span>
+                <svg class="w-3.5 h-3.5 text-muted transition-transform @(IsOpen ? "rotate-180" : "")" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+        }
+    </div>
+
+    <!-- Dropdown Menu -->
+    @if (IsOpen)
+    {
+        <!-- Backdrop to close -->
+        <div class="fixed inset-0 z-40" @onclick="Close"></div>
+
+        <div class="absolute right-0 mt-2 w-56 rounded-xl border border-border/80 bg-surface/95 backdrop-blur-md p-1.5 shadow-overlay z-50 animate-in fade-in zoom-in-95 duration-100">
+            <CascadingValue Value="this" IsFixed="true">
+                @ChildContent
+            </CascadingValue>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string? ButtonText { get; set; }
+    [Parameter] public RenderFragment? Trigger { get; set; }
+
+    public bool IsOpen { get; private set; }
+
+    public void ToggleOpen()
+    {
+        IsOpen = !IsOpen;
+    }
+
+    public void Close()
+    {
+        IsOpen = false;
+        StateHasChanged();
+    }
+}

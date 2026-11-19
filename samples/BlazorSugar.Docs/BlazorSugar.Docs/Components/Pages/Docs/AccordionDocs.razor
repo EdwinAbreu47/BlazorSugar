@@ -1,0 +1,59 @@
+@page "/docs/accordion"
+
+<PageTitle>SugarAccordion - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Layout &amp; Disclosure
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Accordion
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Paneles desplegables colapsables con animaciones fluidas, rotación de chevron y soporte de apertura múltiple o exclusiva.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+            <SugarSwitch @bind-Value="_allowMultiple" Label="Permitir Múltiples Abiertos" />
+        </div>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface">
+            <SugarAccordion AllowMultiple="@_allowMultiple">
+                <SugarAccordionItem Title="¿Cómo se integra Tailwind CSS v4 con BlazorSugar?" InitiallyOpen="true">
+                    BlazorSugar utiliza la nueva especificación CSS nativa de Tailwind v4 vía <code>@@theme</code> con variables OKLCH dinámicas, compiladas a una hoja de estilos autónoma de altísimo rendimiento sin sobrecarga en tiempo de ejecución.
+                </SugarAccordionItem>
+                <SugarAccordionItem Title="¿Requiere Node.js en tiempo de producción?">
+                    No. Node.js sólo se utiliza durante el build de la librería para empaquetar el CSS. La aplicación Blazor consumidora recibe el NuGet con los estilos ya compilados y optimizados.
+                </SugarAccordionItem>
+                <SugarAccordionItem Title="¿Es compatible con .NET 10 y Blazor Server / WebAssembly?">
+                    Sí. La suite de componentes soporta tanto Server Interactive como WebAssembly Interactive y SSR estático con mejoras progresivas.
+                </SugarAccordionItem>
+            </SugarAccordion>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private bool _allowMultiple = false;
+
+    private const string _codeExample = @"<SugarAccordion AllowMultiple=""false"">
+    <SugarAccordionItem Title=""Pregunta Frecuente 1"" InitiallyOpen=""true"">
+        Respuesta explicativa detallada.
+    </SugarAccordionItem>
+    <SugarAccordionItem Title=""Pregunta Frecuente 2"">
+        Contenido adicional colapsable.
+    </SugarAccordionItem>
+</SugarAccordion>";
+}

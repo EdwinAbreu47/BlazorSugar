@@ -1,0 +1,95 @@
+@page "/docs/input"
+
+<PageTitle>SugarInput &amp; Campos - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Forms &amp; Fields
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Input &amp; Controles de Formulario
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Campos de entrada de texto modernos con estados de foco nítidos, validación integrada, iconos de prefijo y sufijo, y enlace bidireccional reactivo.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+        
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <!-- Real-time Value Echo -->
+            <div class="p-3 rounded-xl bg-surface-secondary/60 border border-border flex items-center justify-between">
+                <span class="text-xs text-muted">Valor enlazado en tiempo real:</span>
+                <span class="text-xs font-mono font-bold text-accent">@(_textValue == "" ? "(Vacío)" : _textValue)</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Standard Input -->
+                <SugarInput @bind-Value="_textValue"
+                            Label="Nombre Completo"
+                            Placeholder="Ej. Alexander Hamilton"
+                            HelperText="Tu nombre visible en la plataforma" />
+
+                <!-- Email with validation state -->
+                <SugarInput @bind-Value="_emailValue"
+                            Label="Correo Electrónico"
+                            Type="email"
+                            Placeholder="alexander@sugar.io"
+                            ErrorText="@(string.IsNullOrEmpty(_emailValue) || _emailValue.Contains("@") ? null : "Ingresa un correo electrónico válido")" />
+            </div>
+
+            <!-- Text Area -->
+            <div>
+                <SugarTextArea @bind-Value="_bioValue"
+                               Label="Biografía / Descripción"
+                               Placeholder="Cuéntanos un poco sobre ti o tu equipo..."
+                               Rows="3" />
+            </div>
+
+            <!-- Toggles and Checks -->
+            <div class="pt-4 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <SugarSwitch @bind-Value="_notifications" Label="Notificaciones por correo" />
+                    <span class="text-xs text-muted block ml-10">Estado: <strong class="text-foreground">@(_notifications ? "Activadas" : "Desactivadas")</strong></span>
+                </div>
+                <div class="space-y-2">
+                    <SugarCheckbox @bind-Value="_agreeTerms" Label="Acepto los términos y condiciones de servicio" />
+                    <span class="text-xs text-muted block ml-7">Estado: <strong class="text-foreground">@(_agreeTerms ? "Aceptado" : "Pendiente")</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private string _textValue = "Alex Vance";
+    private string _emailValue = "alex@acme.com";
+    private string _bioValue = "Liderando arquitectura de software de alta escala y componentes web modernos.";
+    private bool _notifications = true;
+    private bool _agreeTerms = true;
+
+    private const string _codeExample = @"<SugarInput @bind-Value=""@userName""
+            Label=""Nombre Completo""
+            Placeholder=""Ingresa tu nombre""
+            HelperText=""Visible para todos los miembros"" />
+
+<SugarTextArea @bind-Value=""@bio""
+               Label=""Biografía""
+               Rows=""3"" />
+
+<SugarSwitch @bind-Value=""@emailNotifications""
+             Label=""Recibir novedades por email"" />
+
+<SugarCheckbox @bind-Value=""@acceptedTerms""
+               Label=""Acepto términos y condiciones"" />";
+}

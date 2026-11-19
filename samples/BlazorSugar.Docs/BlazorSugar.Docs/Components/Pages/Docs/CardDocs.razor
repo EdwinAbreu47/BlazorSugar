@@ -1,0 +1,71 @@
+@page "/docs/card"
+
+<PageTitle>SugarCard &amp; Superficies - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Layout &amp; Surfaces
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Card &amp; Superficies
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Contenedores de contenido estructurados con desenfoque de cristal (glassmorphism), bordes semánticos y cabecera/cuerpo/pie dedicados.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <SugarCard>
+                <SugarCardHeader Title="Tarjeta de Rendimiento"
+                                 Subtitle="Métricas calculadas en tiempo real" />
+                <SugarCardBody>
+                    <p class="text-xs text-muted leading-relaxed">
+                        Las tarjetas de BlazorSugar aíslan visualmente componentes complejos con sombras suaves optimizadas para modo claro y oscuro.
+                    </p>
+                </SugarCardBody>
+                <SugarCardFooter>
+                    <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Primary">Ver Reporte</SugarButton>
+                    <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Ghost">Descartar</SugarButton>
+                </SugarCardFooter>
+            </SugarCard>
+
+            <SugarCard Class="border-accent/40 bg-accent/5">
+                <SugarCardHeader Title="Plan Pro Activado"
+                                 Subtitle="Acceso ilimitado a todos los componentes" />
+                <SugarCardBody>
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl font-extrabold text-foreground font-mono">$49<span class="text-xs text-muted font-normal">/mes</span></span>
+                        <SugarChip Color="SugarColor.Success">Facturación Anual</SugarChip>
+                    </div>
+                </SugarCardBody>
+                <SugarCardFooter>
+                    <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Primary" Class="w-full">Gestionar Suscripción</SugarButton>
+                </SugarCardFooter>
+            </SugarCard>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private const string _codeExample = @"<SugarCard>
+    <SugarCardHeader Title=""Título de la Tarjeta"" Subtitle=""Subtítulo opcional"" />
+    <SugarCardBody>
+        <p>Cuerpo descriptivo o componentes anidados.</p>
+    </SugarCardBody>
+    <SugarCardFooter>
+        <SugarButton Variant=""SugarVariant.Primary"">Acción</SugarButton>
+    </SugarCardFooter>
+</SugarCard>";
+}

@@ -1,0 +1,147 @@
+@page "/docs/kpi"
+
+<PageTitle>SugarKpi &amp; Métricas - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Analytics &amp; Executive Dashboards
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            KPI Cards &amp; Métricas
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Tarjetas ejecutivas compactas con soporte de prefijos monetarios, micro-sparklines SVG embebidas y cálculo de tendencia automática (positivo/negativo).
+        </p>
+    </div>
+
+    <!-- Live Interactive Grid -->
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-foreground">Playground de KPIs en Vivo</h3>
+            <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Secondary" OnClick="SimulateLiveTraffic">
+                Simular Pulso en Vivo
+            </SugarButton>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <SugarKpi Title="Total Orders"
+                      Value="@_orders"
+                      Format="N0"
+                      Trend="@_ordersTrend"
+                      Subtitle="vs. 3,245 mes anterior"
+                      SparklineData="@_ordersSparkline"
+                      SparklineColor="SugarColor.Primary" />
+
+            <SugarKpi Title="MRR Recurrente"
+                      Value="@_mrr"
+                      Prefix="$"
+                      Format="N0"
+                      Trend="14.8"
+                      Subtitle="+$2,400 este mes"
+                      SparklineData="@(new double[] { 18, 20, 22, 21, 25, 27, 28.4 })"
+                      SparklineColor="SugarColor.Success" />
+
+            <SugarKpi Title="Churn Rate"
+                      Value="@_churn"
+                      Suffix="%"
+                      Format="0.0"
+                      Trend="-0.4"
+                      InvertTrend="true"
+                      Subtitle="-12 cuentas retenidas"
+                      SparklineData="@(new double[] { 2.1, 1.9, 1.8, 1.6, 1.4, 1.2 })"
+                      SparklineColor="SugarColor.Success" />
+
+            <SugarKpi Title="Active Sessions"
+                      Value="@_sessions"
+                      Format="N0"
+                      Trend="-2.1"
+                      Subtitle="Usuarios concurrentes"
+                      SparklineData="@(new double[] { 1400, 1380, 1420, 1390, 1328 })"
+                      SparklineColor="SugarColor.Warning" />
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+
+    <!-- Parameters Table -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Propiedades y Parámetros</h3>
+        <div class="overflow-x-auto rounded-xl border border-border/80">
+            <table class="w-full text-xs text-left">
+                <thead class="bg-surface-secondary/70 text-muted uppercase text-[10px] tracking-wider border-b border-border">
+                    <tr>
+                        <th class="p-3">Parámetro</th>
+                        <th class="p-3">Tipo</th>
+                        <th class="p-3">Descripción</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border/60 bg-surface/50 font-mono">
+                    <tr>
+                        <td class="p-3 text-accent font-semibold">Title</td>
+                        <td class="p-3 text-muted">string</td>
+                        <td class="p-3 text-foreground font-sans">Etiqueta superior descriptiva del KPI.</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 text-accent font-semibold">Value</td>
+                        <td class="p-3 text-muted">double</td>
+                        <td class="p-3 text-foreground font-sans">Valor numérico central a renderizar.</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 text-accent font-semibold">Prefix / Suffix</td>
+                        <td class="p-3 text-muted">string?</td>
+                        <td class="p-3 text-foreground font-sans">Símbolo como '$', '€', '%' o unidad métrica.</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 text-accent font-semibold">Trend</td>
+                        <td class="p-3 text-muted">double?</td>
+                        <td class="p-3 text-foreground font-sans">Porcentaje de variación (+2.4% / -1.1%). Muestra el SugarTrendChip automáticamente.</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 text-accent font-semibold">SparklineData</td>
+                        <td class="p-3 text-muted">IEnumerable&lt;double&gt;?</td>
+                        <td class="p-3 text-foreground font-sans">Serie de números para dibujar el gráfico SVG embebido en la esquina.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private double _orders = 2441;
+    private double _ordersTrend = 1.3;
+    private double _mrr = 28441;
+    private double _churn = 1.2;
+    private double _sessions = 1328;
+    private List<double> _ordersSparkline = new() { 12, 14, 18, 15, 20, 24, 22 };
+
+    private void SimulateLiveTraffic()
+    {
+        var rand = new Random();
+        _orders += rand.Next(1, 15);
+        _sessions += rand.Next(-20, 30);
+        _ordersTrend = Math.Round(_ordersTrend + (rand.NextDouble() * 0.4 - 0.2), 1);
+        _ordersSparkline.Add(_orders % 100);
+        if (_ordersSparkline.Count > 10) _ordersSparkline.RemoveAt(0);
+    }
+
+    private const string _codeExample = @"<SugarKpi Title=""Total Orders""
+          Value=""@orders""
+          Format=""N0""
+          Trend=""1.3""
+          Subtitle=""vs. 3,245 mes anterior""
+          SparklineData=""@ordersSparkline""
+          SparklineColor=""SugarColor.Primary"" />
+
+<SugarKpi Title=""MRR Recurrente""
+          Value=""28441""
+          Prefix=""$""
+          Trend=""14.8""
+          SparklineData=""@mrrHistory"" />";
+}

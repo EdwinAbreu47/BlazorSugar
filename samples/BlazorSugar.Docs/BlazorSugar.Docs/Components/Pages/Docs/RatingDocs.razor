@@ -1,0 +1,85 @@
+@page "/docs/rating"
+
+<PageTitle>SugarRating &amp; Feedback - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Feedback &amp; Impressions
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Rating &amp; Reacciones
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Componentes interactivos de valoración de usuarios: estrellas con vista previa al pasar el ratón (hover), reacciones de emoji estilo colaboración y visualización de métricas numéricas.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <!-- 1. Star Rating -->
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">Valoración con Estrellas (SugarRating)</span>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-6">
+                    <div class="space-y-1">
+                        <span class="text-xs text-muted block">Tamaño Grande (Interactivo):</span>
+                        <SugarRating @bind-Value="_ratingVal" Size="SugarSize.Lg" />
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-xs text-muted block">10 Estrellas (Sm):</span>
+                        <SugarRating Value="8" Max="10" Size="SugarSize.Sm" />
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-xs text-muted block">Solo Lectura (Disabled):</span>
+                        <SugarRating Value="4" Disabled="true" Size="SugarSize.Md" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Emoji Reactions -->
+            <div class="pt-4 border-t border-border/60">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">Emoji Reaction Buttons</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <SugarEmojiReaction Emoji="🔥" Count="24" IsActive="true" />
+                    <SugarEmojiReaction Emoji="❤️" Count="18" />
+                    <SugarEmojiReaction Emoji="🚀" Count="42" />
+                    <SugarEmojiReaction Emoji="✨" Count="9" />
+                    <SugarEmojiReaction Emoji="👀" Count="5" />
+                </div>
+            </div>
+
+            <!-- 3. Number Value with Trend -->
+            <div class="pt-4 border-t border-border/60">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">SugarNumberValue</span>
+                <div class="flex flex-wrap items-center gap-8">
+                    <SugarNumberValue Value="28441" Prefix="$" Label="Ingresos Totales" Trend="12.4" Size="SugarSize.Lg" />
+                    <SugarNumberValue Value="538" Label="Nuevos Leads" Trend="3.6" Size="SugarSize.Lg" />
+                    <SugarNumberValue Value="1328" Label="Sesiones Concurrencia" Trend="-1.5" Size="SugarSize.Lg" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private double _ratingVal = 4.5;
+
+    private const string _codeExample = @"<SugarRating @bind-Value=""@productScore"" Size=""SugarSize.Lg"" />
+
+<SugarEmojiReaction Emoji=""🚀"" Count=""42"" />
+
+<SugarNumberValue Value=""28441""
+                  Prefix=""$""
+                  Label=""Ventas Semanales""
+                  Trend=""12.4"" />";
+}

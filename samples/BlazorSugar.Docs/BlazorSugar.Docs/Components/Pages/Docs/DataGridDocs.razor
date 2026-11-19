@@ -1,0 +1,145 @@
+@page "/docs/datagrid"
+
+<PageTitle>SugarDataGrid - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Enterprise Collections
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            DataGrid
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Tabla de datos de nivel corporativo con filtrado reactivo en memoria, ordenamiento dinámico por columnas, paginación integrada y selección múltiple con checkboxes.
+        </p>
+    </div>
+
+    <!-- Live Interactive Grid Playground -->
+    <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="text-lg font-bold text-foreground">Playground Interactivo con Selección en Vivo</h3>
+            <span class="text-xs text-muted">
+                Filas seleccionadas: <strong class="text-accent">@_selectedEmployees.Count</strong> de @_employees.Count
+            </span>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface">
+            <SugarDataGrid Items="@_employees"
+                           TItem="Employee"
+                           PageSize="5"
+                           EnableSearch="true"
+                           EnableSelection="true"
+                           SelectedItems="@_selectedEmployees"
+                           SelectedItemsChanged="OnSelectionChanged">
+                <SugarColumn TItem="Employee" Title="ID" Property="e => e.Id" Sortable="true" Width="90px" />
+                <SugarColumn TItem="Employee" Title="Miembro" Property="e => e.Name" Sortable="true">
+                    <CellTemplate>
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-full bg-accent/20 border border-accent/30 text-accent font-semibold flex items-center justify-center text-xs">
+                                @context.Name[0]
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="font-medium text-foreground text-xs">@context.Name</span>
+                                <span class="text-[10px] text-muted font-mono">@context.Email</span>
+                            </div>
+                        </div>
+                    </CellTemplate>
+                </SugarColumn>
+                <SugarColumn TItem="Employee" Title="Rol" Property="e => e.Role" Sortable="true" />
+                <SugarColumn TItem="Employee" Title="Departamento" Property="e => e.Department" />
+                <SugarColumn TItem="Employee" Title="Estado" Property="e => e.Status" Sortable="true">
+                    <CellTemplate>
+                        <SugarChip Variant="SugarVariant.Secondary"
+                                   Color="@(context.Status == "Activo" ? SugarColor.Success : SugarColor.Warning)">
+                            @context.Status
+                        </SugarChip>
+                    </CellTemplate>
+                </SugarColumn>
+            </SugarDataGrid>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+
+    <!-- API Parameters -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Propiedades y Parámetros</h3>
+        <div class="overflow-x-auto rounded-xl border border-border/80">
+            <table class="w-full text-xs text-left">
+                <thead class="bg-surface-secondary/70 text-muted uppercase text-[10px] tracking-wider border-b border-border">
+                    <tr>
+                        <th class="p-3">Parámetro</th>
+                        <th class="p-3">Tipo</th>
+                        <th class="p-3">Descripción</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border/60 bg-surface/50 font-mono">
+                    <tr>
+                        <td class="p-3 text-accent font-semibold">Items</td>
+                        <td class="p-3 text-muted">IEnumerable&lt;TItem&gt;</td>
+                        <td class="p-3 text-foreground font-sans">Colección de datos a presentar.</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 text-accent font-semibold">PageSize</td>
+                        <td class="p-3 text-muted">int</td>
+                        <td class="p-3 text-foreground font-sans">Cantidad de elementos por página (por defecto 10).</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 text-accent font-semibold">EnableSearch</td>
+                        <td class="p-3 text-muted">bool</td>
+                        <td class="p-3 text-foreground font-sans">Activa barra de filtrado reactivo instantáneo.</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 text-accent font-semibold">EnableSelection</td>
+                        <td class="p-3 text-muted">bool</td>
+                        <td class="p-3 text-foreground font-sans">Muestra columna de checkboxes para selección única o múltiple.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    public record Employee(string Id, string Name, string Email, string Role, string Department, string Status);
+
+    private List<Employee> _employees = new()
+    {
+        new("USR-01", "Kate Moore", "kate@acme.com", "Chief Executive Officer", "Dirección", "Activo"),
+        new("USR-02", "Alex Vance", "alex@acme.com", "VP of Engineering", "Ingeniería", "Activo"),
+        new("USR-03", "Elena Rostova", "elena@acme.com", "Staff Designer", "Diseño", "Activo"),
+        new("USR-04", "David Kim", "david@acme.com", "Tech Lead Core", "Ingeniería", "Pendiente"),
+        new("USR-05", "Marcus Brody", "marcus@acme.com", "Product Manager", "Producto", "Activo"),
+        new("USR-06", "Sarah Jenkins", "sarah@acme.com", "Security Architect", "Seguridad", "Activo"),
+        new("USR-07", "Carlos Mendoza", "carlos@acme.com", "Cloud Engineer", "DevOps", "Activo")
+    };
+
+    private HashSet<Employee> _selectedEmployees = new();
+
+    private void OnSelectionChanged(HashSet<Employee> selected)
+    {
+        _selectedEmployees = selected;
+    }
+
+    private const string _codeExample = @"<SugarDataGrid Items=""@employees""
+               TItem=""Employee""
+               PageSize=""5""
+               EnableSearch=""true""
+               EnableSelection=""true""
+               @bind-SelectedItems=""@selectedList"">
+    <SugarColumn TItem=""Employee"" Title=""ID"" Property=""e => e.Id"" Sortable=""true"" />
+    <SugarColumn TItem=""Employee"" Title=""Nombre"" Property=""e => e.Name"" Sortable=""true"" />
+    <SugarColumn TItem=""Employee"" Title=""Rol"" Property=""e => e.Role"" />
+    <SugarColumn TItem=""Employee"" Title=""Estado"" Property=""e => e.Status"">
+        <CellTemplate>
+            <SugarChip Color=""SugarColor.Success"">@context.Status</SugarChip>
+        </CellTemplate>
+    </SugarColumn>
+</SugarDataGrid>";
+}

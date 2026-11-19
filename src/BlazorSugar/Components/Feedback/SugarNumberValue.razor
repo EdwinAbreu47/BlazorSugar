@@ -1,0 +1,47 @@
+@namespace BlazorSugar.Components.Feedback
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("inline-flex flex-col select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <span class="text-xs text-muted mb-0.5">@Label</span>
+    }
+    <div class="flex items-baseline gap-1.5">
+        @if (!string.IsNullOrEmpty(Prefix))
+        {
+            <span class="text-muted font-medium text-xs sm:text-sm">@Prefix</span>
+        }
+        <span class="@GetValueClasses()">@FormattedValue</span>
+        @if (!string.IsNullOrEmpty(Suffix))
+        {
+            <span class="text-muted font-medium text-xs sm:text-sm">@Suffix</span>
+        }
+        @if (Trend.HasValue)
+        {
+            <SugarTrendChip Value="Trend.Value" Size="SugarSize.Xs" />
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public double Value { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Prefix { get; set; }
+    [Parameter] public string? Suffix { get; set; }
+    [Parameter] public string? Format { get; set; } = "N0";
+    [Parameter] public double? Trend { get; set; }
+    [Parameter] public SugarSize Size { get; set; } = SugarSize.Md;
+
+    private string FormattedValue => Value.ToString(Format, System.Globalization.CultureInfo.InvariantCulture);
+
+    private string GetValueClasses() => Size switch
+    {
+        SugarSize.Xs => "text-sm font-semibold tracking-tight text-foreground",
+        SugarSize.Sm => "text-base font-bold tracking-tight text-foreground",
+        SugarSize.Lg => "text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground",
+        SugarSize.Xl => "text-3xl sm:text-4xl font-black tracking-tight text-foreground",
+        _ => "text-xl sm:text-2xl font-bold tracking-tight text-foreground"
+    };
+}

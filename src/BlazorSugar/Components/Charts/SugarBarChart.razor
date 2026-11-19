@@ -1,0 +1,121 @@
+@namespace BlazorSugar.Components.Charts
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full relative flex flex-col font-sans select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    
+    @if (!string.IsNullOrEmpty(Title) || !string.IsNullOrEmpty(Subtitle))
+    {
+        <div class="mb-4 flex items-center justify-between">
+            <div>
+                @if (!string.IsNullOrEmpty(Title))
+                {
+                    <h4 class="text-sm font-semibold text-foreground tracking-tight">@Title</h4>
+                }
+                @if (!string.IsNullOrEmpty(Subtitle))
+                {
+                    <p class="text-xs text-muted">@Subtitle</p>
+                }
+            </div>
+            @if (HeaderContent != null)
+            {
+                <div>@HeaderContent</div>
+            }
+        </div>
+    }
+
+    @if (DataPoints != null && DataPoints.Any())
+    {
+        var points = DataPoints.ToList();
+        var maxVal = points.Max(p => p.Value);
+        if (maxVal <= 0) maxVal = 1;
+        var h = Height;
+        var count = points.Count;
+        var barSpacing = 100.0 / count;
+        var barWidthPercent = barSpacing * (1.0 - Gap);
+
+        <div class="relative w-full" style="height: @(h)px;">
+            <!-- Grid lines -->
+            @if (ShowGrid)
+            {
+                <div class="absolute inset-0 flex flex-col justify-between pointer-events-none pb-6 opacity-20">
+                    <div class="border-b border-border w-full"></div>
+                    <div class="border-b border-border w-full"></div>
+                    <div class="border-b border-border w-full"></div>
+                    <div class="border-b border-border w-full"></div>
+                </div>
+            }
+
+            <!-- SVG Bars -->
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-[calc(100%-24px)] overflow-visible">
+                @for (int i = 0; i < count; i++)
+                {
+                    var pt = points[i];
+                    var barH = Math.Max(1.0, (pt.Value / maxVal) * 92.0);
+                    var x = (i * barSpacing) + ((barSpacing - barWidthPercent) / 2.0);
+                    var y = 100.0 - barH;
+                    var isHovered = _hoveredIndex == i;
+                    var fillClass = isHovered ? "fill-accent brightness-110" : "fill-accent/80 hover:fill-accent";
+                    if (!string.IsNullOrEmpty(pt.Color))
+                    {
+                        fillClass = pt.Color;
+                    }
+
+                    <rect x="@x.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                          y="@y.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                          width="@barWidthPercent.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                          height="@barH.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                          rx="2"
+                          class="transition-all duration-150 cursor-pointer @fillClass"
+                          @onmouseenter="() => _hoveredIndex = i"
+                          @onmouseleave="() => _hoveredIndex = null" />
+                }
+            </svg>
+
+            <!-- X-Axis Labels -->
+            <div class="absolute bottom-0 inset-x-0 h-6 flex justify-between items-center text-[10px] text-muted px-1">
+                @for (int i = 0; i < count; i++)
+                {
+                    var pt = points[i];
+                    <div class="text-center truncate" style="width: @(100.0 / count)%;">
+                        @pt.Label
+                    </div>
+                }
+            </div>
+
+            <!-- Floating Tooltip on Hover -->
+            @if (_hoveredIndex.HasValue && _hoveredIndex.Value < points.Count)
+            {
+                var hp = points[_hoveredIndex.Value];
+                var leftPct = ((_hoveredIndex.Value + 0.5) / count) * 100.0;
+                <div class="absolute -top-3 z-20 pointer-events-none transform -translate-x-1/2 -translate-y-full transition-all duration-100"
+                     style="left: @(leftPct.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;">
+                    <div class="bg-surface-secondary/95 backdrop-blur-md border border-border px-2.5 py-1 rounded-lg shadow-overlay text-xs text-center whitespace-nowrap">
+                        <div class="font-semibold text-foreground">@FormatValue(hp.Value)</div>
+                        <div class="text-[10px] text-muted">@hp.Label</div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private int? _hoveredIndex;
+
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public RenderFragment? HeaderContent { get; set; }
+    [Parameter] public IEnumerable<ChartDataPoint> DataPoints { get; set; } = Enumerable.Empty<ChartDataPoint>();
+    [Parameter] public double Height { get; set; } = 180;
+    [Parameter] public double Gap { get; set; } = 0.35; // Gap between bars (0.0 to 1.0)
+    [Parameter] public bool ShowGrid { get; set; } = true;
+    [Parameter] public Func<double, string>? ValueFormatter { get; set; }
+
+    private string FormatValue(double val)
+    {
+        if (ValueFormatter != null) return ValueFormatter(val);
+        return val.ToString("N0");
+    }
+}

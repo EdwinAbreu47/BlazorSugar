@@ -1,0 +1,179 @@
+@namespace BlazorSugar.Components.Charts
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full relative flex flex-col font-sans select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    @if (!string.IsNullOrEmpty(Title) || !string.IsNullOrEmpty(Subtitle) || Series.Count > 1)
+    {
+        <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                @if (!string.IsNullOrEmpty(Title))
+                {
+                    <h4 class="text-sm font-semibold text-foreground tracking-tight">@Title</h4>
+                }
+                @if (!string.IsNullOrEmpty(Subtitle))
+                {
+                    <p class="text-xs text-muted">@Subtitle</p>
+                }
+            </div>
+
+            <!-- Series Legend -->
+            <div class="flex items-center gap-4 text-xs">
+                @for (int s = 0; s < Series.Count; s++)
+                {
+                    var serie = Series[s];
+                    var colorClass = GetSeriesColor(s, serie.Color);
+                    <div class="flex items-center gap-1.5 text-muted hover:text-foreground cursor-pointer transition-colors"
+                         @onclick="() => ToggleSeries(s)">
+                        <span class="w-2.5 h-2.5 rounded-full @colorClass @(_hiddenSeries.Contains(s) ? "opacity-30" : "")"></span>
+                        <span class="@(_hiddenSeries.Contains(s) ? "line-through opacity-50" : "")">@serie.Name</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @if (Categories.Any() && Series.Any())
+    {
+        var activeSeries = Series.Select((s, idx) => (s, idx)).Where(x => !_hiddenSeries.Contains(x.idx)).ToList();
+        var allVals = activeSeries.SelectMany(x => x.s.Data).DefaultIfEmpty(0).ToList();
+        var maxVal = allVals.Max();
+        var minVal = allVals.Min();
+        var valRange = maxVal - minVal <= 0 ? 1 : maxVal - minVal;
+        var h = Height;
+        var catCount = Categories.Count;
+
+        <div class="relative w-full" style="height: @(h)px;">
+            <!-- Grid lines -->
+            @if (ShowGrid)
+            {
+                <div class="absolute inset-0 flex flex-col justify-between pointer-events-none pb-6 opacity-20">
+                    <div class="border-b border-border w-full"></div>
+                    <div class="border-b border-border w-full"></div>
+                    <div class="border-b border-border w-full"></div>
+                    <div class="border-b border-border w-full"></div>
+                </div>
+            }
+
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-[calc(100%-24px)] overflow-visible">
+                @foreach (var (serie, sIdx) in activeSeries)
+                {
+                    var coords = serie.Data.Select((val, i) =>
+                    {
+                        var x = catCount == 1 ? 50.0 : (i / (double)(catCount - 1)) * 100.0;
+                        var y = 92.0 - (((val - minVal) / valRange) * 82.0);
+                        return (x, y, val);
+                    }).ToList();
+
+                    if (coords.Any())
+                    {
+                        var linePath = $"M {coords[0].x.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)} {coords[0].y.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)} " +
+                            string.Join(" ", coords.Skip(1).Select(c => $"L {c.x.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)} {c.y.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}"));
+
+                        var strokeColor = GetStrokeClass(sIdx, serie.Color);
+
+                        <path d="@linePath"
+                              fill="none"
+                              stroke-width="@StrokeWidth"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              class="@strokeColor transition-all duration-200" />
+
+                        @for (int p = 0; p < coords.Count; p++)
+                        {
+                            var pt = coords[p];
+                            var isHovered = _hoveredPoint == (sIdx, p);
+                            <circle cx="@pt.x.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                                    cy="@pt.y.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                                    r="@(isHovered ? "4" : "2.5")"
+                                    class="cursor-pointer transition-all fill-surface @strokeColor stroke-2"
+                                    @onmouseenter="() => _hoveredPoint = (sIdx, p)"
+                                    @onmouseleave="() => _hoveredPoint = null" />
+                        }
+                    }
+                }
+            </svg>
+
+            <!-- X-Axis Labels -->
+            <div class="absolute bottom-0 inset-x-0 h-6 flex justify-between items-center text-[10px] text-muted px-1">
+                @for (int i = 0; i < catCount; i++)
+                {
+                    <div class="text-center truncate" style="width: @(100.0 / catCount)%;">
+                        @Categories[i]
+                    </div>
+                }
+            </div>
+
+            <!-- Floating Tooltip -->
+            @if (_hoveredPoint.HasValue)
+            {
+                var (sIdx, pIdx) = _hoveredPoint.Value;
+                if (sIdx < Series.Count && pIdx < Series[sIdx].Data.Count && pIdx < Categories.Count)
+                {
+                    var serie = Series[sIdx];
+                    var val = serie.Data[pIdx];
+                    var cat = Categories[pIdx];
+                    var leftPct = (pIdx / (double)Math.Max(1, catCount - 1)) * 100.0;
+
+                    <div class="absolute -top-3 z-20 pointer-events-none transform -translate-x-1/2 -translate-y-full transition-all duration-100"
+                         style="left: @(leftPct.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;">
+                        <div class="bg-surface-secondary/95 backdrop-blur-md border border-border px-2.5 py-1 rounded-lg shadow-overlay text-xs text-center whitespace-nowrap">
+                            <div class="text-[10px] text-muted">@serie.Name • @cat</div>
+                            <div class="font-semibold text-foreground">@FormatValue(val)</div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private (int sIdx, int pIdx)? _hoveredPoint;
+    private readonly HashSet<int> _hiddenSeries = new();
+
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public List<string> Categories { get; set; } = new();
+    [Parameter] public List<ChartSeries> Series { get; set; } = new();
+    [Parameter] public double Height { get; set; } = 180;
+    [Parameter] public double StrokeWidth { get; set; } = 2.5;
+    [Parameter] public bool ShowGrid { get; set; } = true;
+    [Parameter] public Func<double, string>? ValueFormatter { get; set; }
+
+    private void ToggleSeries(int idx)
+    {
+        if (_hiddenSeries.Contains(idx))
+            _hiddenSeries.Remove(idx);
+        else
+            _hiddenSeries.Add(idx);
+    }
+
+    private string GetSeriesColor(int idx, string? custom)
+    {
+        if (!string.IsNullOrEmpty(custom)) return custom;
+        return (idx % 4) switch
+        {
+            0 => "bg-accent",
+            1 => "bg-emerald-500",
+            2 => "bg-amber-500",
+            _ => "bg-purple-500"
+        };
+    }
+
+    private string GetStrokeClass(int idx, string? custom)
+    {
+        if (!string.IsNullOrEmpty(custom)) return custom;
+        return (idx % 4) switch
+        {
+            0 => "stroke-accent",
+            1 => "stroke-emerald-500",
+            2 => "stroke-amber-500",
+            _ => "stroke-purple-500"
+        };
+    }
+
+    private string FormatValue(double val) => ValueFormatter != null ? ValueFormatter(val) : val.ToString("N0");
+}

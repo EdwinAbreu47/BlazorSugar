@@ -1,0 +1,56 @@
+@namespace BlazorSugar.Components.Feedback
+@inherits SugarComponentBase
+
+<button type="button"
+        disabled="@Disabled"
+        @onclick="Toggle"
+        class="@GetButtonClasses()"
+        style="@Style"
+        @attributes="AdditionalAttributes">
+    <span class="text-sm">@Emoji</span>
+    @if (Count > 0)
+    {
+        <span class="text-xs font-semibold">@Count</span>
+    }
+</button>
+
+@code {
+    [Parameter] public string Emoji { get; set; } = "👍";
+    [Parameter] public int Count { get; set; } = 0;
+    [Parameter] public EventCallback<int> CountChanged { get; set; }
+    [Parameter] public bool IsActive { get; set; }
+    [Parameter] public EventCallback<bool> IsActiveChanged { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+
+    private async Task Toggle()
+    {
+        if (Disabled) return;
+        IsActive = !IsActive;
+        Count += IsActive ? 1 : -1;
+        if (Count < 0) Count = 0;
+
+        await IsActiveChanged.InvokeAsync(IsActive);
+        await CountChanged.InvokeAsync(Count);
+    }
+
+    private string GetButtonClasses()
+    {
+        var builder = CssBuilder.Default("inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs transition-all duration-150 select-none cursor-pointer border active:scale-95");
+
+        if (IsActive)
+        {
+            builder.AddClass("bg-accent/15 text-accent border-accent/40 font-semibold shadow-2xs");
+        }
+        else
+        {
+            builder.AddClass("bg-surface-secondary/70 hover:bg-surface-secondary text-muted hover:text-foreground border-border");
+        }
+
+        if (Disabled)
+        {
+            builder.AddClass("opacity-50 pointer-events-none");
+        }
+
+        return builder.AddClass(Class).Build();
+    }
+}

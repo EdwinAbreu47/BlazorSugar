@@ -1,5 +1,6 @@
 ﻿@inherits LayoutComponentBase
 @inject ISugarThemeService ThemeService
+@inject NavigationManager Nav
 
 <div class="min-h-screen bg-background text-foreground flex flex-col font-sans transition-colors duration-200">
     <!-- Top Navbar -->
@@ -21,12 +22,12 @@
             <div class="flex items-center gap-2 sm:gap-3">
                 <!-- Search Button (Cmd+K) -->
                 <button type="button"
-                        @onclick="OpenSearch"
+                        @onclick="() => _showCommand = true"
                         class="hidden sm:flex items-center gap-3 px-3 py-1.5 text-xs text-muted hover:text-foreground bg-surface-secondary/70 hover:bg-surface-secondary border border-border rounded-xl transition-all cursor-pointer shadow-2xs">
                     <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
-                    <span>Buscar documentación...</span>
+                    <span>Buscar componentes...</span>
                     <span class="text-[10px] font-mono bg-surface border border-border px-1.5 py-0.5 rounded text-muted shadow-2xs">⌘K</span>
                 </button>
 
@@ -98,147 +99,118 @@
                 </button>
             </div>
 
-            <!-- Category: Empezar -->
+            <!-- Category: Introducción -->
             <div class="space-y-1">
-                <p class="px-2 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Comenzar</p>
-                <a href="#intro" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-foreground font-semibold bg-surface-secondary/70">
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Comenzar</p>
+                <NavLink href="" Match="NavLinkMatch.All" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
                     <span>Introduction</span>
-                </a>
-                <a href="#whats-included" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>What's Included</span>
-                </a>
-                <a href="#quick-start" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Installation</span>
-                </a>
-            </div>
-
-            <!-- Category: Buttons & Actions -->
-            <div class="space-y-1">
-                <p class="px-2 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Buttons &amp; Actions</p>
-                <a href="#buttons" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Button</span>
-                </a>
-                <a href="#buttons" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>ButtonGroup</span>
-                </a>
-                <a href="#buttons" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>CloseButton</span>
-                </a>
+                </NavLink>
             </div>
 
             <!-- Category: Feedback -->
             <div class="space-y-1">
-                <p class="px-2 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Feedback</p>
-                <a href="#feedback" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Badge</span>
-                </a>
-                <a href="#feedback" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Chip</span>
-                </a>
-                <a href="#feedback" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Alert</span>
-                </a>
-                <a href="#feedback" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>ProgressBar</span>
-                </a>
-                <a href="#feedback" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Skeleton</span>
-                </a>
-                <a href="#feedback" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Spinner</span>
-                </a>
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Feedback</p>
+                <NavLink href="docs/rating" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Rating &amp; Reacciones</span>
+                </NavLink>
+                <NavLink href="docs/trend-chip" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Trend Chip</span>
+                </NavLink>
+                <NavLink href="docs/badge" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Badge &amp; Alertas</span>
+                </NavLink>
+                <NavLink href="docs/empty-state" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Empty State</span>
+                </NavLink>
+            </div>
+
+            <!-- Category: Charts & Estadísticas -->
+            <div class="space-y-1">
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Charts &amp; Visualizaciones</p>
+                <NavLink href="docs/charts" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Charts SVG (Area/Bar/Line/Pie)</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Nuevo</span>
+                </NavLink>
+                <NavLink href="docs/kpi" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>KPI Cards &amp; Sparklines</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Nuevo</span>
+                </NavLink>
+            </div>
+
+            <!-- Category: Layout & Contenedores -->
+            <div class="space-y-1">
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Layout</p>
+                <NavLink href="docs/card" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Card &amp; Superficies</span>
+                </NavLink>
+                <NavLink href="docs/accordion" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Accordion</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Nuevo</span>
+                </NavLink>
+                <NavLink href="docs/timeline" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Timeline</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Nuevo</span>
+                </NavLink>
             </div>
 
             <!-- Category: Forms & Inputs -->
             <div class="space-y-1">
-                <p class="px-2 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Forms</p>
-                <a href="#forms" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Input</span>
-                </a>
-                <a href="#forms" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>TextArea</span>
-                </a>
-                <a href="#forms" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Switch</span>
-                </a>
-                <a href="#forms" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Checkbox</span>
-                </a>
-                <a href="#pickers" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Select</span>
-                    <span class="text-[9px] uppercase px-1 py-0.2 rounded bg-accent/20 text-accent font-semibold">New</span>
-                </a>
-                <a href="#pickers" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>ComboBox</span>
-                    <span class="text-[9px] uppercase px-1 py-0.2 rounded bg-accent/20 text-accent font-semibold">New</span>
-                </a>
-            </div>
-
-            <!-- Category: Date & Time -->
-            <div class="space-y-1">
-                <p class="px-2 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Date &amp; Time</p>
-                <a href="#datetime" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Calendar</span>
-                </a>
-                <a href="#datetime" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>DatePicker</span>
-                </a>
-                <a href="#datetime" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>DateRangePicker</span>
-                </a>
-            </div>
-
-            <!-- Category: Data & Tables -->
-            <div class="space-y-1">
-                <p class="px-2 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Data &amp; Tables</p>
-                <a href="#datagrid" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>DataGrid</span>
-                    <span class="text-[9px] uppercase px-1 py-0.2 rounded bg-accent/20 text-accent font-semibold">New</span>
-                </a>
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Forms</p>
+                <NavLink href="docs/button" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Button &amp; ButtonGroup</span>
+                </NavLink>
+                <NavLink href="docs/input" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Input, Switch &amp; Checkbox</span>
+                </NavLink>
+                <NavLink href="docs/select" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Select &amp; ComboBox</span>
+                </NavLink>
+                <NavLink href="docs/datepicker" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>DatePicker &amp; Calendario</span>
+                </NavLink>
             </div>
 
             <!-- Category: Navigation & Overlays -->
             <div class="space-y-1">
-                <p class="px-2 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Navigation &amp; Overlays</p>
-                <a href="#overlays" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Modal</span>
-                </a>
-                <a href="#overlays" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Drawer</span>
-                </a>
-                <a href="#overlays" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Tooltip</span>
-                </a>
-                <a href="#pickers" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Navigation &amp; Overlays</p>
+                <NavLink href="docs/tabs" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
                     <span>Tabs</span>
-                </a>
-                <a href="#overlays" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
-                    <span>Command (Cmd+K)</span>
-                    <span class="text-[9px] uppercase px-1 py-0.2 rounded bg-accent/20 text-accent font-semibold">New</span>
-                </a>
+                </NavLink>
+                <NavLink href="docs/dropdown" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Dropdown Menu</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Nuevo</span>
+                </NavLink>
+                <NavLink href="docs/modal" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Modal &amp; Drawer</span>
+                </NavLink>
+            </div>
+
+            <!-- Category: Data -->
+            <div class="space-y-1">
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Enterprise Collections</p>
+                <NavLink href="docs/datagrid" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>DataGrid Enterprise</span>
+                </NavLink>
             </div>
         </aside>
 
-        <!-- 2. Main Documentation View -->
-        <main class="grow min-w-0 px-6 sm:px-10 lg:px-14 py-8 overflow-y-auto">
+        <!-- 2. Center Column: Main Content -->
+        <main class="flex-1 min-w-0 p-6 sm:p-10 lg:p-12 overflow-y-auto">
             @Body
         </main>
 
-        <!-- 3. Right Sidebar ("On this page" TOC) -->
-        <aside class="hidden xl:block w-56 shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto p-6 text-xs space-y-4 select-none scrollbar-thin">
-            <p class="font-semibold text-foreground text-[11px] uppercase tracking-wider">On this page</p>
+        <!-- 3. Right Column: Quick Links & TOC -->
+        <aside class="hidden xl:block w-64 shrink-0 sticky top-16 h-[calc(100vh-4rem)] p-6 space-y-4 text-xs">
+            <h5 class="font-semibold text-foreground tracking-tight text-xs">Enlaces Rápidos</h5>
             <nav class="space-y-2 border-l border-border pl-3 text-muted">
-                <a href="#intro" class="block hover:text-foreground transition-colors font-medium text-foreground">Introduction</a>
-                <a href="#dashboard-preview" class="block hover:text-foreground transition-colors">Dashboard Preview</a>
-                <a href="#whats-included" class="block hover:text-foreground transition-colors">What's Included</a>
-                <a href="#buttons" class="block hover:text-foreground transition-colors">1. Buttons &amp; Variants</a>
-                <a href="#feedback" class="block hover:text-foreground transition-colors">2. Badges &amp; Feedback</a>
-                <a href="#forms" class="block hover:text-foreground transition-colors">3. Forms &amp; Inputs</a>
-                <a href="#pickers" class="block hover:text-foreground transition-colors">4. Pickers &amp; Tabs</a>
-                <a href="#datetime" class="block hover:text-foreground transition-colors">5. Date &amp; Time</a>
-                <a href="#datagrid" class="block hover:text-foreground transition-colors">6. DataGrid Enterprise</a>
-                <a href="#overlays" class="block hover:text-foreground transition-colors">7. Overlays &amp; Command</a>
-                <a href="#quick-start" class="block hover:text-foreground transition-colors">Installation &amp; Usage</a>
+                <NavLink href="" class="block hover:text-foreground transition-colors">Visión General</NavLink>
+                <NavLink href="docs/charts" class="block hover:text-foreground transition-colors">Charts &amp; Visualizaciones</NavLink>
+                <NavLink href="docs/kpi" class="block hover:text-foreground transition-colors">KPI &amp; Métricas</NavLink>
+                <NavLink href="docs/datagrid" class="block hover:text-foreground transition-colors">DataGrid Enterprise</NavLink>
+                <NavLink href="docs/button" class="block hover:text-foreground transition-colors">Botones</NavLink>
+                <NavLink href="docs/datepicker" class="block hover:text-foreground transition-colors">DatePicker</NavLink>
+                <NavLink href="docs/modal" class="block hover:text-foreground transition-colors">Modal &amp; Overlays</NavLink>
+                <a href="#quick-start" class="block hover:text-foreground transition-colors">Instalación NuGet</a>
             </nav>
         </aside>
     </div>
@@ -246,6 +218,7 @@
     <!-- Floating Help/Feedback Action Pill at bottom right -->
     <div class="fixed bottom-6 right-6 z-40">
         <button type="button"
+                @onclick="() => _showHelpModal = true"
                 aria-label="Ayuda"
                 class="w-12 h-12 rounded-full bg-accent text-accent-foreground shadow-overlay flex items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -253,11 +226,70 @@
             </svg>
         </button>
     </div>
+
+    <!-- Spotlight Command Palette (Cmd+K) -->
+    <SugarCommand IsOpen="@_showCommand"
+                  IsOpenChanged="v => _showCommand = v"
+                  Items="@_searchItems"
+                  OnItemSelected="NavigateToSearchResult" />
+
+    <!-- Help / Feedback Modal -->
+    <SugarModal IsOpen="@_showHelpModal"
+                IsOpenChanged="v => _showHelpModal = v"
+                Title="BlazorSugar Pro - Documentación Interactiva"
+                Size="SugarSize.Md">
+        <ChildContent>
+            <p class="text-xs text-muted leading-relaxed">
+                Cada componente cuenta con su propia vista dedicada con playground interactivo en tiempo real y código Razor listo para copiar y usar en tu aplicación.
+            </p>
+        </ChildContent>
+        <FooterContent>
+            <SugarButton Variant="SugarVariant.Primary" OnClick="() => _showHelpModal = false">Entendido</SugarButton>
+        </FooterContent>
+    </SugarModal>
 </div>
 
 @code {
     private SugarTheme CurrentTheme = SugarTheme.System;
     private string ActivePlatform = "web";
+    private bool _showCommand = false;
+    private bool _showHelpModal = false;
+
+    private List<SugarCommandItem> _searchItems = new()
+    {
+        new("btn", "Button & ButtonGroup", "Forms", "⌘B"),
+        new("inp", "Input & Form Controls", "Forms", "⌘I"),
+        new("sel", "Select & ComboBox", "Pickers", "⌘S"),
+        new("dtp", "DatePicker & Calendario", "DateTime", "⌘D"),
+        new("ch", "Charts Estadísticos (Area/Bar/Line/Pie)", "Charts", "⌘C"),
+        new("kpi", "KPI Cards & Sparklines", "Analytics", "⌘K"),
+        new("dg", "DataGrid Enterprise", "Data", "⌘G"),
+        new("mod", "Modal & Drawer", "Overlays", "⌘M"),
+        new("acc", "Accordion Colapsable", "Layout", "⌘A"),
+        new("tim", "Timeline de Auditoría", "Layout", "⌘L"),
+        new("rat", "Rating & Reacciones", "Feedback", "⌘R")
+    };
+
+    private void NavigateToSearchResult(SugarCommandItem item)
+    {
+        _showCommand = false;
+        var route = item.Id switch
+        {
+            "btn" => "docs/button",
+            "inp" => "docs/input",
+            "sel" => "docs/select",
+            "dtp" => "docs/datepicker",
+            "ch" => "docs/charts",
+            "kpi" => "docs/kpi",
+            "dg" => "docs/datagrid",
+            "mod" => "docs/modal",
+            "acc" => "docs/accordion",
+            "tim" => "docs/timeline",
+            "rat" => "docs/rating",
+            _ => ""
+        };
+        Nav.NavigateTo(route);
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -279,10 +311,5 @@
     private async Task ToggleTheme()
     {
         await ThemeService.ToggleDarkLightAsync();
-    }
-
-    private void OpenSearch()
-    {
-        // Handled by Command trigger
     }
 }

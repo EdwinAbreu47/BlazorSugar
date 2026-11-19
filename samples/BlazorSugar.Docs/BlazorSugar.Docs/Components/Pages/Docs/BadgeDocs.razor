@@ -1,0 +1,98 @@
+@page "/docs/badge"
+
+<PageTitle>SugarBadge &amp; Feedback - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Feedback &amp; Indicators
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Badge, Alertas &amp; Barras de Progreso
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Indicadores flotantes relativos, notificaciones descartables con iconos semánticos y barras de progreso SVG.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <!-- Badges over avatars -->
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">Badges Relativos sobre Avatares y Botones</span>
+                <div class="flex flex-wrap items-center gap-6">
+                    <SugarBadge Content="5" Color="SugarColor.Danger">
+                        <div class="w-10 h-10 rounded-xl bg-surface-secondary border border-border flex items-center justify-center font-bold text-foreground">
+                            EA
+                        </div>
+                    </SugarBadge>
+
+                    <SugarBadge Content="PRO" Color="SugarColor.Accent">
+                        <div class="w-10 h-10 rounded-full bg-surface-secondary border border-border flex items-center justify-center font-bold text-foreground">
+                            US
+                        </div>
+                    </SugarBadge>
+
+                    <SugarBadge IsDot="true" Color="SugarColor.Success">
+                        <SugarButton Variant="SugarVariant.Secondary" Size="SugarSize.Sm">Notificaciones</SugarButton>
+                    </SugarBadge>
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            <div class="pt-4 border-t border-border/60 space-y-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">Alertas Semánticas Descartables</span>
+                <SugarAlert Color="SugarColor.Success" Title="Librería compilada con éxito">
+                    BlazorSugar v0.1.0-preview está listo para distribución en NuGet y consumo en proyectos .NET 10.
+                </SugarAlert>
+                <SugarAlert Color="SugarColor.Warning" Title="Atención requerida">
+                    Asegúrate de configurar los temas claro y oscuro para accesibilidad completa WCAG AAA.
+                </SugarAlert>
+            </div>
+
+            <!-- Progress Bars -->
+            <div class="pt-4 border-t border-border/60 space-y-4">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">Barra de Progreso Reactiva</span>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs text-muted">
+                        <span>Descargando paquetes de componentes</span>
+                        <span class="font-mono font-semibold text-accent">@_progress%</span>
+                    </div>
+                    <SugarProgressBar Value="@_progress" Color="SugarColor.Accent" />
+                </div>
+                <div class="flex items-center gap-2">
+                    <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Secondary" OnClick="() => _progress = Math.Min(100, _progress + 15)">
+                        Aumentar +15%
+                    </SugarButton>
+                    <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Ghost" OnClick="() => _progress = 10">
+                        Reiniciar
+                    </SugarButton>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private int _progress = 72;
+
+    private const string _codeExample = @"<SugarBadge Content=""5"" Color=""SugarColor.Danger"">
+    <SugarButton>Buzón</SugarButton>
+</SugarBadge>
+
+<SugarAlert Color=""SugarColor.Success"" Title=""Operación Exitosa"">
+    Los cambios han sido guardados en el servidor.
+</SugarAlert>
+
+<SugarProgressBar Value=""72"" Color=""SugarColor.Accent"" />";
+}

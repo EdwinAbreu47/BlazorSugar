@@ -1,0 +1,118 @@
+@page "/docs/modal"
+
+<PageTitle>SugarModal &amp; Overlays - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Overlays &amp; Dialogs
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Modal, Drawer &amp; Command Palette
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Diálogos modales accesibles con desenfoque de fondo backdrop-blur, panel lateral deslizante (Drawer) y paleta de comandos interactiva Spotlight (⌘K).
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <div class="flex flex-wrap items-center gap-4">
+                <SugarButton Variant="SugarVariant.Primary" OnClick="() => _showModal = true">
+                    Abrir SugarModal
+                </SugarButton>
+
+                <SugarButton Variant="SugarVariant.Secondary" OnClick="() => _showDrawer = true">
+                    Abrir SugarDrawer Lateral
+                </SugarButton>
+
+                <SugarButton Variant="SugarVariant.Outline" OnClick="() => _showCommand = true">
+                    Abrir SugarCommand (⌘K)
+                </SugarButton>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Modal Component -->
+    <SugarModal IsOpen="@_showModal"
+                IsOpenChanged="v => _showModal = v"
+                Title="Confirmar Publicación de Cambios"
+                Size="SugarSize.Md">
+        <ChildContent>
+            <p class="text-sm text-muted leading-relaxed">
+                ¿Estás seguro de que deseas desplegar la nueva versión <strong>v0.1.0-preview</strong> en el entorno de producción? Todos los usuarios activos recibirán la actualización automáticamente.
+            </p>
+        </ChildContent>
+        <FooterContent>
+            <SugarButton Variant="SugarVariant.Ghost" OnClick="() => _showModal = false">Cancelar</SugarButton>
+            <SugarButton Variant="SugarVariant.Primary" OnClick="() => _showModal = false">Confirmar y Desplegar</SugarButton>
+        </FooterContent>
+    </SugarModal>
+
+    <!-- Live Drawer Component -->
+    <SugarDrawer IsOpen="@_showDrawer"
+                 IsOpenChanged="v => _showDrawer = v"
+                 Title="Detalles de la Configuración"
+                 Width="400px">
+        <ChildContent>
+            <div class="space-y-4">
+                <p class="text-xs text-muted leading-relaxed">
+                    Personaliza los parámetros globales de la aplicación BlazorSugar directamente desde este panel lateral deslizante.
+                </p>
+                <SugarInput Label="Clave API de Integración" Placeholder="sk-live-..." />
+                <SugarSwitch @bind-Value="_drawerTelemetry" Label="Habilitar Telemetría Anónima" />
+                <SugarButton Variant="SugarVariant.Primary" Class="w-full mt-4" OnClick="() => _showDrawer = false">
+                    Guardar Parámetros
+                </SugarButton>
+            </div>
+        </ChildContent>
+    </SugarDrawer>
+
+    <!-- Live Command Palette -->
+    <SugarCommand IsOpen="@_showCommand"
+                  IsOpenChanged="v => _showCommand = v"
+                  Items="@_commandItems"
+                  OnItemSelected="HandleCommandSelected" />
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private bool _showModal = false;
+    private bool _showDrawer = false;
+    private bool _showCommand = false;
+    private bool _drawerTelemetry = true;
+
+    private List<SugarCommandItem> _commandItems = new()
+    {
+        new("btn", "Botones y Variantes", "Docs", "⌘B"),
+        new("ch", "Charts y Estadísticas", "Docs", "⌘C"),
+        new("dg", "DataGrid Enterprise", "Docs", "⌘D"),
+        new("th", "Alternar Tema Oscuro / Claro", "Acción", "⌘T")
+    };
+
+    private void HandleCommandSelected(SugarCommandItem item)
+    {
+        _showCommand = false;
+    }
+
+    private const string _codeExample = @"<SugarModal @bind-IsOpen=""@isModalOpen""
+            Title=""Confirmación""
+            Size=""SugarSize.Md"">
+    <ChildContent>
+        <p>¿Deseas guardar los cambios?</p>
+    </ChildContent>
+    <Footer>
+        <SugarButton Variant=""SugarVariant.Ghost"" OnClick=""Close"">Cancelar</SugarButton>
+        <SugarButton Variant=""SugarVariant.Primary"" OnClick=""Save"">Aceptar</SugarButton>
+    </Footer>
+</SugarModal>";
+}

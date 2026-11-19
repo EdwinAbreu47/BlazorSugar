@@ -1,0 +1,70 @@
+@namespace BlazorSugar.Components.Data
+@using BlazorSugar.Components.Feedback
+@using BlazorSugar.Components.Charts
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("rounded-2xl border border-border/80 bg-surface/80 backdrop-blur-xs p-5 shadow-surface transition-all duration-200 hover:border-border select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="text-xs font-semibold text-muted tracking-tight truncate">@Title</span>
+        @if (HeaderContent != null)
+        {
+            @HeaderContent
+        }
+        else if (Trend.HasValue)
+        {
+            <SugarTrendChip Value="Trend.Value" InvertColors="@InvertTrend" Size="SugarSize.Xs" />
+        }
+    </div>
+
+    <div class="flex items-baseline justify-between gap-4">
+        <div>
+            <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+                @FormattedValue
+            </div>
+            @if (!string.IsNullOrEmpty(Subtitle))
+            {
+                <p class="text-[11px] text-muted mt-1">@Subtitle</p>
+            }
+        </div>
+
+        @if (SparklineData != null && SparklineData.Any())
+        {
+            <div class="shrink-0">
+                <SugarSparkline Data="SparklineData"
+                                Variant="SparklineVariant.Line"
+                                Color="SparklineColor"
+                                Width="80"
+                                Height="28" />
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public double Value { get; set; }
+    [Parameter] public string? FormattedValueOverride { get; set; }
+    [Parameter] public string? Format { get; set; } = "N0";
+    [Parameter] public string? Prefix { get; set; }
+    [Parameter] public string? Suffix { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public double? Trend { get; set; }
+    [Parameter] public bool InvertTrend { get; set; }
+    [Parameter] public IEnumerable<double>? SparklineData { get; set; }
+    [Parameter] public SugarColor SparklineColor { get; set; } = SugarColor.Primary;
+    [Parameter] public RenderFragment? HeaderContent { get; set; }
+
+    private string FormattedValue
+    {
+        get
+        {
+            if (!string.IsNullOrEmpty(FormattedValueOverride))
+                return FormattedValueOverride;
+            var valStr = Value.ToString(Format, System.Globalization.CultureInfo.InvariantCulture);
+            return $"{Prefix}{valStr}{Suffix}";
+        }
+    }
+}

@@ -1,0 +1,159 @@
+@namespace BlazorSugar.Components.Charts
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full relative flex flex-col font-sans select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    @if (!string.IsNullOrEmpty(Title) || !string.IsNullOrEmpty(Subtitle))
+    {
+        <div class="mb-4 flex items-center justify-between">
+            <div>
+                @if (!string.IsNullOrEmpty(Title))
+                {
+                    <h4 class="text-sm font-semibold text-foreground tracking-tight">@Title</h4>
+                }
+                @if (!string.IsNullOrEmpty(Subtitle))
+                {
+                    <p class="text-xs text-muted">@Subtitle</p>
+                }
+            </div>
+            @if (HeaderContent != null)
+            {
+                <div>@HeaderContent</div>
+            }
+        </div>
+    }
+
+    @if (DataPoints != null && DataPoints.Any())
+    {
+        var points = DataPoints.ToList();
+        var count = points.Count;
+        var maxVal = points.Max(p => p.Value);
+        var minVal = points.Min(p => p.Value);
+        var valRange = maxVal - minVal <= 0 ? 1 : maxVal - minVal;
+        var h = Height;
+        var gradId = $"area-grad-{_uniqueId}";
+
+        // Calculate SVG normalized coordinates (0..100)
+        var coords = points.Select((p, i) =>
+        {
+            var x = count == 1 ? 50.0 : (i / (double)(count - 1)) * 100.0;
+            var y = 92.0 - (((p.Value - minVal) / valRange) * 82.0); // Margin top & bottom
+            return (x, y, p);
+        }).ToList();
+
+        // Build smooth bezier SVG path
+        var pathBuilder = new System.Text.StringBuilder();
+        pathBuilder.Append($"M {coords[0].x.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)} {coords[0].y.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}");
+
+        for (int i = 0; i < coords.Count - 1; i++)
+        {
+            var p0 = coords[i];
+            var p1 = coords[i + 1];
+            var cp1X = p0.x + ((p1.x - p0.x) / 2.0);
+            var cp1Y = p0.y;
+            var cp2X = p0.x + ((p1.x - p0.x) / 2.0);
+            var cp2Y = p1.y;
+
+            pathBuilder.Append($" C {cp1X.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)} {cp1Y.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}, " +
+                               $"{cp2X.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)} {cp2Y.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}, " +
+                               $"{p1.x.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)} {p1.y.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}");
+        }
+
+        var linePath = pathBuilder.ToString();
+        var areaPath = $"{linePath} L 100 100 L 0 100 Z";
+
+        <div class="relative w-full" style="height: @(h)px;">
+            <!-- Grid lines -->
+            @if (ShowGrid)
+            {
+                <div class="absolute inset-0 flex flex-col justify-between pointer-events-none pb-6 opacity-20">
+                    <div class="border-b border-border w-full"></div>
+                    <div class="border-b border-border w-full"></div>
+                    <div class="border-b border-border w-full"></div>
+                    <div class="border-b border-border w-full"></div>
+                </div>
+            }
+
+            <!-- SVG Area & Line -->
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-[calc(100%-24px)] overflow-visible">
+                <defs>
+                    <linearGradient id="@gradId" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="var(--color-accent, #3b82f6)" stop-opacity="0.35" />
+                        <stop offset="95%" stop-color="var(--color-accent, #3b82f6)" stop-opacity="0.0" />
+                    </linearGradient>
+                </defs>
+
+                <!-- Gradient Fill -->
+                <path d="@areaPath" fill="url(#@gradId)" />
+
+                <!-- Stroke Line -->
+                <path d="@linePath"
+                      fill="none"
+                      stroke-width="@StrokeWidth"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="stroke-accent" />
+
+                <!-- Interactive Data Points -->
+                @for (int i = 0; i < coords.Count; i++)
+                {
+                    var pt = coords[i];
+                    var isHovered = _hoveredIndex == i;
+                    <circle cx="@pt.x.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                            cy="@pt.y.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                            r="@(isHovered ? "4" : "2.5")"
+                            class="transition-all duration-150 cursor-pointer @(isHovered ? "fill-surface stroke-accent stroke-[2.5]" : "fill-accent stroke-surface stroke-[1.5]")"
+                            @onmouseenter="() => _hoveredIndex = i"
+                            @onmouseleave="() => _hoveredIndex = null" />
+                }
+            </svg>
+
+            <!-- X-Axis Labels -->
+            <div class="absolute bottom-0 inset-x-0 h-6 flex justify-between items-center text-[10px] text-muted px-1">
+                @for (int i = 0; i < count; i++)
+                {
+                    var pt = points[i];
+                    <div class="text-center truncate" style="width: @(100.0 / count)%;">
+                        @pt.Label
+                    </div>
+                }
+            </div>
+
+            <!-- Floating Hover Tooltip -->
+            @if (_hoveredIndex.HasValue && _hoveredIndex.Value < points.Count)
+            {
+                var hp = points[_hoveredIndex.Value];
+                var leftPct = ((_hoveredIndex.Value) / (double)Math.Max(1, count - 1)) * 100.0;
+                <div class="absolute -top-3 z-20 pointer-events-none transform -translate-x-1/2 -translate-y-full transition-all duration-100"
+                     style="left: @(leftPct.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;">
+                    <div class="bg-surface-secondary/95 backdrop-blur-md border border-border px-2.5 py-1 rounded-lg shadow-overlay text-xs text-center whitespace-nowrap">
+                        <div class="font-semibold text-foreground">@FormatValue(hp.Value)</div>
+                        <div class="text-[10px] text-muted">@hp.Label</div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private readonly string _uniqueId = Guid.NewGuid().ToString("N")[..8];
+    private int? _hoveredIndex;
+
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public RenderFragment? HeaderContent { get; set; }
+    [Parameter] public IEnumerable<ChartDataPoint> DataPoints { get; set; } = Enumerable.Empty<ChartDataPoint>();
+    [Parameter] public double Height { get; set; } = 180;
+    [Parameter] public double StrokeWidth { get; set; } = 2.5;
+    [Parameter] public bool ShowGrid { get; set; } = true;
+    [Parameter] public Func<double, string>? ValueFormatter { get; set; }
+
+    private string FormatValue(double val)
+    {
+        if (ValueFormatter != null) return ValueFormatter(val);
+        return val.ToString("N0");
+    }
+}

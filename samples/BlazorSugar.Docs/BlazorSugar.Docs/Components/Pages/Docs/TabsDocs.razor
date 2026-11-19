@@ -1,0 +1,71 @@
+@page "/docs/tabs"
+
+<PageTitle>SugarTabs - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Navigation &amp; Tabs
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Tabs &amp; Pestañas
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Pestañas de navegación con indicador activo deslizante, soporte de iconos y cambio de vistas reactivo instantáneo.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface">
+            <SugarTabs ActiveKey="@_activeTab" ActiveKeyChanged="k => _activeTab = k">
+                <SugarTab Key="overview" Label="Visión General">
+                    <div class="p-4 rounded-xl bg-surface-secondary/40 border border-border/50 space-y-2 mt-4">
+                        <h4 class="text-sm font-semibold text-foreground">Resumen del Proyecto</h4>
+                        <p class="text-xs text-muted leading-relaxed">
+                            BlazorSugar proporciona más de 30 componentes de altísimo rendimiento con estilizado nativo en Tailwind CSS v4, sin librerías pesadas de JavaScript ni fricciones de configuración.
+                        </p>
+                    </div>
+                </SugarTab>
+                <SugarTab Key="analytics" Label="Analítica &amp; Métricas">
+                    <div class="p-4 rounded-xl bg-surface-secondary/40 border border-border/50 space-y-2 mt-4">
+                        <h4 class="text-sm font-semibold text-foreground">Rendimiento en Vivo</h4>
+                        <p class="text-xs text-muted leading-relaxed">
+                            Tiempo de respuesta del servidor: <strong class="text-accent">1.2ms</strong>. Tasa de renderizado: 60fps con cálculo en microsegundos vía System.Text.Encodings y SignalR.
+                        </p>
+                    </div>
+                </SugarTab>
+                <SugarTab Key="security" Label="Seguridad &amp; Auditoría">
+                    <div class="p-4 rounded-xl bg-surface-secondary/40 border border-border/50 space-y-2 mt-4">
+                        <h4 class="text-sm font-semibold text-foreground">Auditoría de Acceso</h4>
+                        <p class="text-xs text-muted leading-relaxed">
+                            Autenticación de dos factores requerida para todos los roles administrativos. Registro de cambios inmutable en base de datos.
+                        </p>
+                    </div>
+                </SugarTab>
+            </SugarTabs>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private string _activeTab = "overview";
+
+    private const string _codeExample = @"<SugarTabs @bind-ActiveKey=""@activeKey"">
+    <SugarTab Key=""tab1"" Label=""Perfil"">
+        <p>Contenido del perfil</p>
+    </SugarTab>
+    <SugarTab Key=""tab2"" Label=""Ajustes"">
+        <p>Contenido de ajustes</p>
+    </SugarTab>
+</SugarTabs>";
+}

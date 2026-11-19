@@ -1,0 +1,41 @@
+@namespace BlazorSugar.Components.Feedback
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("flex flex-col items-center justify-center text-center p-8 sm:p-12 rounded-2xl border border-dashed border-border/80 bg-surface/40 select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    <div class="w-12 h-12 rounded-2xl bg-surface-secondary border border-border flex items-center justify-center text-muted mb-4 shadow-2xs">
+        @if (Icon != null)
+        {
+            @Icon
+        }
+        else
+        {
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+            </svg>
+        }
+    </div>
+
+    <h4 class="text-base font-semibold text-foreground tracking-tight">@Title</h4>
+    
+    @if (!string.IsNullOrEmpty(Description))
+    {
+        <p class="text-xs sm:text-sm text-muted max-w-sm mt-1 leading-relaxed">@Description</p>
+    }
+
+    @if (ActionContent != null)
+    {
+        <div class="mt-5">
+            @ActionContent
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "No se encontraron datos";
+    [Parameter] public string? Description { get; set; } = "No hay elementos para mostrar en este momento.";
+    [Parameter] public RenderFragment? Icon { get; set; }
+    [Parameter] public RenderFragment? ActionContent { get; set; }
+}

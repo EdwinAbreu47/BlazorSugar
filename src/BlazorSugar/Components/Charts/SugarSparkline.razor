@@ -1,0 +1,121 @@
+@namespace BlazorSugar.Components.Charts
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("inline-flex items-center relative overflow-hidden select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (Data != null && Data.Any())
+    {
+        var points = Data.ToList();
+        var max = points.Max();
+        var min = points.Min();
+        var range = max - min == 0 ? 1 : max - min;
+        var w = Width;
+        var h = Height;
+        var padding = 2.0;
+        var innerH = h - (padding * 2);
+
+        @if (Variant == SparklineVariant.Bar)
+        {
+            var barCount = points.Count;
+            var barWidth = Math.Max(2.0, (w - ((barCount - 1) * 2.0)) / barCount);
+            <svg width="@w" height="@h" viewBox="0 0 @w @h" class="overflow-visible">
+                @for (int i = 0; i < barCount; i++)
+                {
+                    var val = points[i];
+                    var barHeight = Math.Max(2.0, ((val - min) / range) * innerH);
+                    var x = i * (barWidth + 2.0);
+                    var y = h - padding - barHeight;
+                    var isHovered = _hoveredIndex == i;
+                    <rect x="@x.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)"
+                          y="@y.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)"
+                          width="@barWidth.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)"
+                          height="@barHeight.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)"
+                          rx="1.5"
+                          class="@GetBarClass(isHovered)"
+                          @onmouseenter="() => _hoveredIndex = i"
+                          @onmouseleave="() => _hoveredIndex = null" />
+                }
+            </svg>
+        }
+        else
+        {
+            var n = points.Count;
+            var step = (w - (padding * 2)) / Math.Max(1, n - 1);
+            var coords = points.Select((val, i) =>
+            {
+                var x = padding + (i * step);
+                var y = padding + (innerH - (((val - min) / range) * innerH));
+                return (x, y);
+            }).ToList();
+
+            var linePath = $"M {coords[0].x.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} {coords[0].y.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} " +
+                string.Join(" ", coords.Skip(1).Select(c => $"L {c.x.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} {c.y.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}"));
+
+            var areaPath = $"{linePath} L {coords.Last().x.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} {h} L {coords.First().x.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} {h} Z";
+            var gradId = $"spark-grad-{_uniqueId}";
+
+            <svg width="@w" height="@h" viewBox="0 0 @w @h" class="overflow-visible">
+                <defs>
+                    <linearGradient id="@gradId" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="currentColor" stop-opacity="0.25" class="@GetStrokeColorClass()" />
+                        <stop offset="100%" stop-color="currentColor" stop-opacity="0.0" class="@GetStrokeColorClass()" />
+                    </linearGradient>
+                </defs>
+
+                @if (ShowArea)
+                {
+                    <path d="@areaPath" fill="url(#@gradId)" />
+                }
+
+                <path d="@linePath"
+                      fill="none"
+                      stroke-width="@StrokeWidth"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="@GetStrokeColorClass()" />
+
+                @if (_hoveredIndex.HasValue && _hoveredIndex.Value < coords.Count)
+                {
+                    var pt = coords[_hoveredIndex.Value];
+                    <circle cx="@pt.x.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)"
+                            cy="@pt.y.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)"
+                            r="3"
+                            class="fill-surface stroke-2 @GetStrokeColorClass()" />
+                }
+            </svg>
+        }
+    }
+</div>
+
+@code {
+    private readonly string _uniqueId = Guid.NewGuid().ToString("N")[..8];
+    private int? _hoveredIndex;
+
+    [Parameter] public IEnumerable<double> Data { get; set; } = Enumerable.Empty<double>();
+    [Parameter] public SparklineVariant Variant { get; set; } = SparklineVariant.Line;
+    [Parameter] public SugarColor Color { get; set; } = SugarColor.Primary;
+    [Parameter] public double Width { get; set; } = 96;
+    [Parameter] public double Height { get; set; } = 32;
+    [Parameter] public double StrokeWidth { get; set; } = 2;
+    [Parameter] public bool ShowArea { get; set; } = true;
+
+    private string GetStrokeColorClass() => Color switch
+    {
+        SugarColor.Primary => "stroke-accent text-accent",
+        SugarColor.Success => "stroke-success text-success",
+        SugarColor.Warning => "stroke-warning text-warning",
+        SugarColor.Danger => "stroke-danger text-danger",
+        SugarColor.Secondary => "stroke-muted text-muted",
+        _ => "stroke-accent text-accent"
+    };
+
+    private string GetBarClass(bool isHovered) => Color switch
+    {
+        SugarColor.Primary => isHovered ? "fill-accent" : "fill-accent/70",
+        SugarColor.Success => isHovered ? "fill-success" : "fill-success/70",
+        SugarColor.Warning => isHovered ? "fill-warning" : "fill-warning/70",
+        SugarColor.Danger => isHovered ? "fill-danger" : "fill-danger/70",
+        _ => isHovered ? "fill-accent" : "fill-accent/70"
+    };
+}

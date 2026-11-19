@@ -1,0 +1,155 @@
+@namespace BlazorSugar.Components.Charts
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full relative flex flex-col font-sans select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    @if (!string.IsNullOrEmpty(Title) || !string.IsNullOrEmpty(Subtitle))
+    {
+        <div class="mb-4">
+            @if (!string.IsNullOrEmpty(Title))
+            {
+                <h4 class="text-sm font-semibold text-foreground tracking-tight">@Title</h4>
+            }
+            @if (!string.IsNullOrEmpty(Subtitle))
+            {
+                <p class="text-xs text-muted">@Subtitle</p>
+            }
+        </div>
+    }
+
+    @if (DataPoints != null && DataPoints.Any())
+    {
+        var points = DataPoints.ToList();
+        var total = points.Sum(p => p.Value);
+        if (total <= 0) total = 1;
+        var radius = 40.0;
+        var strokeWidth = Donut ? DonutWidth : radius;
+        var circumference = 2 * Math.PI * radius;
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+            <!-- SVG Pie / Donut -->
+            <div class="relative flex items-center justify-center" style="width: @(Size)px; height: @(Size)px;">
+                <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90 overflow-visible">
+                    @{
+                        double accumulatedPercent = 0.0;
+                    }
+                    @for (int i = 0; i < points.Count; i++)
+                    {
+                        var pt = points[i];
+                        var percent = pt.Value / total;
+                        var strokeDashoffset = circumference * (1.0 - percent);
+                        var rotation = (accumulatedPercent * 360.0);
+                        var isHovered = _hoveredIndex == i;
+                        var colorClass = GetSegmentColor(i, pt.Color);
+
+                        <circle cx="50"
+                                cy="50"
+                                r="@radius"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="@(isHovered ? strokeWidth + 2 : strokeWidth)"
+                                stroke-dasharray="@circumference.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                                stroke-dashoffset="@strokeDashoffset.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                                class="@colorClass transition-all duration-200 cursor-pointer"
+                                style="transform-origin: center; transform: rotate(@(rotation.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))deg);"
+                                @onmouseenter="() => _hoveredIndex = i"
+                                @onmouseleave="() => _hoveredIndex = null" />
+
+                        accumulatedPercent += percent;
+                    }
+                </svg>
+
+                <!-- Center Hole in Donut Mode -->
+                @if (Donut)
+                {
+                    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+                        @if (_hoveredIndex.HasValue && _hoveredIndex.Value < points.Count)
+                        {
+                            var hp = points[_hoveredIndex.Value];
+                            var pct = (hp.Value / total) * 100.0;
+                            <span class="text-xs font-semibold text-foreground truncate max-w-[80px]">@hp.Label</span>
+                            <span class="text-sm font-bold text-accent">@pct.ToString("F1")%</span>
+                        }
+                        else if (CenterContent != null)
+                        {
+                            @CenterContent
+                        }
+                        else
+                        {
+                            <span class="text-xs text-muted">Total</span>
+                            <span class="text-sm font-bold text-foreground">@FormatValue(total)</span>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Legend with percentages -->
+            @if (ShowLegend)
+            {
+                <div class="flex flex-col gap-2 min-w-[120px]">
+                    @for (int i = 0; i < points.Count; i++)
+                    {
+                        var pt = points[i];
+                        var pct = (pt.Value / total) * 100.0;
+                        var isHovered = _hoveredIndex == i;
+                        var dotColor = GetDotColor(i, pt.Color);
+
+                        <div class="flex items-center justify-between gap-3 text-xs cursor-pointer transition-colors p-1 rounded-md @(isHovered ? "bg-surface-secondary text-foreground font-medium" : "text-muted hover:text-foreground")"
+                             @onmouseenter="() => _hoveredIndex = i"
+                             @onmouseleave="() => _hoveredIndex = null">
+                            <div class="flex items-center gap-2 truncate">
+                                <span class="w-2.5 h-2.5 rounded-full @dotColor shrink-0"></span>
+                                <span class="truncate">@pt.Label</span>
+                            </div>
+                            <span class="font-semibold text-foreground">@pct.ToString("F0")%</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private int? _hoveredIndex;
+
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public IEnumerable<ChartDataPoint> DataPoints { get; set; } = Enumerable.Empty<ChartDataPoint>();
+    [Parameter] public bool Donut { get; set; } = true;
+    [Parameter] public double DonutWidth { get; set; } = 12;
+    [Parameter] public double Size { get; set; } = 160;
+    [Parameter] public bool ShowLegend { get; set; } = true;
+    [Parameter] public RenderFragment? CenterContent { get; set; }
+    [Parameter] public Func<double, string>? ValueFormatter { get; set; }
+
+    private string GetSegmentColor(int i, string? custom)
+    {
+        if (!string.IsNullOrEmpty(custom)) return custom;
+        return (i % 5) switch
+        {
+            0 => "text-accent",
+            1 => "text-emerald-500",
+            2 => "text-amber-500",
+            3 => "text-purple-500",
+            _ => "text-rose-500"
+        };
+    }
+
+    private string GetDotColor(int i, string? custom)
+    {
+        if (!string.IsNullOrEmpty(custom)) return custom;
+        return (i % 5) switch
+        {
+            0 => "bg-accent",
+            1 => "bg-emerald-500",
+            2 => "bg-amber-500",
+            3 => "bg-purple-500",
+            _ => "bg-rose-500"
+        };
+    }
+
+    private string FormatValue(double val) => ValueFormatter != null ? ValueFormatter(val) : val.ToString("N0");
+}

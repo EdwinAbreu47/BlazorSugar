@@ -1,0 +1,64 @@
+@namespace BlazorSugar.Components.Navigation
+@inherits SugarComponentBase
+
+@if (IsDivider)
+{
+    <div class="my-1 border-t border-border/60"></div>
+}
+else
+{
+    <button type="button"
+            disabled="@Disabled"
+            @onclick="HandleClick"
+            class="@GetItemClasses()">
+        <div class="flex items-center gap-2.5 truncate">
+            @if (Icon != null)
+            {
+                <span class="w-4 h-4 shrink-0">@Icon</span>
+            }
+            <span class="truncate">@Text</span>
+        </div>
+        @if (!string.IsNullOrEmpty(Shortcut))
+        {
+            <span class="text-[10px] font-mono text-muted/80 ml-auto pl-2">@Shortcut</span>
+        }
+    </button>
+}
+
+@code {
+    [CascadingParameter] private SugarDropdown? Dropdown { get; set; }
+    [Parameter] public string Text { get; set; } = string.Empty;
+    [Parameter] public string? Shortcut { get; set; }
+    [Parameter] public RenderFragment? Icon { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter] public bool IsDivider { get; set; }
+    [Parameter] public bool IsDanger { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+
+    private async Task HandleClick()
+    {
+        if (Disabled) return;
+        Dropdown?.Close();
+        await OnClick.InvokeAsync();
+    }
+
+    private string GetItemClasses()
+    {
+        var builder = CssBuilder.Default("w-full flex items-center justify-between px-3 py-2 text-xs rounded-lg transition-colors cursor-pointer select-none text-left");
+
+        if (Disabled)
+        {
+            builder.AddClass("opacity-50 pointer-events-none text-muted");
+        }
+        else if (IsDanger)
+        {
+            builder.AddClass("text-danger hover:bg-danger/10 active:bg-danger/15 font-medium");
+        }
+        else
+        {
+            builder.AddClass("text-foreground hover:bg-surface-secondary active:bg-surface-tertiary");
+        }
+
+        return builder.AddClass(Class).Build();
+    }
+}

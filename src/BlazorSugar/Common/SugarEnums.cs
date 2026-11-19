@@ -46,10 +46,30 @@ public enum SugarRadius
 public enum SugarColor
 {
     Default,
+    Primary,
+    Secondary,
     Accent,
     Success,
     Warning,
     Danger
+}
+
+/// <summary>
+/// Variantes de Sparkline
+/// </summary>
+public enum SparklineVariant
+{
+    Line,
+    Bar
+}
+
+/// <summary>
+/// Orientación de gráficos de barras
+/// </summary>
+public enum ChartOrientation
+{
+    Vertical,
+    Horizontal
 }
 
 /// <summary>

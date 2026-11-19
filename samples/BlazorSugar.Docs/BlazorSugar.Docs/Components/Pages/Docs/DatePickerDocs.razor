@@ -1,0 +1,76 @@
+@page "/docs/datepicker"
+
+<PageTitle>SugarDatePicker &amp; Calendario - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            DateTime &amp; Schedules
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            DatePicker &amp; Calendario
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Componentes de fecha y rango de fechas diseñados nativamente para el tipo <code>DateOnly</code> de .NET. Soporta navegación mensual, presets rápidos y selección interactiva.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <!-- Feedback -->
+            <div class="p-3 rounded-xl bg-surface-secondary/60 border border-border flex items-center justify-between">
+                <span class="text-xs text-muted">Fecha seleccionada:</span>
+                <span class="text-xs font-mono font-bold text-accent">@(_singleDate?.ToString("yyyy-MM-dd") ?? "Ninguna")</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                <!-- Date Picker Input -->
+                <div class="space-y-4">
+                    <SugarDatePicker @bind-Value="_singleDate"
+                                     Label="Fecha de Evento o Lanzamiento"
+                                     Placeholder="Seleccionar fecha" />
+
+                    <div class="pt-2">
+                        <SugarDateRangePicker @bind-StartDate="_rangeStart"
+                                              @bind-EndDate="_rangeEnd"
+                                              Label="Rango de Fechas de Reporte" />
+                        <span class="text-xs text-muted block mt-1.5 font-mono">
+                            Rango: @(_rangeStart?.ToString("dd MMM yyyy") ?? "-") ➔ @(_rangeEnd?.ToString("dd MMM yyyy") ?? "-")
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Standalone Calendar Component -->
+                <div>
+                    <span class="text-xs font-semibold text-muted uppercase tracking-wider block mb-2">Calendario Autónomo (SugarCalendar)</span>
+                    <SugarCalendar @bind-SelectedDate="_singleDate" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private DateOnly? _singleDate = DateOnly.FromDateTime(DateTime.Today);
+    private DateOnly? _rangeStart = DateOnly.FromDateTime(DateTime.Today.AddDays(-7));
+    private DateOnly? _rangeEnd = DateOnly.FromDateTime(DateTime.Today);
+
+    private const string _codeExample = @"<SugarDatePicker @bind-Value=""@selectedDate""
+                 Label=""Fecha de Entrega"" />
+
+<SugarDateRangePicker @bind-StartDate=""@start""
+                      @bind-EndDate=""@end""
+                      Label=""Periodo Financiero"" />
+
+<SugarCalendar @bind-Value=""@selectedDate"" />";
+}

@@ -144,5 +144,90 @@ public class ComponentTests : BunitContext
         Assert.Contains("Tailwind", cut.Markup);
     }
 
+    [Fact]
+    public void SugarTrendChip_RendersPositiveIndicator()
+    {
+        var cut = Render<SugarTrendChip>(parameters => parameters
+            .Add(p => p.Value, 14.2)
+        );
+
+        Assert.Contains("+14.2%", cut.Markup);
+        Assert.Contains("bg-emerald-500", cut.Markup);
+    }
+
+    [Fact]
+    public void SugarRating_UpdatesValueOnStarClick()
+    {
+        var rating = 2.0;
+        var cut = Render<SugarRating>(parameters => parameters
+            .Add(p => p.Value, rating)
+            .Add(p => p.ValueChanged, EventCallback.Factory.Create<double>(this, val => rating = val))
+        );
+
+        var buttons = cut.FindAll("button");
+        Assert.Equal(5, buttons.Count);
+
+        buttons[3].Click(); // 4th star -> rating = 4
+        Assert.Equal(4.0, rating);
+    }
+
+    [Fact]
+    public void SugarKpi_RendersTitleValueAndTrend()
+    {
+        var cut = Render<BlazorSugar.Components.Data.SugarKpi>(parameters => parameters
+            .Add(p => p.Title, "Total Revenue")
+            .Add(p => p.Value, 28441)
+            .Add(p => p.Prefix, "$")
+            .Add(p => p.Trend, 12.5)
+            .Add(p => p.SparklineData, new double[] { 10, 20, 30, 40 })
+        );
+
+        Assert.Contains("Total Revenue", cut.Markup);
+        Assert.Contains("$28,441", cut.Markup);
+        Assert.Contains("+12.5%", cut.Markup);
+        Assert.NotNull(cut.Find("svg"));
+    }
+
+    [Fact]
+    public void SugarBarChart_RendersSvgBars()
+    {
+        var data = new List<BlazorSugar.Components.Charts.ChartDataPoint>
+        {
+            new("Lun", 100),
+            new("Mar", 200)
+        };
+
+        var cut = Render<BlazorSugar.Components.Charts.SugarBarChart>(parameters => parameters
+            .Add(p => p.Title, "Ventas Semanales")
+            .Add(p => p.DataPoints, data)
+        );
+
+        Assert.Contains("Ventas Semanales", cut.Markup);
+        Assert.Contains("Lun", cut.Markup);
+        Assert.Contains("Mar", cut.Markup);
+        Assert.Equal(2, cut.FindAll("rect").Count);
+    }
+
+    [Fact]
+    public void SugarAccordion_TogglesItemContent()
+    {
+        var cut = Render<SugarAccordion>(parameters => parameters
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<SugarAccordionItem>(0);
+                builder.AddAttribute(1, "Title", "Item 1");
+                builder.AddAttribute(2, "InitiallyOpen", false);
+                builder.AddAttribute(3, "ChildContent", (RenderFragment)(b => b.AddContent(0, "Contenido Detallado")));
+                builder.CloseComponent();
+            })
+        );
+
+        Assert.Contains("Item 1", cut.Markup);
+        Assert.DoesNotContain("Contenido Detallado", cut.Markup);
+
+        cut.Find("button").Click();
+        Assert.Contains("Contenido Detallado", cut.Markup);
+    }
+
     public record TestItem(string Name, string Status);
 }

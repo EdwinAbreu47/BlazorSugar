@@ -1,0 +1,58 @@
+@namespace BlazorSugar.Components.Layout
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("relative group").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    <!-- Timeline Dot -->
+    <div class="@GetDotClasses()">
+        @if (DotContent != null)
+        {
+            @DotContent
+        }
+    </div>
+
+    <!-- Content Card -->
+    <div class="ml-4">
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1">
+            <h5 class="text-sm font-semibold text-foreground tracking-tight">@Title</h5>
+            @if (!string.IsNullOrEmpty(Time))
+            {
+                <span class="text-xs text-muted font-mono">@Time</span>
+            }
+        </div>
+        @if (!string.IsNullOrEmpty(Description))
+        {
+            <p class="text-xs text-muted leading-relaxed">@Description</p>
+        }
+        @if (ChildContent != null)
+        {
+            <div class="mt-2">@ChildContent</div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string? Time { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public RenderFragment? DotContent { get; set; }
+    [Parameter] public SugarColor Color { get; set; } = SugarColor.Primary;
+
+    private string GetDotClasses()
+    {
+        var builder = CssBuilder.Default("absolute -left-[30px] top-1 w-3.5 h-3.5 rounded-full border-2 border-surface transition-transform duration-150 group-hover:scale-125");
+
+        if (Color == SugarColor.Success)
+            builder.AddClass("bg-success");
+        else if (Color == SugarColor.Warning)
+            builder.AddClass("bg-warning");
+        else if (Color == SugarColor.Danger)
+            builder.AddClass("bg-danger");
+        else
+            builder.AddClass("bg-accent");
+
+        return builder.Build();
+    }
+}
