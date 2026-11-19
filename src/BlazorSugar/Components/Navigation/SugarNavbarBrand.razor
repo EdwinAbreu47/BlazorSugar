@@ -1,0 +1,11 @@
+@namespace BlazorSugar.Components.Navigation
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("flex items-center gap-2.5 shrink-0").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+}

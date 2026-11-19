@@ -1,0 +1,110 @@
+@page "/docs/navbar"
+
+<PageTitle>SugarNavbar - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Navigation &amp; Headers
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Navbar
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Barra de navegación superior componible (<code>SugarNavbar</code>, <code>SugarNavbarBrand</code>, <code>SugarNavbarContent</code>, <code>SugarNavbarItem</code>) con efecto cristal (glassmorphism), variantes flotantes o con borde, indicadores activos y menú móvil adaptable.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h3 class="text-lg font-bold text-foreground">Playground Interactivo de Variantes</h3>
+                <p class="text-xs text-muted">Cambia la variante visual de la barra y haz clic en los enlaces para alternar el elemento activo.</p>
+            </div>
+            <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-surface-secondary border border-border text-xs">
+                @foreach (var v in _variants)
+                {
+                    <button type="button"
+                            @onclick="() => _variant = v"
+                            class="px-2.5 py-1 rounded-lg font-semibold capitalize transition-all cursor-pointer @(_variant == v ? "bg-accent text-accent-foreground shadow-2xs" : "text-muted hover:text-foreground")">
+                        @v
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface-secondary/30 shadow-surface space-y-6">
+            <SugarNavbar Variant="@_variant" @bind-ActiveKey="_activeNav">
+                <BrandContent>
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-lg bg-accent text-accent-foreground font-extrabold text-xs flex items-center justify-center shadow-xs">
+                            S
+                        </div>
+                        <span class="font-extrabold text-sm tracking-tight text-foreground">SugarApp</span>
+                        <span class="px-1.5 py-0.2 text-[9px] font-bold uppercase rounded bg-accent/15 text-accent">Pro</span>
+                    </div>
+                </BrandContent>
+
+                <ChildContent>
+                    <SugarNavbarContent Justify="center" Class="hidden sm:flex">
+                        <SugarNavbarItem Key="features" Title="Características" />
+                        <SugarNavbarItem Key="customers" Title="Clientes" />
+                        <SugarNavbarItem Key="pricing" Title="Precios" Badge="20% OFF" />
+                        <SugarNavbarItem Key="changelog" Title="Changelog" />
+                    </SugarNavbarContent>
+                </ChildContent>
+
+                <EndContent>
+                    <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Ghost">Ingresar</SugarButton>
+                    <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Primary">Comenzar Gratis</SugarButton>
+                </EndContent>
+
+                <MobileMenuContent>
+                    <div class="flex flex-col gap-1">
+                        <SugarNavbarItem Key="features" Title="Características" />
+                        <SugarNavbarItem Key="customers" Title="Clientes" />
+                        <SugarNavbarItem Key="pricing" Title="Precios" Badge="20% OFF" />
+                        <SugarNavbarItem Key="changelog" Title="Changelog" />
+                    </div>
+                </MobileMenuContent>
+            </SugarNavbar>
+
+            <div class="p-4 rounded-xl bg-surface/80 border border-border/70 flex items-center justify-between text-xs">
+                <span class="text-muted">Sección de navegación seleccionada:</span>
+                <span class="font-mono font-bold text-accent uppercase">@_activeNav (Variante: @_variant)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private string _variant = "floating";
+    private string _activeNav = "features";
+    private readonly string[] _variants = { "floating", "glass", "solid", "bordered" };
+
+    private const string _codeExample = @"<SugarNavbar Variant=""floating"" @bind-ActiveKey=""@activeNav"">
+    <BrandContent>
+        <span class=""font-extrabold text-sm"">SugarApp</span>
+    </BrandContent>
+    <ChildContent>
+        <SugarNavbarContent Justify=""center"">
+            <SugarNavbarItem Key=""features"" Title=""Características"" />
+            <SugarNavbarItem Key=""pricing"" Title=""Precios"" Badge=""Nuevo"" />
+            <SugarNavbarItem Key=""docs"" Title=""Documentación"" />
+        </SugarNavbarContent>
+    </ChildContent>
+    <EndContent>
+        <SugarButton Size=""SugarSize.Xs"" Variant=""SugarVariant.Primary"">
+            Empezar
+        </SugarButton>
+    </EndContent>
+</SugarNavbar>";
+}

@@ -1,0 +1,206 @@
+@namespace BlazorSugar.Components.Data
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full rounded-2xl border border-border/80 bg-surface/80 backdrop-blur-xs overflow-hidden shadow-surface select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    <!-- Top Header & Week Strip -->
+    <div class="p-4 sm:p-5 bg-surface-secondary/50 border-b border-border/80 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h4 class="text-base font-bold text-foreground tracking-tight">@(Title ?? "Agenda de Eventos")</h4>
+                @if (!string.IsNullOrEmpty(Subtitle))
+                {
+                    <p class="text-xs text-muted mt-0.5">@Subtitle</p>
+                }
+            </div>
+
+            @if (HeaderActions != null)
+            {
+                <div class="flex items-center gap-2">
+                    @HeaderActions
+                </div>
+            }
+        </div>
+
+        @if (Days != null && Days.Any())
+        {
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                @foreach (var d in Days)
+                {
+                    var isSelected = SelectedDayKey == d.Key;
+                    var dayEventCount = Items.Count(x => x.DayKey == d.Key);
+                    <button type="button"
+                            @onclick="() => SelectDay(d.Key)"
+                            class="flex flex-col items-center justify-center p-2.5 rounded-xl border transition-all cursor-pointer @(isSelected ? "bg-accent text-accent-foreground border-accent shadow-sm scale-[1.02]" : "bg-surface/80 hover:bg-surface border-border/70 text-foreground")">
+                        <span class="text-[10px] font-bold uppercase tracking-wider @(isSelected ? "text-accent-foreground/80" : "text-muted")">
+                            @d.DayName
+                        </span>
+                        <span class="text-base sm:text-lg font-extrabold font-mono mt-0.5">
+                            @d.DayNumber
+                        </span>
+                        <div class="flex items-center gap-1 mt-1">
+                            @for (int i = 0; i < Math.Min(3, dayEventCount); i++)
+                            {
+                                <span class="w-1.5 h-1.5 rounded-full @(isSelected ? "bg-white" : "bg-accent")"></span>
+                            }
+                            @if (dayEventCount == 0)
+                            {
+                                <span class="w-1.5 h-1.5 rounded-full opacity-20 bg-current"></span>
+                            }
+                        </div>
+                    </button>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Events Schedule List -->
+    <div class="p-4 sm:p-5 divide-y divide-border/50">
+        @{
+            var filtered = string.IsNullOrEmpty(SelectedDayKey)
+                ? Items
+                : Items.Where(i => string.IsNullOrEmpty(i.DayKey) || i.DayKey == SelectedDayKey).ToList();
+        }
+
+        @if (!filtered.Any())
+        {
+            <div class="py-10 text-center space-y-2">
+                <div class="text-2xl">📅</div>
+                <p class="text-sm font-semibold text-foreground">Sin eventos programados para este día</p>
+                <p class="text-xs text-muted">Selecciona otro día en la barra superior o agrega una nueva sesión.</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var ev in filtered)
+            {
+                <div class="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group">
+                    <!-- Left: Time & Color Bar + Info -->
+                    <div class="flex items-start gap-3.5 min-w-0">
+                        <!-- Time Column -->
+                        <div class="w-20 shrink-0 text-right pt-0.5">
+                            <div class="text-xs font-bold font-mono text-foreground">@ev.StartTime</div>
+                            @if (!string.IsNullOrEmpty(ev.EndTime))
+                            {
+                                <div class="text-[10px] font-mono text-muted">@ev.EndTime</div>
+                            }
+                        </div>
+
+                        <!-- Semantic Color Pill Bar -->
+                        <div class="w-1 self-stretch rounded-full shrink-0 @GetBarColorClass(ev.Color)"></div>
+
+                        <!-- Event Details -->
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h5 class="text-xs sm:text-sm font-bold text-foreground tracking-tight @(ev.Completed ? "line-through opacity-60" : "")">
+                                    @ev.Title
+                                </h5>
+                                @if (!string.IsNullOrEmpty(ev.Category))
+                                {
+                                    <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-md @GetCategoryBadgeClass(ev.Color)">
+                                        @ev.Category
+                                    </span>
+                                }
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(ev.Description))
+                            {
+                                <p class="text-xs text-muted leading-relaxed">@ev.Description</p>
+                            }
+
+                            @if (!string.IsNullOrEmpty(ev.Location))
+                            {
+                                <div class="inline-flex items-center gap-1.5 text-[11px] text-muted pt-0.5">
+                                    <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    </svg>
+                                    <span>@ev.Location</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Right: Attendees & Status Toggle -->
+                    <div class="flex items-center justify-between sm:justify-end gap-3 pl-24 sm:pl-0 shrink-0">
+                        @if (ev.Attendees != null && ev.Attendees.Any())
+                        {
+                            <div class="flex items-center -space-x-2">
+                                @foreach (var att in ev.Attendees.Take(4))
+                                {
+                                    <span class="w-7 h-7 rounded-full bg-surface-secondary border-2 border-surface text-[10px] font-bold text-foreground flex items-center justify-center shadow-2xs"
+                                          title="@att">
+                                        @att
+                                    </span>
+                                }
+                            </div>
+                        }
+
+                        <button type="button"
+                                @onclick="() => ToggleEventCompleted(ev)"
+                                title="Alternar estado completado"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer @(ev.Completed ? "bg-success/15 text-success border-success/30" : "bg-surface-secondary hover:bg-surface-tertiary text-muted hover:text-foreground border-border")">
+                            @(ev.Completed ? "✓ Completado" : "Confirmado")
+                        </button>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    public record AgendaDay(string Key, string DayName, string DayNumber);
+
+    public class AgendaItem
+    {
+        public string Id { get; set; } = Guid.NewGuid().ToString("N")[..6];
+        public string DayKey { get; set; } = string.Empty;
+        public string StartTime { get; set; } = "09:00";
+        public string? EndTime { get; set; } = "10:00";
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public string? Category { get; set; }
+        public string? Location { get; set; }
+        public SugarColor Color { get; set; } = SugarColor.Primary;
+        public List<string> Attendees { get; set; } = new();
+        public bool Completed { get; set; }
+    }
+
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public RenderFragment? HeaderActions { get; set; }
+    [Parameter] public List<AgendaDay> Days { get; set; } = new();
+    [Parameter] public List<AgendaItem> Items { get; set; } = new();
+    [Parameter] public string? SelectedDayKey { get; set; }
+    [Parameter] public EventCallback<string> SelectedDayKeyChanged { get; set; }
+
+    private async Task SelectDay(string key)
+    {
+        SelectedDayKey = key;
+        await SelectedDayKeyChanged.InvokeAsync(key);
+    }
+
+    private static void ToggleEventCompleted(AgendaItem item)
+    {
+        item.Completed = !item.Completed;
+    }
+
+    private static string GetBarColorClass(SugarColor color) => color switch
+    {
+        SugarColor.Success => "bg-success",
+        SugarColor.Warning => "bg-warning",
+        SugarColor.Danger => "bg-danger",
+        _ => "bg-accent"
+    };
+
+    private static string GetCategoryBadgeClass(SugarColor color) => color switch
+    {
+        SugarColor.Success => "bg-success/15 text-success border border-success/25",
+        SugarColor.Warning => "bg-warning/15 text-warning border border-warning/25",
+        SugarColor.Danger => "bg-danger/15 text-danger border border-danger/25",
+        _ => "bg-accent/15 text-accent border border-accent/25"
+    };
+}

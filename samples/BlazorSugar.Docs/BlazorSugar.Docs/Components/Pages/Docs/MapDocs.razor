@@ -1,0 +1,152 @@
+@page "/docs/map"
+
+<PageTitle>SugarMap - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Data &amp; Geospatial Telemetry
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Map
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Mapa vectorial interactivo de geolocalización y telemetría (<code>SugarMap</code>) sin requerir llaves de API externas. Incluye marcadores con pulso de radar, arcos curvos de conexión de red, controles de zoom, grilla cartográfica y tarjeta HUD de inspección.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+                <p class="text-xs text-muted">Haz clic en cualquier marcador del mapa o en la barra inferior de regiones para inspeccionar su telemetría y trazar rutas de red hacia ese hub.</p>
+            </div>
+            <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Primary" OnClick="AddRandomNode">
+                + Desplegar Nuevo Nodo
+            </SugarButton>
+        </div>
+
+        <SugarMap Title="Red Global de Edge Computing &amp; Latencia"
+                  Subtitle="6 regiones activas • Sincronización cada 500ms"
+                  Height="360"
+                  Markers="@_markers" />
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private List<SugarMap.MapMarker> _markers = new()
+    {
+        new()
+        {
+            Id = "us-east",
+            Name = "US East (Virginia)",
+            Coordinates = "38.90° N, 77.03° W",
+            X = 24,
+            Y = 34,
+            Metric = "12 ms • 99.99%",
+            Description = "Hub primario de Norteamérica. Procesando 42,800 req/s con balanceo activo.",
+            Color = SugarColor.Primary
+        },
+        new()
+        {
+            Id = "latam-sdq",
+            Name = "Caribe (Santo Domingo)",
+            Coordinates = "18.48° N, 69.93° W",
+            X = 27,
+            Y = 47,
+            Metric = "8 ms • 100%",
+            Description = "Nodo de borde de baja latencia para el Caribe y Centroamérica.",
+            Color = SugarColor.Success
+        },
+        new()
+        {
+            Id = "sa-east",
+            Name = "São Paulo (BR)",
+            Coordinates = "23.55° S, 46.63° W",
+            X = 31,
+            Y = 72,
+            Metric = "24 ms • 99.95%",
+            Description = "Cluster regional de Sudamérica con replicación síncrona habilitada.",
+            Color = SugarColor.Success
+        },
+        new()
+        {
+            Id = "eu-central",
+            Name = "Frankfurt (EU)",
+            Coordinates = "50.11° N, 8.68° E",
+            X = 50,
+            Y = 28,
+            Metric = "18 ms • 99.99%",
+            Description = "Centro de datos europeo con cumplimiento estricto GDPR y cifrado extremo a extremo.",
+            Color = SugarColor.Primary
+        },
+        new()
+        {
+            Id = "ap-east",
+            Name = "Tokio (APAC)",
+            Coordinates = "35.67° N, 139.65° E",
+            X = 82,
+            Y = 36,
+            Metric = "34 ms • Carga Alta",
+            Description = "Pico de tráfico detectado en Asia-Pacífico; auto-escalado horizontal en progreso.",
+            Color = SugarColor.Warning
+        },
+        new()
+        {
+            Id = "au-syd",
+            Name = "Sídney (AU)",
+            Coordinates = "33.86° S, 151.20° E",
+            X = 84,
+            Y = 76,
+            Metric = "29 ms • Online",
+            Description = "Región Oceanía operando en estado óptimo.",
+            Color = SugarColor.Success
+        }
+    };
+
+    private void AddRandomNode()
+    {
+        var rand = new Random();
+        var count = _markers.Count + 1;
+        _markers.Add(new()
+        {
+            Id = $"node-{count}",
+            Name = $"Edge Node #{count}",
+            Coordinates = $"{rand.Next(10, 60)}.00° N, {rand.Next(10, 140)}.00° E",
+            X = rand.Next(18, 82),
+            Y = rand.Next(22, 75),
+            Metric = $"{rand.Next(5, 35)} ms • Nuevo",
+            Description = "Nodo desplegado dinámicamente desde el playground interactivo.",
+            Color = SugarColor.Primary
+        });
+    }
+
+    private const string _codeExample = @"<SugarMap Title=""Red Global de Nodos""
+          Subtitle=""Monitoreo en Tiempo Real""
+          Height=""360""
+          Markers=""@mapMarkers"" />
+
+@code {
+    private List<SugarMap.MapMarker> mapMarkers = new()
+    {
+        new()
+        {
+            Name = ""Santo Domingo"",
+            Coordinates = ""18.48° N, 69.93° W"",
+            X = 27,
+            Y = 47,
+            Metric = ""8 ms"",
+            Description = ""Nodo regional activo."",
+            Color = SugarColor.Success
+        }
+    };
+}";
+}

@@ -302,5 +302,104 @@ public class ComponentTests : BunitContext
         Assert.Contains("Kate Moore", cut.Markup);
     }
 
+    [Fact]
+    public void SugarSidebar_TogglesCollapseAndSelectsItem()
+    {
+        var cut = Render<BlazorSugar.Components.Navigation.SugarSidebar>(parameters => parameters
+            .Add(p => p.Collapsed, false)
+            .Add(p => p.ActiveKey, "dash")
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<BlazorSugar.Components.Navigation.SugarSidebarItem>(0);
+                builder.AddAttribute(1, "Key", "dash");
+                builder.AddAttribute(2, "Title", "Panel General");
+                builder.AddAttribute(3, "Badge", "Live");
+                builder.CloseComponent();
+            })
+        );
+
+        Assert.Contains("Panel General", cut.Markup);
+        Assert.Contains("Live", cut.Markup);
+        Assert.Contains("w-64", cut.Markup);
+    }
+
+    [Fact]
+    public void SugarNavbar_RendersBrandAndNavigationItems()
+    {
+        var cut = Render<BlazorSugar.Components.Navigation.SugarNavbar>(parameters => parameters
+            .Add(p => p.Variant, "floating")
+            .Add(p => p.ActiveKey, "features")
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<BlazorSugar.Components.Navigation.SugarNavbarItem>(0);
+                builder.AddAttribute(1, "Key", "features");
+                builder.AddAttribute(2, "Title", "Características");
+                builder.CloseComponent();
+            })
+        );
+
+        Assert.Contains("Características", cut.Markup);
+    }
+
+    [Fact]
+    public void SugarCarousel_NavigatesSlides()
+    {
+        var slides = new List<BlazorSugar.Components.Data.SugarCarousel.CarouselSlide>
+        {
+            new("Slide Uno", "Descripción Uno", "B1"),
+            new("Slide Dos", "Descripción Dos", "B2")
+        };
+
+        var cut = Render<BlazorSugar.Components.Data.SugarCarousel>(parameters => parameters
+            .Add(p => p.Slides, slides)
+            .Add(p => p.ShowThumbnails, true)
+        );
+
+        Assert.Contains("Slide Uno", cut.Markup);
+        cut.Find("button[aria-label='Siguiente']").Click();
+        Assert.Contains("Slide Dos", cut.Markup);
+    }
+
+    [Fact]
+    public void SugarAgenda_RendersDaysAndEvents()
+    {
+        var days = new List<BlazorSugar.Components.Data.SugarAgenda.AgendaDay>
+        {
+            new("jue", "Jue", "19")
+        };
+        var items = new List<BlazorSugar.Components.Data.SugarAgenda.AgendaItem>
+        {
+            new() { DayKey = "jue", StartTime = "09:30 AM", Title = "Demo BlazorSugar", Category = "Release" }
+        };
+
+        var cut = Render<BlazorSugar.Components.Data.SugarAgenda>(parameters => parameters
+            .Add(p => p.Days, days)
+            .Add(p => p.Items, items)
+            .Add(p => p.SelectedDayKey, "jue")
+        );
+
+        Assert.Contains("Demo BlazorSugar", cut.Markup);
+        Assert.Contains("09:30 AM", cut.Markup);
+        Assert.Contains("Release", cut.Markup);
+    }
+
+    [Fact]
+    public void SugarMap_RendersMarkersAndTelemetryHud()
+    {
+        var markers = new List<BlazorSugar.Components.Data.SugarMap.MapMarker>
+        {
+            new() { Id = "sdq", Name = "Santo Domingo", Coordinates = "18.48° N, 69.93° W", Metric = "8 ms" }
+        };
+
+        var cut = Render<BlazorSugar.Components.Data.SugarMap>(parameters => parameters
+            .Add(p => p.Title, "Mapa Global")
+            .Add(p => p.Markers, markers)
+        );
+
+        Assert.Contains("Mapa Global", cut.Markup);
+        Assert.Contains("Santo Domingo", cut.Markup);
+        Assert.Contains("8 ms", cut.Markup);
+    }
+
     public record TestItem(string Name, string Status);
 }

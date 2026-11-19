@@ -1,0 +1,100 @@
+@namespace BlazorSugar.Components.Navigation
+@inherits SugarComponentBase
+
+<header class="@GetNavbarClasses()"
+        style="@Style"
+        @attributes="AdditionalAttributes">
+    <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <CascadingValue Value="this">
+            @if (BrandContent != null)
+            {
+                <div class="flex items-center gap-3 shrink-0">
+                    @BrandContent
+                </div>
+            }
+
+            @ChildContent
+
+            @if (EndContent != null)
+            {
+                <div class="flex items-center gap-2.5 shrink-0">
+                    @EndContent
+                </div>
+            }
+        </CascadingValue>
+
+        @if (ShowMobileToggle && MobileMenuContent != null)
+        {
+            <button type="button"
+                    @onclick="() => _mobileOpen = !_mobileOpen"
+                    aria-label="Alternar menú móvil"
+                    class="sm:hidden p-2 rounded-xl bg-surface-secondary border border-border text-foreground cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    @if (_mobileOpen)
+                    {
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    }
+                    else
+                    {
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    }
+                </svg>
+            </button>
+        }
+    </div>
+
+    @if (_mobileOpen && MobileMenuContent != null)
+    {
+        <div class="sm:hidden px-4 pb-4 pt-2 border-t border-border/60 bg-surface/95 backdrop-blur-md space-y-2 animate-in fade-in duration-150">
+            <CascadingValue Value="this">
+                @MobileMenuContent
+            </CascadingValue>
+        </div>
+    }
+</header>
+
+@code {
+    [Parameter] public string Variant { get; set; } = "glass"; // "glass", "solid", "bordered", "floating"
+    [Parameter] public string? ActiveKey { get; set; }
+    [Parameter] public EventCallback<string> ActiveKeyChanged { get; set; }
+    [Parameter] public bool ShowMobileToggle { get; set; } = true;
+    [Parameter] public RenderFragment? BrandContent { get; set; }
+    [Parameter] public RenderFragment? EndContent { get; set; }
+    [Parameter] public RenderFragment? MobileMenuContent { get; set; }
+
+    private bool _mobileOpen;
+
+    internal async Task SelectKeyAsync(string? key)
+    {
+        if (!string.IsNullOrEmpty(key))
+        {
+            ActiveKey = key;
+            _mobileOpen = false;
+            await ActiveKeyChanged.InvokeAsync(key);
+            StateHasChanged();
+        }
+    }
+
+    private string GetNavbarClasses()
+    {
+        var builder = CssBuilder.Default("w-full select-none transition-all duration-200");
+
+        switch (Variant)
+        {
+            case "floating":
+                builder.AddClass("rounded-2xl border border-border/80 bg-surface/85 backdrop-blur-md shadow-overlay");
+                break;
+            case "solid":
+                builder.AddClass("bg-surface border-b border-border shadow-2xs");
+                break;
+            case "bordered":
+                builder.AddClass("bg-transparent border-b-2 border-border");
+                break;
+            default:
+                builder.AddClass("bg-surface/75 backdrop-blur-md border-b border-border/80");
+                break;
+        }
+
+        return builder.AddClass(Class).Build();
+    }
+}

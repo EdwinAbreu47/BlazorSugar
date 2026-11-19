@@ -1,0 +1,81 @@
+@namespace BlazorSugar.Components.Navigation
+@inherits SugarComponentBase
+
+@if (!string.IsNullOrEmpty(Href))
+{
+    <a href="@Href"
+       @onclick="HandleClick"
+       class="@GetItemClasses()"
+       style="@Style"
+       @attributes="AdditionalAttributes">
+        @RenderInner()
+    </a>
+}
+else
+{
+    <button type="button"
+            disabled="@Disabled"
+            @onclick="HandleClick"
+            class="@GetItemClasses()"
+            style="@Style"
+            @attributes="AdditionalAttributes">
+        @RenderInner()
+    </button>
+}
+
+@code {
+    [CascadingParameter] public SugarNavbar? ParentNavbar { get; set; }
+    [Parameter] public string? Key { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Href { get; set; }
+    [Parameter] public string? Badge { get; set; }
+    [Parameter] public bool IsActive { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    private string DisplayText => !string.IsNullOrEmpty(Title) ? Title : (Label ?? string.Empty);
+    private bool EffectiveActive => IsActive || (!string.IsNullOrEmpty(Key) && ParentNavbar?.ActiveKey == Key);
+
+    private async Task HandleClick()
+    {
+        if (Disabled) return;
+        if (ParentNavbar != null && !string.IsNullOrEmpty(Key))
+        {
+            await ParentNavbar.SelectKeyAsync(Key);
+        }
+        if (OnClick.HasDelegate)
+        {
+            await OnClick.InvokeAsync();
+        }
+    }
+
+    private RenderFragment RenderInner() => __builder =>
+    {
+        @if (ChildContent != null)
+        {
+            @ChildContent
+        }
+        else
+        {
+            <span>@DisplayText</span>
+        }
+
+        @if (!string.IsNullOrEmpty(Badge))
+        {
+            <span class="px-1.5 py-0.2 text-[10px] font-bold rounded-full @(EffectiveActive ? "bg-accent text-accent-foreground" : "bg-accent/15 text-accent")">
+                @Badge
+            </span>
+        }
+    };
+
+    private string GetItemClasses()
+    {
+        return CssBuilder.Default("inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 cursor-pointer disabled:opacity-40 disabled:pointer-events-none")
+            .AddClass(EffectiveActive
+                ? "bg-accent/15 text-accent font-semibold shadow-2xs"
+                : "text-muted hover:text-foreground hover:bg-surface-secondary/70")
+            .AddClass(Class)
+            .Build();
+    }
+}

@@ -7,39 +7,74 @@
        style="@Style"
        @attributes="AdditionalAttributes">
 
-    @if (HeaderContent != null)
+    @if (HeaderContent != null || ShowCollapseButton)
     {
-        <div class="h-16 px-4 border-b border-border flex items-center justify-between shrink-0">
-            @HeaderContent
+        <div class="h-16 px-3.5 border-b border-border/80 flex items-center justify-between gap-2 shrink-0">
+            @if (HeaderContent != null)
+            {
+                <div class="min-w-0 flex-1 overflow-hidden">
+                    @HeaderContent
+                </div>
+            }
+
+            @if (ShowCollapseButton)
+            {
+                <button type="button"
+                        @onclick="ToggleCollapse"
+                        title="@(Collapsed ? "Expandir barra lateral" : "Colapsar barra lateral")"
+                        class="w-8 h-8 rounded-xl bg-surface-secondary/80 hover:bg-surface-tertiary border border-border/70 flex items-center justify-center text-muted hover:text-foreground transition-all cursor-pointer shrink-0">
+                    <svg class="w-4 h-4 transition-transform duration-300 @(Collapsed ? "rotate-180" : "")" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path>
+                    </svg>
+                </button>
+            }
         </div>
     }
 
     <div class="p-3 overflow-y-auto grow space-y-1">
-        <CascadingValue Value="this" IsFixed="true">
+        <CascadingValue Value="this">
             @ChildContent
         </CascadingValue>
     </div>
 
     @if (FooterContent != null)
     {
-        <div class="p-3 border-t border-border shrink-0">
+        <div class="p-3 border-t border-border/80 shrink-0 overflow-hidden">
             @FooterContent
         </div>
     }
 </aside>
 
 @code {
-    [Parameter]
-    public bool Collapsed { get; set; }
+    [Parameter] public bool Collapsed { get; set; }
+    [Parameter] public EventCallback<bool> CollapsedChanged { get; set; }
+    [Parameter] public bool ShowCollapseButton { get; set; } = true;
+    [Parameter] public bool FullScreenHeight { get; set; }
+    [Parameter] public string? ActiveKey { get; set; }
+    [Parameter] public EventCallback<string> ActiveKeyChanged { get; set; }
+    [Parameter] public RenderFragment? HeaderContent { get; set; }
+    [Parameter] public RenderFragment? FooterContent { get; set; }
 
-    [Parameter]
-    public RenderFragment? HeaderContent { get; set; }
+    public async Task ToggleCollapse()
+    {
+        Collapsed = !Collapsed;
+        await CollapsedChanged.InvokeAsync(Collapsed);
+        StateHasChanged();
+    }
 
-    [Parameter]
-    public RenderFragment? FooterContent { get; set; }
+    internal async Task SelectItemAsync(string? key)
+    {
+        if (!string.IsNullOrEmpty(key))
+        {
+            ActiveKey = key;
+            await ActiveKeyChanged.InvokeAsync(key);
+            StateHasChanged();
+        }
+    }
 
-    protected string ComputedClass => BlazorSugar.Common.CssBuilder.Default("h-screen flex flex-col bg-surface text-surface-foreground border-r border-border transition-all duration-300 select-none")
-        .AddClass(Collapsed ? "w-16" : "w-64")
+    protected string ComputedClass => BlazorSugar.Common.CssBuilder.Default("flex flex-col bg-surface/95 text-surface-foreground border-r border-border/80 transition-all duration-300 ease-in-out select-none shrink-0")
+        .AddClass(FullScreenHeight ? "h-screen" : "h-full")
+        .AddClass(Collapsed ? "w-[68px]" : "w-64")
         .AddClass(Class)
         .Build();
 }

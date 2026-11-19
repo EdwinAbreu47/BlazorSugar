@@ -1,0 +1,176 @@
+@page "/docs/agenda"
+
+<PageTitle>SugarAgenda - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Data &amp; Scheduling
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Agenda
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Planificador de eventos y cronograma diario/semanal (<code>SugarAgenda</code>) con tira interactiva de días, barras de categoría semántica, avatares de participantes, ubicaciones y marcado de sesiones completadas.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+                <p class="text-xs text-muted">Haz clic en los días de la semana para filtrar la programación o agrega un nuevo evento al día activo.</p>
+            </div>
+        </div>
+
+        <SugarAgenda Title="Cronograma de Ingeniería &amp; Producto"
+                     Subtitle="Noviembre 2026 • Zona Horaria UTC-4"
+                     Days="@_days"
+                     Items="@_events"
+                     @bind-SelectedDayKey="_selectedDay">
+            <HeaderActions>
+                <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Secondary" OnClick='() => _selectedDay = ""'>
+                    Ver Toda la Semana
+                </SugarButton>
+                <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Primary" OnClick="AddEventToCurrentDay">
+                    + Agendar Sesión
+                </SugarButton>
+            </HeaderActions>
+        </SugarAgenda>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private string _selectedDay = "jue";
+
+    private List<SugarAgenda.AgendaDay> _days = new()
+    {
+        new("lun", "Lun", "16"),
+        new("mar", "Mar", "17"),
+        new("mie", "Mié", "18"),
+        new("jue", "Jue", "19"),
+        new("vie", "Vie", "20"),
+        new("sab", "Sáb", "21")
+    };
+
+    private List<SugarAgenda.AgendaItem> _events = new()
+    {
+        new()
+        {
+            DayKey = "lun",
+            StartTime = "09:00 AM",
+            EndTime = "10:00 AM",
+            Title = "Planning Semanal de Arquitectura",
+            Description = "Definición de objetivos de sprint y revisión de métricas de rendimiento.",
+            Category = "Ingeniería",
+            Location = "Sala Boardroom / Google Meet",
+            Color = SugarColor.Primary,
+            Attendees = new() { "KM", "AV", "DK" },
+            Completed = true
+        },
+        new()
+        {
+            DayKey = "mar",
+            StartTime = "11:00 AM",
+            EndTime = "12:15 PM",
+            Title = "Revisión de Sistema de Diseño OKLCH",
+            Description = "Auditoría de contraste y tokens semánticos para modo oscuro y cristal.",
+            Category = "Design System",
+            Location = "Figma Live Room",
+            Color = SugarColor.Success,
+            Attendees = new() { "ER", "KM" },
+            Completed = true
+        },
+        new()
+        {
+            DayKey = "mie",
+            StartTime = "02:30 PM",
+            EndTime = "03:30 PM",
+            Title = "Pruebas de Carga y Seguridad SOC2",
+            Description = "Simulación de tráfico concurrente y validación de políticas de acceso.",
+            Category = "SecOps",
+            Location = "Cluster Staging-02",
+            Color = SugarColor.Warning,
+            Attendees = new() { "DK", "SJ" }
+        },
+        new()
+        {
+            DayKey = "jue",
+            StartTime = "09:30 AM",
+            EndTime = "10:45 AM",
+            Title = "Sincronización de Componentes BlazorSugar",
+            Description = "Demostración en vivo de Table, Sidebar, Navbar, Carousel, Agenda y Map.",
+            Category = "Release",
+            Location = "Auditorio Principal • Stream",
+            Color = SugarColor.Primary,
+            Attendees = new() { "EA", "KM", "AV", "ER" }
+        },
+        new()
+        {
+            DayKey = "jue",
+            StartTime = "01:00 PM",
+            EndTime = "02:00 PM",
+            Title = "Integración de Agentes IA y Chain of Thought",
+            Description = "Ajuste de prompts y visualización de trazas de razonamiento en tiempo real.",
+            Category = "AI Lab",
+            Location = "Sala Quantum",
+            Color = SugarColor.Success,
+            Attendees = new() { "MB", "AV" }
+        },
+        new()
+        {
+            DayKey = "jue",
+            StartTime = "04:30 PM",
+            EndTime = "05:15 PM",
+            Title = "Publicación de Paquete NuGet v0.2.0",
+            Description = "Empaquetado Release y verificación de símbolos en el feed oficial.",
+            Category = "DevOps",
+            Location = "Pipeline CI/CD",
+            Color = SugarColor.Warning,
+            Attendees = new() { "EA", "SJ" }
+        },
+        new()
+        {
+            DayKey = "vie",
+            StartTime = "10:00 AM",
+            EndTime = "11:30 AM",
+            Title = "Demo General con Clientes Enterprise",
+            Description = "Presentación de dashboards ejecutivos y nuevas colecciones interactivas.",
+            Category = "Ejecutivo",
+            Location = "Zoom Webinar",
+            Color = SugarColor.Primary,
+            Attendees = new() { "KM", "EA", "MB" }
+        }
+    };
+
+    private void AddEventToCurrentDay()
+    {
+        var targetDay = string.IsNullOrEmpty(_selectedDay) ? "jue" : _selectedDay;
+        _events.Add(new()
+        {
+            DayKey = targetDay,
+            StartTime = "06:00 PM",
+            EndTime = "06:45 PM",
+            Title = $"Sesión Extra #{_events.Count + 1} Agregada en Vivo",
+            Description = "Evento creado dinámicamente desde el playground interactivo de SugarAgenda.",
+            Category = "Live",
+            Location = "Sala Virtual Instantánea",
+            Color = SugarColor.Success,
+            Attendees = new() { "EA", "AV" }
+        });
+    }
+
+    private const string _codeExample = @"<SugarAgenda Title=""Cronograma de Equipo""
+             Subtitle=""Noviembre 2026""
+             Days=""@weekDays""
+             Items=""@agendaEvents""
+             @bind-SelectedDayKey=""@activeDay"" />";
+}

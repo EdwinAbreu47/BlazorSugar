@@ -1,0 +1,22 @@
+@namespace BlazorSugar.Components.Navigation
+@inherits SugarComponentBase
+
+<nav class="@GetClasses()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @ChildContent
+</nav>
+
+@code {
+    [Parameter] public string Justify { get; set; } = "center"; // "start", "center", "end"
+
+    private string GetClasses()
+    {
+        return CssBuilder.Default("flex items-center gap-1 sm:gap-2")
+            .AddClass("justify-start", Justify == "start")
+            .AddClass("justify-center", Justify == "center")
+            .AddClass("justify-end", Justify == "end")
+            .AddClass(Class)
+            .Build();
+    }
+}

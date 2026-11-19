@@ -1,0 +1,26 @@
+@namespace BlazorSugar.Components.Navigation
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("pt-3 first:pt-0 space-y-1").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (!string.IsNullOrEmpty(Title))
+    {
+        @if (ParentSidebar?.Collapsed == true)
+        {
+            <div class="mx-2 my-2 border-t border-border/70"></div>
+        }
+        else
+        {
+            <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted select-none">
+                @Title
+            </p>
+        }
+    }
+    @ChildContent
+</div>
+
+@code {
+    [CascadingParameter] public SugarSidebar? ParentSidebar { get; set; }
+    [Parameter] public string? Title { get; set; }
+}
