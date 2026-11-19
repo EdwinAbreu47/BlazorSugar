@@ -14,12 +14,14 @@
     <PackageTags>blazor;components;tailwind;ui;oklch;design-system;webassembly;wasm;ssr</PackageTags>
     <RepositoryUrl>https://github.com/BlazorSugar/BlazorSugar</RepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>logo.png</PackageIcon>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\assets\logo.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>
