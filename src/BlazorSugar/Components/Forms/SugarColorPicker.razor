@@ -1,0 +1,64 @@
+@namespace BlazorSugar.Components.Forms
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("inline-flex flex-col gap-2 select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="text-xs font-medium text-foreground">@Label</label>
+    }
+
+    <div class="flex flex-wrap items-center gap-2">
+        @foreach (var color in Swatches)
+        {
+            var isSelected = string.Equals(Value, color, StringComparison.OrdinalIgnoreCase);
+            <button type="button"
+                    @onclick="() => SelectColor(color)"
+                    title="@color"
+                    class="w-7 h-7 rounded-xl border transition-all cursor-pointer flex items-center justify-center @(isSelected ? "ring-2 ring-accent ring-offset-2 ring-offset-surface scale-110 border-white/60" : "border-border/80 hover:scale-105")"
+                    style="background-color: @color;">
+                @if (isSelected)
+                {
+                    <svg class="w-3.5 h-3.5 text-white drop-shadow-xs" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                }
+            </button>
+        }
+
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-border bg-surface-secondary/70 text-xs font-mono">
+            <span class="w-3.5 h-3.5 rounded-full border border-border/60 shrink-0" style="background-color: @Value;"></span>
+            <input type="text"
+                   value="@Value"
+                   @onchange="HandleHexInput"
+                   class="w-16 bg-transparent text-foreground focus:outline-none uppercase" />
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Value { get; set; } = "#3B82F6";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public List<string> Swatches { get; set; } = new()
+    {
+        "#3B82F6", "#06B6D4", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#EC4899", "#64748B"
+    };
+
+    private async Task SelectColor(string hex)
+    {
+        Value = hex;
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private async Task HandleHexInput(ChangeEventArgs e)
+    {
+        var str = e.Value?.ToString()?.Trim();
+        if (!string.IsNullOrEmpty(str))
+        {
+            Value = str.StartsWith("#") ? str : $"#{str}";
+            await ValueChanged.InvokeAsync(Value);
+        }
+    }
+}

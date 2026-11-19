@@ -1,0 +1,58 @@
+@namespace BlazorSugar.Components.Forms
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full flex flex-col gap-2 select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="text-xs font-medium text-foreground">@Label</label>
+    }
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        @foreach (var opt in Options)
+        {
+            var isSelected = Value == opt.Key;
+            <button type="button"
+                    @onclick="() => SelectOption(opt.Key)"
+                    class="@GetOptionClasses(isSelected)">
+                <div class="flex items-center justify-between w-full mb-1">
+                    <span class="text-xs sm:text-sm font-semibold text-foreground">@opt.Title</span>
+                    <span class="w-4 h-4 rounded-full border flex items-center justify-center @(isSelected ? "border-accent bg-accent" : "border-border bg-surface-secondary")">
+                        @if (isSelected)
+                        {
+                            <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                        }
+                    </span>
+                </div>
+                @if (!string.IsNullOrEmpty(opt.Description))
+                {
+                    <p class="text-[11px] text-muted text-left leading-relaxed">@opt.Description</p>
+                }
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    public record RadioCardOption(string Key, string Title, string? Description = null);
+
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public List<RadioCardOption> Options { get; set; } = new();
+
+    private async Task SelectOption(string key)
+    {
+        Value = key;
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private static string GetOptionClasses(bool isSelected)
+    {
+        var baseCls = "flex flex-col items-start p-3.5 rounded-2xl border transition-all duration-150 cursor-pointer";
+        return isSelected
+            ? $"{baseCls} border-accent bg-accent/10 shadow-xs ring-1 ring-accent/40"
+            : $"{baseCls} border-border/80 bg-surface/70 hover:bg-surface-secondary/60 hover:border-border";
+    }
+}

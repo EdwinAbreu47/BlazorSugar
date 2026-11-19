@@ -1,0 +1,39 @@
+@namespace BlazorSugar.Components.Navigation
+@inherits SugarComponentBase
+
+<nav aria-label="Breadcrumb"
+     class="@CssBuilder.Default("inline-flex items-center flex-wrap gap-1.5 text-xs select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @for (int i = 0; i < Items.Count; i++)
+    {
+        var item = Items[i];
+        var isLast = i == Items.Count - 1;
+
+        @if (!string.IsNullOrEmpty(item.Href) && !isLast)
+        {
+            <a href="@item.Href"
+               class="text-muted hover:text-foreground transition-colors font-medium">
+                @item.Label
+            </a>
+        }
+        else
+        {
+            <span class="@(isLast ? "text-foreground font-semibold" : "text-muted")">
+                @item.Label
+            </span>
+        }
+
+        @if (!isLast)
+        {
+            <span class="text-muted/50 mx-0.5">@Separator</span>
+        }
+    }
+</nav>
+
+@code {
+    public record BreadcrumbNode(string Label, string? Href = null);
+
+    [Parameter] public List<BreadcrumbNode> Items { get; set; } = new();
+    [Parameter] public string Separator { get; set; } = "/";
+}

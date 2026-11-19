@@ -1,0 +1,103 @@
+@page "/docs/ai"
+
+<PageTitle>AI &amp; Chat Components - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Artificial Intelligence &amp; Agents
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            AI Chat, Chain of Thought &amp; Prompt Input
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Primitivas especializadas para aplicaciones de Inteligencia Artificial en .NET: burbujas de conversación (<code>SugarChatMessage</code>), trazas de razonamiento colapsables (Chain of Thought), sugerencias rápidas y compositor de prompts (<code>SugarPromptInput</code>).
+        </p>
+    </div>
+
+    <!-- Live Interactive AI Chat Playground -->
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-foreground">Playground de Conversación IA en Vivo</h3>
+            <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Ghost" OnClick="ResetChat">
+                Reiniciar Conversación
+            </SugarButton>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <!-- Messages Stream -->
+            <div class="space-y-5 max-h-[420px] overflow-y-auto pr-2">
+                @foreach (var msg in _messages)
+                {
+                    <SugarChatMessage IsUser="@msg.IsUser"
+                                      Sender="@msg.Sender"
+                                      Timestamp="@msg.Timestamp"
+                                      Text="@msg.Text"
+                                      ReasoningTrace="@msg.Reasoning" />
+                }
+            </div>
+
+            <!-- Prompt Input Composer -->
+            <div class="pt-4 border-t border-border/60">
+                <SugarPromptInput @bind-Value="_promptText"
+                                  ModelName="Sugar AI 4.0 Pro"
+                                  Suggestions="@_suggestions"
+                                  OnSubmit="HandlePromptSubmit" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    public record ChatEntry(bool IsUser, string Sender, string Timestamp, string Text, string? Reasoning = null);
+
+    private string _promptText = string.Empty;
+    private List<string> _suggestions = new()
+    {
+        "Generar tabla con paginación en Blazor",
+        "Explicar tokens semánticos OKLCH",
+        "Crear dashboard con SugarKpi y SugarAreaChart"
+    };
+
+    private List<ChatEntry> _messages = GetInitialMessages();
+
+    private static List<ChatEntry> GetInitialMessages() => new()
+    {
+        new(true, "Edwin", "10:12 AM", "¿Cómo puedo crear una tabla con celdas editables y paginación usando BlazorSugar?"),
+        new(false, "Asistente Sugar AI", "10:12 AM",
+            "Puedes utilizar el componente declarativo <SugarTable> combinando <SugarTableHeader>, <SugarTableBody> y controles en línea como <SugarSlider> o <SugarSwitch> dentro de cada <SugarTableCell>, agregando <SugarPagination> en la sección <BottomContent>.",
+            "1. Analizando requerimiento de tabla interactiva en .NET 10 Blazor.\n2. Seleccionando primitivas SugarTable + SugarTableRow + SugarTableCell.\n3. Integrando SugarPagination en el slot BottomContent.")
+    };
+
+    private void HandlePromptSubmit(string submittedText)
+    {
+        var now = DateTime.Now.ToString("hh:mm tt");
+        _messages.Add(new(true, "Edwin", now, submittedText));
+        _messages.Add(new(
+            false,
+            "Asistente Sugar AI",
+            now,
+            $"He procesado tu solicitud: \"{submittedText}\". Todos los componentes de BlazorSugar están listos y optimizados con Tailwind CSS v4.",
+            $"Evaluando contexto para '{submittedText}' -> verificando árbol de componentes -> generando respuesta estructurada."));
+    }
+
+    private void ResetChat() => _messages = GetInitialMessages();
+
+    private const string _codeExample = @"<SugarChatMessage IsUser=""false""
+                  Sender=""Asistente Sugar AI""
+                  Timestamp=""10:15 AM""
+                  ReasoningTrace=""1. Analizando consulta...\n2. Generando respuesta...""
+                  Text=""Aquí tienes el resultado optimizado para tu aplicación Blazor."" />
+
+<SugarPromptInput @bind-Value=""@prompt""
+                  ModelName=""Sugar AI Pro""
+                  Suggestions=""@quickPrompts""
+                  OnSubmit=""SendPrompt"" />";
+}

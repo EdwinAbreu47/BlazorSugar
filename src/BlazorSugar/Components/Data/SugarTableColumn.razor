@@ -1,0 +1,74 @@
+@namespace BlazorSugar.Components.Data
+@inherits SugarComponentBase
+
+<th class="@GetClasses()"
+    style="@GetColumnStyle()"
+    @onclick="HandleSort"
+    @attributes="AdditionalAttributes">
+    <div class="inline-flex items-center gap-1.5">
+        @if (ChildContent != null)
+        {
+            @ChildContent
+        }
+        else
+        {
+            <span>@Title</span>
+        }
+
+        @if (Sortable)
+        {
+            <span class="text-muted/70">
+                @if (SortDirection == "asc")
+                {
+                    <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"></path></svg>
+                }
+                else if (SortDirection == "desc")
+                {
+                    <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                }
+                else
+                {
+                    <svg class="w-3.5 h-3.5 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+                }
+            </span>
+        }
+    </div>
+</th>
+
+@code {
+    [CascadingParameter] private SugarTable? Table { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string Align { get; set; } = "left"; // "left", "center", "right"
+    [Parameter] public string? Width { get; set; }
+    [Parameter] public bool Sortable { get; set; }
+    [Parameter] public string? SortDirection { get; set; }
+    [Parameter] public EventCallback OnSort { get; set; }
+
+    private async Task HandleSort()
+    {
+        if (Sortable && OnSort.HasDelegate)
+        {
+            await OnSort.InvokeAsync();
+        }
+    }
+
+    private string GetColumnStyle()
+    {
+        if (!string.IsNullOrEmpty(Width))
+            return $"width: {Width}; {Style}";
+        return Style ?? string.Empty;
+    }
+
+    private string GetClasses()
+    {
+        var builder = CssBuilder.Default("font-semibold tracking-wider transition-colors")
+            .AddClass(Table?.Compact == true ? "px-3 py-2" : "px-4 py-3")
+            .AddClass("text-center", Align == "center")
+            .AddClass("text-right", Align == "right")
+            .AddClass("text-left", Align == "left")
+            .AddClass("cursor-pointer hover:text-foreground", Sortable)
+            .AddClass(Class);
+
+        return builder.Build();
+    }
+}

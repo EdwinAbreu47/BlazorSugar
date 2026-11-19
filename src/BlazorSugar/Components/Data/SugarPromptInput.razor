@@ -1,0 +1,79 @@
+@namespace BlazorSugar.Components.Data
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full flex flex-col gap-3 select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    <!-- Quick Prompt Suggestions -->
+    @if (Suggestions != null && Suggestions.Any())
+    {
+        <div class="flex flex-wrap items-center gap-2">
+            @foreach (var suggestion in Suggestions)
+            {
+                <button type="button"
+                        @onclick="() => UseSuggestion(suggestion)"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-secondary/70 hover:bg-surface-secondary border border-border text-xs text-muted hover:text-foreground transition-all cursor-pointer">
+                    <span class="text-accent">✦</span>
+                    <span>@suggestion</span>
+                </button>
+            }
+        </div>
+    }
+
+    <!-- Prompt Composer Box -->
+    <div class="w-full rounded-2xl border border-border/90 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20 bg-surface/90 p-3 shadow-surface transition-all">
+        <textarea rows="2"
+                  value="@Value"
+                  placeholder="@(Placeholder ?? "Escribe una instrucción o pregunta para el agente IA...")"
+                  @oninput="HandleInput"
+                  class="w-full bg-transparent text-xs sm:text-sm text-foreground placeholder:text-muted/60 focus:outline-none resize-none leading-relaxed"></textarea>
+
+        <div class="flex items-center justify-between pt-2 mt-1 border-t border-border/50">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-secondary border border-border text-[11px] font-semibold text-foreground">
+                    <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+                    <span>@ModelName</span>
+                </span>
+            </div>
+
+            <button type="button"
+                    disabled="@(string.IsNullOrWhiteSpace(Value))"
+                    @onclick="SubmitPrompt"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-accent text-accent-foreground text-xs font-semibold hover:brightness-110 transition-all cursor-pointer disabled:opacity-40 disabled:pointer-events-none shadow-xs">
+                <span>Enviar</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Value { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string ModelName { get; set; } = "Sugar AI Pro";
+    [Parameter] public List<string>? Suggestions { get; set; }
+    [Parameter] public EventCallback<string> OnSubmit { get; set; }
+
+    private async Task HandleInput(ChangeEventArgs e)
+    {
+        Value = e.Value?.ToString() ?? string.Empty;
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private async Task UseSuggestion(string text)
+    {
+        Value = text;
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private async Task SubmitPrompt()
+    {
+        if (string.IsNullOrWhiteSpace(Value)) return;
+        var current = Value;
+        Value = string.Empty;
+        await ValueChanged.InvokeAsync(Value);
+        await OnSubmit.InvokeAsync(current);
+    }
+}

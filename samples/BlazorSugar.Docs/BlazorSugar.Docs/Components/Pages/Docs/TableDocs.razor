@@ -1,0 +1,224 @@
+@page "/docs/table"
+
+<PageTitle>SugarTable &amp; Celdas Editables - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Table &amp; Structured Data
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Table &amp; Celdas Interactivas
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Primitivas declarativas de tabla (<code>SugarTable</code>, <code>SugarTableHeader</code>, <code>SugarTableColumn</code>, <code>SugarTableBody</code>, <code>SugarTableRow</code>, <code>SugarTableCell</code>) con soporte para rayado (<code>Striped</code>), modo compacto, celdas editables en línea, <code>SugarActionBar</code> contextual y <code>SugarPagination</code>.
+        </p>
+    </div>
+
+    <!-- 1. Composable Table with Selection, Inline Cell Controls, ActionBar & Pagination -->
+    <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h3 class="text-lg font-bold text-foreground">1. Tabla Componible con Controles de Celda en Línea</h3>
+                <p class="text-xs text-muted">Selecciona filas, activa interruptores en celda, ajusta sliders de carga o cambia de página.</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <SugarSwitch @bind-Value="_striped" Label="Striped" />
+                <SugarSwitch @bind-Value="_compact" Label="Compacto" />
+            </div>
+        </div>
+
+        <!-- Contextual Action Bar when rows are selected -->
+        <SugarActionBar SelectedCount="@_selectedIds.Count" OnClear="() => _selectedIds.Clear()">
+            <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Primary" OnClick="ActivateSelected">
+                Activar Seleccionados
+            </SugarButton>
+            <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.DangerSoft" OnClick="DeactivateSelected">
+                Suspender
+            </SugarButton>
+        </SugarActionBar>
+
+        <SugarTable Striped="@_striped" Compact="@_compact" Hoverable="true">
+            <ChildContent>
+                <SugarTableHeader>
+                    <SugarTableColumn Width="48px" Align="center">
+                        <input type="checkbox"
+                               checked="@(_selectedIds.Count == _members.Count)"
+                               @onchange="ToggleSelectAll"
+                               class="rounded border-border accent-accent cursor-pointer" />
+                    </SugarTableColumn>
+                    <SugarTableColumn Title="Miembro" Sortable="true" SortDirection="@_sortDir" OnSort="ToggleSort" />
+                    <SugarTableColumn Title="Rol &amp; Área" />
+                    <SugarTableColumn Title="Carga (Cell Slider)" Width="180px" />
+                    <SugarTableColumn Title="Activo (Cell Switch)" Align="center" />
+                    <SugarTableColumn Title="Estado" Align="right" />
+                </SugarTableHeader>
+
+                <SugarTableBody>
+                    @foreach (var item in GetPagedMembers())
+                    {
+                        var isSelected = _selectedIds.Contains(item.Id);
+                        <SugarTableRow Selected="@isSelected">
+                            <SugarTableCell Align="center">
+                                <input type="checkbox"
+                                       checked="@isSelected"
+                                       @onchange="() => ToggleRow(item.Id)"
+                                       class="rounded border-border accent-accent cursor-pointer" />
+                            </SugarTableCell>
+                            <SugarTableCell>
+                                <div class="flex items-center gap-3">
+                                    <SugarAvatar Initials="@item.Initials"
+                                                 Size="SugarSize.Sm"
+                                                 Color="@item.AvatarColor"
+                                                 Status="@(item.IsActive ? SugarColor.Success : SugarColor.Warning)" />
+                                    <div class="flex flex-col">
+                                        <span class="font-semibold text-foreground text-xs sm:text-sm">@item.Name</span>
+                                        <span class="text-[11px] text-muted font-mono">@item.Email</span>
+                                    </div>
+                                </div>
+                            </SugarTableCell>
+                            <SugarTableCell>
+                                <div class="flex flex-col">
+                                    <span class="text-xs font-medium text-foreground">@item.Role</span>
+                                    <span class="text-[11px] text-muted">@item.Team</span>
+                                </div>
+                            </SugarTableCell>
+                            <SugarTableCell>
+                                <SugarSlider @bind-Value="item.Workload"
+                                             Min="0"
+                                             Max="100"
+                                             Unit="%"
+                                             Color="@(item.Workload > 80 ? SugarColor.Warning : SugarColor.Primary)" />
+                            </SugarTableCell>
+                            <SugarTableCell Align="center">
+                                <div class="inline-flex justify-center">
+                                    <SugarSwitch @bind-Value="item.IsActive" />
+                                </div>
+                            </SugarTableCell>
+                            <SugarTableCell Align="right">
+                                <SugarChip Color="@(item.IsActive ? SugarColor.Success : SugarColor.Warning)" Size="SugarSize.Sm">
+                                    @(item.IsActive ? "Online" : "Pausado")
+                                </SugarChip>
+                            </SugarTableCell>
+                        </SugarTableRow>
+                    }
+                </SugarTableBody>
+            </ChildContent>
+
+            <BottomContent>
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 px-2 pt-1">
+                    <span class="text-xs text-muted">
+                        Mostrando página <strong class="text-foreground">@_currentPage</strong> de <strong class="text-foreground">@TotalPages</strong> (@_members.Count registros totales)
+                    </span>
+                    <SugarPagination @bind-CurrentPage="_currentPage" TotalPages="@TotalPages" ShowEdges="true" />
+                </div>
+            </BottomContent>
+        </SugarTable>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    public class TeamMemberRow
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Initials { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Role { get; set; } = string.Empty;
+        public string Team { get; set; } = string.Empty;
+        public double Workload { get; set; }
+        public bool IsActive { get; set; }
+        public SugarColor AvatarColor { get; set; }
+    }
+
+    private bool _striped = true;
+    private bool _compact = false;
+    private string _sortDir = "asc";
+    private int _currentPage = 1;
+    private const int PageSize = 4;
+    private readonly HashSet<string> _selectedIds = new() { "M-01" };
+
+    private List<TeamMemberRow> _members = new()
+    {
+        new() { Id = "M-01", Initials = "KM", Name = "Kate Moore", Email = "kate@sugar.io", Role = "Chief Executive Officer", Team = "Executive", Workload = 75, IsActive = true, AvatarColor = SugarColor.Primary },
+        new() { Id = "M-02", Initials = "AV", Name = "Alex Vance", Email = "alex@sugar.io", Role = "VP of Engineering", Team = "Core Platform", Workload = 88, IsActive = true, AvatarColor = SugarColor.Success },
+        new() { Id = "M-03", Initials = "ER", Name = "Elena Rostova", Email = "elena@sugar.io", Role = "Principal Product Designer", Team = "Design Systems", Workload = 62, IsActive = true, AvatarColor = SugarColor.Accent },
+        new() { Id = "M-04", Initials = "DK", Name = "David Kim", Email = "david@sugar.io", Role = "Staff Security Engineer", Team = "SecOps", Workload = 45, IsActive = false, AvatarColor = SugarColor.Warning },
+        new() { Id = "M-05", Initials = "MB", Name = "Marcus Brody", Email = "marcus@sugar.io", Role = "Lead Data Scientist", Team = "AI & Analytics", Workload = 90, IsActive = true, AvatarColor = SugarColor.Primary },
+        new() { Id = "M-06", Initials = "SJ", Name = "Sarah Jenkins", Email = "sarah@sugar.io", Role = "Cloud Architect", Team = "Infrastructure", Workload = 55, IsActive = true, AvatarColor = SugarColor.Success }
+    };
+
+    private int TotalPages => (int)Math.Ceiling(_members.Count / (double)PageSize);
+
+    private IEnumerable<TeamMemberRow> GetPagedMembers()
+    {
+        var sorted = _sortDir == "asc"
+            ? _members.OrderBy(m => m.Name)
+            : _members.OrderByDescending(m => m.Name);
+        return sorted.Skip((_currentPage - 1) * PageSize).Take(PageSize);
+    }
+
+    private void ToggleSort() => _sortDir = _sortDir == "asc" ? "desc" : "asc";
+
+    private void ToggleRow(string id)
+    {
+        if (!_selectedIds.Remove(id))
+            _selectedIds.Add(id);
+    }
+
+    private void ToggleSelectAll(ChangeEventArgs e)
+    {
+        if (_selectedIds.Count == _members.Count)
+            _selectedIds.Clear();
+        else
+            foreach (var m in _members) _selectedIds.Add(m.Id);
+    }
+
+    private void ActivateSelected()
+    {
+        foreach (var m in _members.Where(x => _selectedIds.Contains(x.Id)))
+            m.IsActive = true;
+    }
+
+    private void DeactivateSelected()
+    {
+        foreach (var m in _members.Where(x => _selectedIds.Contains(x.Id)))
+            m.IsActive = false;
+    }
+
+    private const string _codeExample = @"<SugarTable Striped=""true"" Hoverable=""true"">
+    <ChildContent>
+        <SugarTableHeader>
+            <SugarTableColumn Title=""Miembro"" Sortable=""true"" />
+            <SugarTableColumn Title=""Rol"" />
+            <SugarTableColumn Title=""Carga"" Width=""180px"" />
+            <SugarTableColumn Title=""Estado"" Align=""right"" />
+        </SugarTableHeader>
+        <SugarTableBody>
+            @foreach (var user in users)
+            {
+                <SugarTableRow>
+                    <SugarTableCell>@user.Name</SugarTableCell>
+                    <SugarTableCell>@user.Role</SugarTableCell>
+                    <SugarTableCell>
+                        <SugarSlider @bind-Value=""user.Workload"" Unit=""%"" />
+                    </SugarTableCell>
+                    <SugarTableCell Align=""right"">
+                        <SugarChip Color=""SugarColor.Success"">Activo</SugarChip>
+                    </SugarTableCell>
+                </SugarTableRow>
+            }
+        </SugarTableBody>
+    </ChildContent>
+    <BottomContent>
+        <SugarPagination @bind-CurrentPage=""@page"" TotalPages=""5"" />
+    </BottomContent>
+</SugarTable>";
+}

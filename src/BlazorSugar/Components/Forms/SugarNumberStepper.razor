@@ -1,0 +1,57 @@
+@namespace BlazorSugar.Components.Forms
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("inline-flex flex-col gap-1.5 select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="text-xs font-medium text-foreground">@Label</label>
+    }
+
+    <div class="inline-flex items-center rounded-xl border border-border bg-surface-secondary/70 p-1 shadow-2xs">
+        <button type="button"
+                disabled="@(Disabled || Value <= Min)"
+                @onclick="Decrement"
+                aria-label="Disminuir"
+                class="w-8 h-8 rounded-lg bg-surface hover:bg-surface-tertiary border border-border/60 flex items-center justify-center text-foreground font-bold transition-all cursor-pointer active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4"></path></svg>
+        </button>
+
+        <span class="min-w-[56px] px-3 text-center text-sm font-bold font-mono text-foreground">
+            @Value
+        </span>
+
+        <button type="button"
+                disabled="@(Disabled || Value >= Max)"
+                @onclick="Increment"
+                aria-label="Aumentar"
+                class="w-8 h-8 rounded-lg bg-surface hover:bg-surface-tertiary border border-border/60 flex items-center justify-center text-foreground font-bold transition-all cursor-pointer active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+        </button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int Value { get; set; } = 1;
+    [Parameter] public EventCallback<int> ValueChanged { get; set; }
+    [Parameter] public int Min { get; set; } = 0;
+    [Parameter] public int Max { get; set; } = 100;
+    [Parameter] public int Step { get; set; } = 1;
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+
+    private async Task Decrement()
+    {
+        if (Disabled || Value <= Min) return;
+        Value = Math.Max(Min, Value - Step);
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private async Task Increment()
+    {
+        if (Disabled || Value >= Max) return;
+        Value = Math.Min(Max, Value + Step);
+        await ValueChanged.InvokeAsync(Value);
+    }
+}

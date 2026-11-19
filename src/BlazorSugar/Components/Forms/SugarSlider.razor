@@ -1,0 +1,83 @@
+@namespace BlazorSugar.Components.Forms
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full flex flex-col gap-1.5 select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    @if (!string.IsNullOrEmpty(Label) || ShowValue)
+    {
+        <div class="flex items-center justify-between text-xs">
+            @if (!string.IsNullOrEmpty(Label))
+            {
+                <label class="font-medium text-foreground">@Label</label>
+            }
+            @if (ShowValue)
+            {
+                <span class="font-mono font-semibold text-accent bg-accent/10 px-1.5 py-0.5 rounded-md">
+                    @Value.ToString("0.#")@Unit
+                </span>
+            }
+        </div>
+    }
+
+    <div class="relative flex items-center w-full h-5">
+        <div class="w-full h-2 rounded-full bg-surface-tertiary overflow-hidden">
+            <div class="@GetFillClass() h-full rounded-full transition-all duration-75"
+                 style="width: @(Percentage.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;"></div>
+        </div>
+
+        <input type="range"
+               min="@Min"
+               max="@Max"
+               step="@Step"
+               disabled="@Disabled"
+               value="@Value.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+               @oninput="HandleInput"
+               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed" />
+
+        <div class="pointer-events-none absolute w-4 h-4 rounded-full bg-surface border-2 border-accent shadow-sm transition-transform"
+             style="left: calc(@(Percentage.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))% - 8px);"></div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public double Value { get; set; } = 50;
+    [Parameter] public EventCallback<double> ValueChanged { get; set; }
+    [Parameter] public double Min { get; set; } = 0;
+    [Parameter] public double Max { get; set; } = 100;
+    [Parameter] public double Step { get; set; } = 1;
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Unit { get; set; }
+    [Parameter] public bool ShowValue { get; set; } = true;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public SugarColor Color { get; set; } = SugarColor.Primary;
+
+    private double Percentage
+    {
+        get
+        {
+            var range = Max - Min;
+            if (range <= 0) return 0;
+            return Math.Clamp(((Value - Min) / range) * 100.0, 0, 100);
+        }
+    }
+
+    private async Task HandleInput(ChangeEventArgs e)
+    {
+        if (Disabled) return;
+        if (double.TryParse(e.Value?.ToString(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+        {
+            Value = Math.Clamp(parsed, Min, Max);
+            await ValueChanged.InvokeAsync(Value);
+        }
+    }
+
+    private string GetFillClass() => Color switch
+    {
+        SugarColor.Success => "bg-success",
+        SugarColor.Warning => "bg-warning",
+        SugarColor.Danger => "bg-danger",
+        _ => "bg-accent"
+    };
+}

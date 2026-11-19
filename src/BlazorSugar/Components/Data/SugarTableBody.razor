@@ -1,0 +1,11 @@
+@namespace BlazorSugar.Components.Data
+@inherits SugarComponentBase
+
+<tbody class="@CssBuilder.Default("divide-y divide-border/50 text-xs sm:text-sm text-foreground").AddClass(Class).Build()"
+       style="@Style"
+       @attributes="AdditionalAttributes">
+    @ChildContent
+</tbody>
+
+@code {
+}

@@ -1,0 +1,85 @@
+@namespace BlazorSugar.Components.Forms
+@using Microsoft.AspNetCore.Components.Forms
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full flex flex-col gap-3 select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="text-xs font-medium text-foreground">@Label</label>
+    }
+
+    <label class="relative flex flex-col items-center justify-center p-6 sm:p-8 rounded-2xl border-2 border-dashed border-border hover:border-accent/60 bg-surface-secondary/30 hover:bg-accent/5 transition-all cursor-pointer group">
+        <InputFile OnChange="HandleFilesSelected" multiple="@Multiple" class="sr-only" />
+
+        <div class="w-11 h-11 rounded-2xl bg-accent/10 border border-accent/20 text-accent flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+            </svg>
+        </div>
+
+        <p class="text-xs sm:text-sm font-semibold text-foreground text-center">
+            @(Title ?? "Haz clic para seleccionar archivos o arrástralos aquí")
+        </p>
+        <p class="text-[11px] text-muted mt-1 text-center">
+            @(Subtitle ?? "PNG, JPG, PDF o CSV hasta 10MB")
+        </p>
+    </label>
+
+    @if (_selectedFiles.Any())
+    {
+        <div class="space-y-2">
+            @foreach (var file in _selectedFiles)
+            {
+                <div class="flex items-center justify-between px-3.5 py-2 rounded-xl border border-border bg-surface/80 text-xs">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-2 h-2 rounded-full bg-success shrink-0"></span>
+                        <span class="font-medium text-foreground truncate">@file.Name</span>
+                        <span class="text-muted font-mono text-[10px]">(@FormatSize(file.Size))</span>
+                    </div>
+                    <button type="button"
+                            @onclick="() => RemoveFile(file.Name)"
+                            class="text-muted hover:text-danger p-1 cursor-pointer transition-colors">
+                        ✕
+                    </button>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    public record UploadedFileInfo(string Name, long Size);
+
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public bool Multiple { get; set; } = true;
+    [Parameter] public EventCallback<List<UploadedFileInfo>> OnFilesChanged { get; set; }
+
+    private readonly List<UploadedFileInfo> _selectedFiles = new();
+
+    private async Task HandleFilesSelected(InputFileChangeEventArgs e)
+    {
+        foreach (var f in e.GetMultipleFiles(10))
+        {
+            _selectedFiles.Add(new UploadedFileInfo(f.Name, f.Size));
+        }
+        await OnFilesChanged.InvokeAsync(_selectedFiles);
+    }
+
+    private async Task RemoveFile(string name)
+    {
+        _selectedFiles.RemoveAll(f => f.Name == name);
+        await OnFilesChanged.InvokeAsync(_selectedFiles);
+    }
+
+    private static string FormatSize(long bytes)
+    {
+        if (bytes < 1024) return $"{bytes} B";
+        if (bytes < 1024 * 1024) return $"{bytes / 1024.0:0.0} KB";
+        return $"{bytes / (1024.0 * 1024.0):0.1} MB";
+    }
+}

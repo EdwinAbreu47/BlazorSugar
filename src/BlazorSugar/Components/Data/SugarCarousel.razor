@@ -1,0 +1,76 @@
+@namespace BlazorSugar.Components.Data
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("relative w-full rounded-2xl border border-border/80 bg-surface/80 overflow-hidden shadow-surface select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (Slides != null && Slides.Any())
+    {
+        var currentSlide = Slides[Math.Clamp(_currentIndex, 0, Slides.Count - 1)];
+
+        <div class="p-6 sm:p-8 min-h-[180px] flex flex-col justify-between transition-all duration-300">
+            <div>
+                @if (!string.IsNullOrEmpty(currentSlide.Badge))
+                {
+                    <span class="inline-flex px-2.5 py-0.5 text-[10px] font-bold uppercase rounded-full bg-accent/15 text-accent mb-2">
+                        @currentSlide.Badge
+                    </span>
+                }
+                <h4 class="text-base sm:text-lg font-bold text-foreground tracking-tight">@currentSlide.Title</h4>
+                <p class="text-xs sm:text-sm text-muted mt-1.5 leading-relaxed max-w-xl">@currentSlide.Description</p>
+            </div>
+
+            <!-- Controls & Indicators -->
+            <div class="flex items-center justify-between mt-6 pt-4 border-t border-border/50">
+                <!-- Dots -->
+                <div class="flex items-center gap-1.5">
+                    @for (int i = 0; i < Slides.Count; i++)
+                    {
+                        var idx = i;
+                        var isActive = idx == _currentIndex;
+                        <button type="button"
+                                @onclick="() => _currentIndex = idx"
+                                aria-label="@($"Ir a diapositiva {idx + 1}")"
+                                class="h-2 rounded-full transition-all duration-200 cursor-pointer @(isActive ? "w-6 bg-accent" : "w-2 bg-surface-tertiary hover:bg-muted")"></button>
+                    }
+                </div>
+
+                <!-- Prev / Next Buttons -->
+                <div class="flex items-center gap-1.5">
+                    <button type="button"
+                            @onclick="Prev"
+                            aria-label="Anterior"
+                            class="w-8 h-8 rounded-xl bg-surface-secondary hover:bg-surface-tertiary border border-border flex items-center justify-center text-foreground transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <button type="button"
+                            @onclick="Next"
+                            aria-label="Siguiente"
+                            class="w-8 h-8 rounded-xl bg-surface-secondary hover:bg-surface-tertiary border border-border flex items-center justify-center text-foreground transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    public record CarouselSlide(string Title, string Description, string? Badge = null);
+
+    [Parameter] public List<CarouselSlide> Slides { get; set; } = new();
+
+    private int _currentIndex = 0;
+
+    private void Prev()
+    {
+        if (Slides.Count == 0) return;
+        _currentIndex = (_currentIndex - 1 + Slides.Count) % Slides.Count;
+    }
+
+    private void Next()
+    {
+        if (Slides.Count == 0) return;
+        _currentIndex = (_currentIndex + 1) % Slides.Count;
+    }
+}

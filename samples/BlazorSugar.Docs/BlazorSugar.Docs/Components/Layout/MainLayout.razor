@@ -27,14 +27,14 @@
                     <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
-                    <span>Buscar componentes...</span>
+                    <span>Buscar 65+ componentes...</span>
                     <span class="text-[10px] font-mono bg-surface border border-border px-1.5 py-0.5 rounded text-muted shadow-2xs">⌘K</span>
                 </button>
 
                 <!-- Version selector pill -->
                 <div class="hidden md:flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-muted bg-surface-secondary/50 border border-border rounded-xl">
                     <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
-                    <span>v0.1.0-preview</span>
+                    <span>v0.2.0-preview</span>
                 </div>
 
                 <!-- Theme Toggle Button -->
@@ -68,7 +68,7 @@
                 </a>
 
                 <!-- Primary CTA Button (Blue Pill) -->
-                <a href="#quick-start"
+                <a href="docs/table"
                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-accent text-accent-foreground hover:brightness-110 shadow-sm transition-all cursor-pointer">
                     <span>Get Pro</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -87,13 +87,13 @@
             <div class="flex p-1 bg-surface-secondary/80 rounded-xl border border-border">
                 <button type="button"
                         @onclick="@(() => ActivePlatform = "web")"
-                        class="flex-1 py-1.5 px-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 @(ActivePlatform == "web" ? "bg-accent text-accent-foreground shadow-xs" : "text-muted hover:text-foreground")">
+                        class="flex-1 py-1.5 px-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer @(ActivePlatform == "web" ? "bg-accent text-accent-foreground shadow-xs" : "text-muted hover:text-foreground")">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
                     <span>Web</span>
                 </button>
                 <button type="button"
                         @onclick="@(() => ActivePlatform = "native")"
-                        class="flex-1 py-1.5 px-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 @(ActivePlatform == "native" ? "bg-accent text-accent-foreground shadow-xs" : "text-muted hover:text-foreground")">
+                        class="flex-1 py-1.5 px-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer @(ActivePlatform == "native" ? "bg-accent text-accent-foreground shadow-xs" : "text-muted hover:text-foreground")">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
                     <span>Native</span>
                 </button>
@@ -101,7 +101,7 @@
 
             <!-- Category: Introducción -->
             <div class="space-y-1">
-                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Comenzar</p>
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Getting Started</p>
                 <NavLink href="" Match="NavLinkMatch.All" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
                     <span>Introduction</span>
                 </NavLink>
@@ -109,87 +109,111 @@
 
             <!-- Category: Feedback -->
             <div class="space-y-1">
-                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Feedback</p>
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Feedback</p>
                 <NavLink href="docs/rating" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>Rating &amp; Reacciones</span>
+                    <span>Rating, Emoji &amp; Pressable</span>
                 </NavLink>
                 <NavLink href="docs/trend-chip" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
                     <span>Trend Chip</span>
                 </NavLink>
                 <NavLink href="docs/badge" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>Badge &amp; Alertas</span>
+                    <span>Alert, Badge &amp; Progress</span>
                 </NavLink>
                 <NavLink href="docs/empty-state" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
                     <span>Empty State</span>
                 </NavLink>
             </div>
 
-            <!-- Category: Charts & Estadísticas -->
+            <!-- Category: Layout -->
             <div class="space-y-1">
-                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Charts &amp; Visualizaciones</p>
-                <NavLink href="docs/charts" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>Charts SVG (Area/Bar/Line/Pie)</span>
-                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Nuevo</span>
-                </NavLink>
-                <NavLink href="docs/kpi" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>KPI Cards &amp; Sparklines</span>
-                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Nuevo</span>
-                </NavLink>
-            </div>
-
-            <!-- Category: Layout & Contenedores -->
-            <div class="space-y-1">
-                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Layout</p>
-                <NavLink href="docs/card" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>Card &amp; Superficies</span>
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Layout</p>
+                <NavLink href="docs/resizable" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Resizable</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Pro</span>
                 </NavLink>
                 <NavLink href="docs/accordion" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
                     <span>Accordion</span>
-                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Nuevo</span>
                 </NavLink>
-                <NavLink href="docs/timeline" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>Timeline</span>
-                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Nuevo</span>
+                <NavLink href="docs/card" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Card &amp; Surface</span>
                 </NavLink>
             </div>
 
-            <!-- Category: Forms & Inputs -->
+            <!-- Category: Forms -->
             <div class="space-y-1">
-                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Forms</p>
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Forms</p>
                 <NavLink href="docs/button" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
                     <span>Button &amp; ButtonGroup</span>
                 </NavLink>
                 <NavLink href="docs/input" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
                     <span>Input, Switch &amp; Checkbox</span>
                 </NavLink>
+                <NavLink href="docs/forms-advanced" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Slider, Stepper, OTP &amp; Editor</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Updated</span>
+                </NavLink>
                 <NavLink href="docs/select" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
                     <span>Select &amp; ComboBox</span>
                 </NavLink>
                 <NavLink href="docs/datepicker" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>DatePicker &amp; Calendario</span>
+                    <span>DatePicker &amp; Calendar</span>
+                </NavLink>
+            </div>
+
+            <!-- Category: Table & Data -->
+            <div class="space-y-1">
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Table &amp; Data</p>
+                <NavLink href="docs/table" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Table &amp; Cell Controls</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Nuevo</span>
+                </NavLink>
+                <NavLink href="docs/datagrid" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>DataGrid Enterprise</span>
+                </NavLink>
+                <NavLink href="docs/collections" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Kanban, FileTree &amp; Carousel</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Pro</span>
+                </NavLink>
+                <NavLink href="docs/timeline" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Timeline</span>
+                </NavLink>
+            </div>
+
+            <!-- Category: Charts & KPI -->
+            <div class="space-y-1">
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Charts &amp; Analytics</p>
+                <NavLink href="docs/charts" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Charts SVG (Area/Bar/Line/Pie)</span>
+                </NavLink>
+                <NavLink href="docs/kpi" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>KPI Cards &amp; Sparklines</span>
                 </NavLink>
             </div>
 
             <!-- Category: Navigation & Overlays -->
             <div class="space-y-1">
-                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Navigation &amp; Overlays</p>
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Navigation</p>
                 <NavLink href="docs/tabs" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>Tabs</span>
+                    <span>Tabs &amp; Variants</span>
+                </NavLink>
+                <NavLink href="docs/navigation" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>Stepper, Segment &amp; Pagination</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Pro</span>
                 </NavLink>
                 <NavLink href="docs/dropdown" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>Dropdown Menu</span>
-                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Nuevo</span>
+                    <span>Dropdown &amp; Context Menu</span>
                 </NavLink>
                 <NavLink href="docs/modal" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>Modal &amp; Drawer</span>
+                    <span>Modal, Drawer &amp; Command</span>
                 </NavLink>
             </div>
 
-            <!-- Category: Data -->
+            <!-- Category: AI -->
             <div class="space-y-1">
-                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Enterprise Collections</p>
-                <NavLink href="docs/datagrid" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>DataGrid Enterprise</span>
+                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">AI Components</p>
+                <NavLink href="docs/ai" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>AI Chat &amp; Prompt Input</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">AI</span>
                 </NavLink>
             </div>
         </aside>
@@ -199,18 +223,19 @@
             @Body
         </main>
 
-        <!-- 3. Right Column: Quick Links & TOC -->
+        <!-- 3. Right Column: On This Page & Quick Links -->
         <aside class="hidden xl:block w-64 shrink-0 sticky top-16 h-[calc(100vh-4rem)] p-6 space-y-4 text-xs">
-            <h5 class="font-semibold text-foreground tracking-tight text-xs">Enlaces Rápidos</h5>
+            <h5 class="font-semibold text-foreground tracking-tight text-xs">On this page</h5>
             <nav class="space-y-2 border-l border-border pl-3 text-muted">
-                <NavLink href="" class="block hover:text-foreground transition-colors">Visión General</NavLink>
-                <NavLink href="docs/charts" class="block hover:text-foreground transition-colors">Charts &amp; Visualizaciones</NavLink>
-                <NavLink href="docs/kpi" class="block hover:text-foreground transition-colors">KPI &amp; Métricas</NavLink>
-                <NavLink href="docs/datagrid" class="block hover:text-foreground transition-colors">DataGrid Enterprise</NavLink>
-                <NavLink href="docs/button" class="block hover:text-foreground transition-colors">Botones</NavLink>
-                <NavLink href="docs/datepicker" class="block hover:text-foreground transition-colors">DatePicker</NavLink>
-                <NavLink href="docs/modal" class="block hover:text-foreground transition-colors">Modal &amp; Overlays</NavLink>
-                <a href="#quick-start" class="block hover:text-foreground transition-colors">Instalación NuGet</a>
+                <NavLink href="" Match="NavLinkMatch.All" class="block hover:text-foreground transition-colors">What's Included</NavLink>
+                <NavLink href="docs/table" class="block hover:text-foreground transition-colors">Table &amp; Cell Controls</NavLink>
+                <NavLink href="docs/tabs" class="block hover:text-foreground transition-colors">Tabs &amp; Variants</NavLink>
+                <NavLink href="docs/accordion" class="block hover:text-foreground transition-colors">Accordion Animated</NavLink>
+                <NavLink href="docs/timeline" class="block hover:text-foreground transition-colors">Timeline Aligned</NavLink>
+                <NavLink href="docs/forms-advanced" class="block hover:text-foreground transition-colors">Slider, OTP &amp; Rich Text</NavLink>
+                <NavLink href="docs/collections" class="block hover:text-foreground transition-colors">Kanban &amp; FileTree</NavLink>
+                <NavLink href="docs/ai" class="block hover:text-foreground transition-colors">AI Chat &amp; Prompts</NavLink>
+                <NavLink href="docs/charts" class="block hover:text-foreground transition-colors">Charts SVG</NavLink>
             </nav>
         </aside>
     </div>
@@ -236,11 +261,11 @@
     <!-- Help / Feedback Modal -->
     <SugarModal IsOpen="@_showHelpModal"
                 IsOpenChanged="v => _showHelpModal = v"
-                Title="BlazorSugar Pro - Documentación Interactiva"
+                Title="BlazorSugar Pro - Catálogo Completo"
                 Size="SugarSize.Md">
         <ChildContent>
             <p class="text-xs text-muted leading-relaxed">
-                Cada componente cuenta con su propia vista dedicada con playground interactivo en tiempo real y código Razor listo para copiar y usar en tu aplicación.
+                Explora más de 65 componentes nativos para .NET 10 Blazor organizados en Feedback, Layout, Forms, Table, Data, Charts, Navigation e Inteligencia Artificial.
             </p>
         </ChildContent>
         <FooterContent>
@@ -257,17 +282,19 @@
 
     private List<SugarCommandItem> _searchItems = new()
     {
-        new("btn", "Button & ButtonGroup", "Forms", "⌘B"),
-        new("inp", "Input & Form Controls", "Forms", "⌘I"),
-        new("sel", "Select & ComboBox", "Pickers", "⌘S"),
-        new("dtp", "DatePicker & Calendario", "DateTime", "⌘D"),
+        new("tbl", "Table & Cell Controls", "Table", "⌘T"),
+        new("tab", "Tabs & Pestañas", "Navigation", "⌘1"),
+        new("acc", "Accordion Animado", "Layout", "⌘A"),
+        new("tim", "Timeline Coaxial", "Data", "⌘L"),
+        new("res", "Resizable Split Panes", "Layout", "⌘R"),
+        new("frm", "Slider, Stepper, OTP, DropZone & Rich Text", "Forms", "⌘F"),
+        new("col", "Kanban, FileTree, Carousel & Avatars", "Collections", "⌘K"),
+        new("nav", "Stepper, Segment, Breadcrumbs & Pagination", "Navigation", "⌘N"),
+        new("ai", "AI Chat, Chain of Thought & Prompt Input", "AI", "⌘I"),
         new("ch", "Charts Estadísticos (Area/Bar/Line/Pie)", "Charts", "⌘C"),
-        new("kpi", "KPI Cards & Sparklines", "Analytics", "⌘K"),
+        new("kpi", "KPI Cards & Sparklines", "Analytics", "⌘P"),
         new("dg", "DataGrid Enterprise", "Data", "⌘G"),
-        new("mod", "Modal & Drawer", "Overlays", "⌘M"),
-        new("acc", "Accordion Colapsable", "Layout", "⌘A"),
-        new("tim", "Timeline de Auditoría", "Layout", "⌘L"),
-        new("rat", "Rating & Reacciones", "Feedback", "⌘R")
+        new("btn", "Button & ButtonGroup", "Forms", "⌘B")
     };
 
     private void NavigateToSearchResult(SugarCommandItem item)
@@ -275,17 +302,19 @@
         _showCommand = false;
         var route = item.Id switch
         {
-            "btn" => "docs/button",
-            "inp" => "docs/input",
-            "sel" => "docs/select",
-            "dtp" => "docs/datepicker",
+            "tbl" => "docs/table",
+            "tab" => "docs/tabs",
+            "acc" => "docs/accordion",
+            "tim" => "docs/timeline",
+            "res" => "docs/resizable",
+            "frm" => "docs/forms-advanced",
+            "col" => "docs/collections",
+            "nav" => "docs/navigation",
+            "ai" => "docs/ai",
             "ch" => "docs/charts",
             "kpi" => "docs/kpi",
             "dg" => "docs/datagrid",
-            "mod" => "docs/modal",
-            "acc" => "docs/accordion",
-            "tim" => "docs/timeline",
-            "rat" => "docs/rating",
+            "btn" => "docs/button",
             _ => ""
         };
         Nav.NavigateTo(route);

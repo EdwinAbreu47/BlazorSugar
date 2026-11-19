@@ -1,0 +1,71 @@
+@page "/docs/resizable"
+
+<PageTitle>SugarResizable - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Layout &amp; Split Panes
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Resizable
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Contenedor de paneles divididos redimensionables con barra divisoria interactiva, presets rápidos de proporción (30/70, 50/50, 70/30) y control deslizante fluido.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface">
+            <SugarResizable @bind-SplitPercentage="_split" Height="240">
+                <FirstPane>
+                    <div class="h-full flex flex-col justify-between p-4 rounded-xl bg-accent/10 border border-accent/20">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-accent">Panel Izquierdo</span>
+                            <h4 class="text-base font-bold text-foreground mt-1">Explorador /Navegación</h4>
+                            <p class="text-xs text-muted mt-1 leading-relaxed">
+                                Ajusta el control deslizante inferior o usa los botones superiores para redimensionar dinámicamente ambos paneles.
+                            </p>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-accent">Ancho: @_split.ToString("0")%</span>
+                    </div>
+                </FirstPane>
+                <SecondPane>
+                    <div class="h-full flex flex-col justify-between p-4 rounded-xl bg-surface-secondary/70 border border-border">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-muted">Panel Derecho</span>
+                            <h4 class="text-base font-bold text-foreground mt-1">Lienzo de Trabajo Principal</h4>
+                            <p class="text-xs text-muted mt-1 leading-relaxed">
+                                El panel secundario se adapta automáticamente al espacio restante manteniendo el scroll independiente.
+                            </p>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-foreground">Ancho: @((100 - _split).ToString("0"))%</span>
+                    </div>
+                </SecondPane>
+            </SugarResizable>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private double _split = 40;
+
+    private const string _codeExample = @"<SugarResizable @bind-SplitPercentage=""@splitRatio"" Height=""260"">
+    <FirstPane>
+        <div>Contenido del Panel Izquierdo</div>
+    </FirstPane>
+    <SecondPane>
+        <div>Contenido del Panel Derecho</div>
+    </SecondPane>
+</SugarResizable>";
+}

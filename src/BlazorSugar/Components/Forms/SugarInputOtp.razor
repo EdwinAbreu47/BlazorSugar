@@ -1,0 +1,62 @@
+@namespace BlazorSugar.Components.Forms
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("inline-flex flex-col gap-2 select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="text-xs font-medium text-foreground">@Label</label>
+    }
+
+    <div class="inline-flex items-center gap-2">
+        @for (int i = 0; i < Length; i++)
+        {
+            var idx = i;
+            var charVal = idx < _chars.Length ? _chars[idx].ToString() : "";
+            <input type="text"
+                   maxlength="1"
+                   disabled="@Disabled"
+                   value="@charVal"
+                   @oninput="e => HandleCharInput(idx, e)"
+                   class="w-10 h-11 sm:w-11 sm:h-12 text-center text-base font-bold font-mono rounded-xl border border-border bg-surface-secondary/70 text-foreground focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all shadow-2xs" />
+            @if (idx == (Length / 2) - 1 && Length >= 6)
+            {
+                <span class="text-muted font-bold px-0.5">-</span>
+            }
+        }
+    </div>
+
+    @if (!string.IsNullOrEmpty(HelperText))
+    {
+        <span class="text-[11px] text-muted">@HelperText</span>
+    }
+</div>
+
+@code {
+    [Parameter] public string Value { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public int Length { get; set; } = 6;
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? HelperText { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+
+    private char[] _chars = Array.Empty<char>();
+
+    protected override void OnParametersSet()
+    {
+        _chars = new char[Length];
+        for (int i = 0; i < Length; i++)
+        {
+            _chars[i] = i < Value.Length ? Value[i] : ' ';
+        }
+    }
+
+    private async Task HandleCharInput(int index, ChangeEventArgs e)
+    {
+        var str = e.Value?.ToString() ?? "";
+        _chars[index] = str.Length > 0 ? str[^1] : ' ';
+        Value = new string(_chars).TrimEnd();
+        await ValueChanged.InvokeAsync(Value.Replace(" ", ""));
+    }
+}

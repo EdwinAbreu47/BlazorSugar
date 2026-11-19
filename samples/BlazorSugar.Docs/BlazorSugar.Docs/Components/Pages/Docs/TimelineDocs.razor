@@ -6,13 +6,13 @@
     <!-- Header -->
     <div class="border-b border-border/60 pb-6">
         <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
-            Layout &amp; Feeds
+            Data &amp; Feeds
         </div>
         <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
             Timeline
         </h1>
         <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
-            Línea temporal vertical continua para registrar eventos de auditoría, despliegues de software y seguimiento de estados de pedidos.
+            Línea cronológica vertical con alineación coaxial exacta entre los círculos indicadores y el eje conector, badges de estado y marcas de tiempo.
         </p>
     </div>
 
@@ -20,16 +20,25 @@
     <div class="space-y-4">
         <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
-            <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Secondary" OnClick="AddEvent">
-                Agregar Evento al Timeline
-            </SugarButton>
+            <div class="flex items-center gap-2">
+                <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Primary" OnClick="AddEvent">
+                    + Agregar Evento
+                </SugarButton>
+                @if (_events.Count > 4)
+                {
+                    <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Ghost" OnClick="ResetEvents">
+                        Restaurar
+                    </SugarButton>
+                }
+            </div>
         </div>
 
-        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface">
+        <div class="p-6 sm:p-8 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface">
             <SugarTimeline>
                 @foreach (var ev in _events)
                 {
                     <SugarTimelineItem Title="@ev.Title"
+                                       Badge="@ev.Badge"
                                        Time="@ev.Time"
                                        Description="@ev.Description"
                                        Color="@ev.Color" />
@@ -46,28 +55,39 @@
 </div>
 
 @code {
-    public record TimelineEvent(string Title, string Time, string Description, SugarColor Color);
+    public record TimelineEvent(string Title, string Badge, string Time, string Description, SugarColor Color);
 
-    private List<TimelineEvent> _events = new()
+    private List<TimelineEvent> _events = GetInitialEvents();
+
+    private static List<TimelineEvent> GetInitialEvents() => new()
     {
-        new("Versión 0.1.0-preview publicada", "Hace 10 min", "Paquete NuGet compilado con Tailwind CSS v4 y tokens OKLCH.", SugarColor.Success),
-        new("Pruebas bUnit completadas", "Hace 45 min", "9 pruebas unitarias aprobadas al 100% en BlazorSugar.Tests.", SugarColor.Primary),
-        new("Alerta de Capacidad", "Hace 2 horas", "El uso de almacenamiento en caché superó el 80% temporalmente.", SugarColor.Warning),
-        new("Inicialización del Proyecto", "Ayer", "Estructura de solución creada con arquitectura limpia.", SugarColor.Primary)
+        new("Versión 0.1.0-preview publicada", "Release", "Hace 10 min", "Paquete NuGet compilado con Tailwind CSS v4 y tokens OKLCH.", SugarColor.Success),
+        new("Pruebas bUnit completadas", "CI / CD", "Hace 45 min", "Suite de pruebas unitarias aprobada al 100% en BlazorSugar.Tests.", SugarColor.Primary),
+        new("Alerta de Capacidad Resuelta", "Monitoreo", "Hace 2 horas", "El uso de almacenamiento en caché se estabilizó automáticamente tras el auto-escalado.", SugarColor.Warning),
+        new("Inicialización del Repositorio", "Arquitectura", "Ayer", "Estructura de solución creada con componentes modulares para .NET 10.", SugarColor.Primary)
     };
 
     private void AddEvent()
     {
-        _events.Insert(0, new("Nueva interacción registrada", "Justo ahora", "El usuario hizo clic en agregar evento dinámico.", SugarColor.Accent));
+        _events.Insert(0, new(
+            $"Despliegue #{_events.Count + 1} verificado",
+            "Live",
+            DateTime.Now.ToString("HH:mm:ss"),
+            "Nuevo nodo insertado dinámicamente con alineación coaxial verificada.",
+            SugarColor.Success));
     }
+
+    private void ResetEvents() => _events = GetInitialEvents();
 
     private const string _codeExample = @"<SugarTimeline>
     <SugarTimelineItem Title=""Despliegue a Producción""
+                       Badge=""Release""
                        Time=""10:45 AM""
                        Description=""Servicio desplegado sin tiempo de inactividad.""
                        Color=""SugarColor.Success"" />
 
     <SugarTimelineItem Title=""Revisión de Seguridad""
+                       Badge=""Security""
                        Time=""09:15 AM""
                        Description=""Análisis de dependencias completado con éxito.""
                        Color=""SugarColor.Primary"" />

@@ -1,7 +1,7 @@
 @namespace BlazorSugar.Components.Layout
 @inherits SugarComponentBase
 
-<div class="@CssBuilder.Default("relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-border select-none").AddClass(Class).Build()"
+<div class="@CssBuilder.Default("relative flex flex-col select-none").AddClass(Class).Build()"
      style="@Style"
      @attributes="AdditionalAttributes">
     @ChildContent

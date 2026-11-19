@@ -1,0 +1,13 @@
+@namespace BlazorSugar.Components.Data
+@inherits SugarComponentBase
+
+<thead class="@CssBuilder.Default("bg-surface-secondary/70 border-b border-border/80 text-muted text-[11px] font-semibold uppercase tracking-wider select-none").AddClass(Class).Build()"
+       style="@Style"
+       @attributes="AdditionalAttributes">
+    <tr>
+        @ChildContent
+    </tr>
+</thead>
+
+@code {
+}

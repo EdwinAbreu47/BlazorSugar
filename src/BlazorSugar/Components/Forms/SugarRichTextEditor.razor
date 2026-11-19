@@ -1,0 +1,70 @@
+@namespace BlazorSugar.Components.Forms
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full rounded-2xl border border-border/80 bg-surface/80 overflow-hidden shadow-surface select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    <!-- Formatting Toolbar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-surface-secondary/70 border-b border-border/70">
+        <div class="flex flex-wrap items-center gap-1">
+            <button type="button" @onclick='() => InsertTag("**", "**")' title="Negrita" class="@ToolbarBtnClass">
+                <span class="font-bold">B</span>
+            </button>
+            <button type="button" @onclick='() => InsertTag("_", "_")' title="Cursiva" class="@ToolbarBtnClass">
+                <span class="italic font-serif">I</span>
+            </button>
+            <button type="button" @onclick='() => InsertTag("~~", "~~")' title="Tachado" class="@ToolbarBtnClass">
+                <span class="line-through">S</span>
+            </button>
+            <div class="w-[1px] h-4 bg-border mx-1"></div>
+            <button type="button" @onclick='() => InsertPrefix("## ")' title="Encabezado" class="@ToolbarBtnClass">
+                <span class="font-bold text-[11px]">H2</span>
+            </button>
+            <button type="button" @onclick='() => InsertPrefix("- ")' title="Lista" class="@ToolbarBtnClass">
+                <span>• Lista</span>
+            </button>
+            <button type="button" @onclick='() => InsertTag("`", "`")' title="Código" class="@ToolbarBtnClass">
+                <span class="font-mono text-[11px]">&lt;/&gt;</span>
+            </button>
+        </div>
+
+        <span class="text-[11px] font-mono text-muted">
+            @(Value?.Length ?? 0) caracteres
+        </span>
+    </div>
+
+    <!-- Editor Textarea -->
+    <textarea rows="@Rows"
+              value="@Value"
+              placeholder="@(Placeholder ?? "Escribe contenido enriquecido aquí...")"
+              @oninput="HandleInput"
+              class="w-full p-4 bg-transparent text-xs sm:text-sm text-foreground placeholder:text-muted/60 focus:outline-none resize-y leading-relaxed font-sans"></textarea>
+</div>
+
+@code {
+    [Parameter] public string Value { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public int Rows { get; set; } = 5;
+
+    private const string ToolbarBtnClass = "px-2.5 py-1 rounded-lg text-xs text-muted hover:text-foreground hover:bg-surface border border-transparent hover:border-border/60 transition-all cursor-pointer";
+
+    private async Task HandleInput(ChangeEventArgs e)
+    {
+        Value = e.Value?.ToString() ?? string.Empty;
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private async Task InsertTag(string prefix, string suffix)
+    {
+        Value = $"{Value} {prefix}texto{suffix}";
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private async Task InsertPrefix(string prefix)
+    {
+        Value = string.IsNullOrEmpty(Value) ? $"{prefix}Elemento" : $"{Value}\n{prefix}Elemento";
+        await ValueChanged.InvokeAsync(Value);
+    }
+}

@@ -1,6 +1,6 @@
 @page "/docs/rating"
 
-<PageTitle>SugarRating &amp; Feedback - BlazorSugar</PageTitle>
+<PageTitle>SugarRating, Pressable &amp; Feedback - BlazorSugar</PageTitle>
 
 <div class="space-y-10 max-w-5xl">
     <!-- Header -->
@@ -9,10 +9,10 @@
             Feedback &amp; Impressions
         </div>
         <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-            Rating &amp; Reacciones
+            Rating, Pressable Feedback, Emoji &amp; Number Value
         </h1>
         <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
-            Componentes interactivos de valoración de usuarios: estrellas con vista previa al pasar el ratón (hover), reacciones de emoji estilo colaboración y visualización de métricas numéricas.
+            Componentes interactivos de valoración y respuesta táctil: estrellas con vista previa al pasar el ratón (<code>SugarRating</code>), tarjetas de retroalimentación al presionar (<code>SugarPressableFeedback</code>), reacciones de emoji (<code>SugarEmojiReaction</code>), progreso circular (<code>SugarProgressCircle</code>) y visualización de métricas (<code>SugarNumberValue</code>).
         </p>
     </div>
 
@@ -23,7 +23,7 @@
         <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
             <!-- 1. Star Rating -->
             <div>
-                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">Valoración con Estrellas (SugarRating)</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">1. Valoración con Estrellas (SugarRating)</span>
                 <div class="flex flex-col sm:flex-row sm:items-center gap-6">
                     <div class="space-y-1">
                         <span class="text-xs text-muted block">Tamaño Grande (Interactivo):</span>
@@ -40,21 +40,50 @@
                 </div>
             </div>
 
-            <!-- 2. Emoji Reactions -->
+            <!-- 2. Pressable Feedback -->
             <div class="pt-4 border-t border-border/60">
-                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">Emoji Reaction Buttons</span>
-                <div class="flex flex-wrap items-center gap-2">
-                    <SugarEmojiReaction Emoji="🔥" Count="24" IsActive="true" />
-                    <SugarEmojiReaction Emoji="❤️" Count="18" />
-                    <SugarEmojiReaction Emoji="🚀" Count="42" />
-                    <SugarEmojiReaction Emoji="✨" Count="9" />
-                    <SugarEmojiReaction Emoji="👀" Count="5" />
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">2. Pressable Feedback (Haz clic para sentir el micro-escalado)</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <SugarPressableFeedback Title="Aplaudir Lanzamiento"
+                                            Description="Haz clic repetidamente para incrementar"
+                                            @bind-PressCount="_clapCount">
+                        <Icon>👏</Icon>
+                    </SugarPressableFeedback>
+
+                    <SugarPressableFeedback Title="Impulsar Rendimiento"
+                                            Description="Respuesta táctil instantánea"
+                                            @bind-PressCount="_boostCount">
+                        <Icon>⚡</Icon>
+                    </SugarPressableFeedback>
                 </div>
             </div>
 
-            <!-- 3. Number Value with Trend -->
+            <!-- 3. Emoji Reactions & Progress Circle -->
+            <div class="pt-4 border-t border-border/60 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">3. Emoji Reaction Buttons</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <SugarEmojiReaction Emoji="🔥" Count="24" IsActive="true" />
+                        <SugarEmojiReaction Emoji="❤️" Count="18" />
+                        <SugarEmojiReaction Emoji="🚀" Count="42" />
+                        <SugarEmojiReaction Emoji="✨" Count="9" />
+                        <SugarEmojiReaction Emoji="👀" Count="5" />
+                    </div>
+                </div>
+
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">4. SugarProgressCircle</span>
+                    <div class="flex flex-wrap items-center gap-6">
+                        <SugarProgressCircle Value="78" Label="CPU" Color="SugarColor.Primary" />
+                        <SugarProgressCircle Value="92" Label="Salud" Color="SugarColor.Success" />
+                        <SugarProgressCircle Value="45" Label="Memoria" Color="SugarColor.Warning" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Number Value with Trend -->
             <div class="pt-4 border-t border-border/60">
-                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">SugarNumberValue</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">5. SugarNumberValue</span>
                 <div class="flex flex-wrap items-center gap-8">
                     <SugarNumberValue Value="28441" Prefix="$" Label="Ingresos Totales" Trend="12.4" Size="SugarSize.Lg" />
                     <SugarNumberValue Value="538" Label="Nuevos Leads" Trend="3.6" Size="SugarSize.Lg" />
@@ -73,13 +102,18 @@
 
 @code {
     private double _ratingVal = 4.5;
+    private int _clapCount = 12;
+    private int _boostCount = 5;
 
     private const string _codeExample = @"<SugarRating @bind-Value=""@productScore"" Size=""SugarSize.Lg"" />
 
+<SugarPressableFeedback Title=""Aplaudir""
+                        Description=""Haz clic para reaccionar""
+                        @bind-PressCount=""@claps"" />
+
 <SugarEmojiReaction Emoji=""🚀"" Count=""42"" />
 
-<SugarNumberValue Value=""28441""
-                  Prefix=""$""
-                  Label=""Ventas Semanales""
-                  Trend=""12.4"" />";
+<SugarProgressCircle Value=""85"" Label=""Completado"" Color=""SugarColor.Success"" />
+
+<SugarNumberValue Value=""28441"" Prefix=""$"" Label=""Ventas"" Trend=""12.4"" />";
 }

@@ -9,15 +9,18 @@
 
     <!-- Tab List Header -->
     <div class="@TabListClass" role="tablist">
-        <CascadingValue Value="this" IsFixed="true">
+        <CascadingValue Value="this">
             @ChildContent
         </CascadingValue>
     </div>
 
     <!-- Active Tab Panel -->
-    <div class="mt-4 focus:outline-none" role="tabpanel">
-        @ActiveTab?.ChildContent
-    </div>
+    @if (ActiveTab?.ChildContent != null)
+    {
+        <div class="mt-4 focus:outline-none animate-in fade-in duration-200" role="tabpanel">
+            @ActiveTab.ChildContent
+        </div>
+    }
 </div>
 
 @code {
@@ -28,10 +31,16 @@
     public EventCallback<string> ActiveKeyChanged { get; set; }
 
     [Parameter]
-    public string Variant { get; set; } = "solid"; // "solid", "underlined", "bordered"
+    public string Variant { get; set; } = "solid"; // "solid", "pills", "underlined", "bordered", "light"
+
+    [Parameter]
+    public SugarSize Size { get; set; } = SugarSize.Md;
 
     [Parameter]
     public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    [Parameter]
+    public bool FullWidth { get; set; }
 
     private readonly List<SugarTab> _tabs = new();
     internal SugarTab? ActiveTab => _tabs.FirstOrDefault(t => t.Key == ActiveKey) ?? _tabs.FirstOrDefault();
@@ -62,10 +71,19 @@
         StateHasChanged();
     }
 
-    protected string TabListClass => Variant switch
+    protected string TabListClass
     {
-        "underlined" => "inline-flex border-b border-border gap-6 w-full",
-        "bordered" => $"inline-flex p-1 bg-surface border border-border gap-1 {GetRadiusClass(Radius)} shadow-sm",
-        _ => $"inline-flex p-1.5 bg-surface-secondary gap-1 {GetRadiusClass(Radius)}"
-    };
+        get
+        {
+            var widthClass = FullWidth ? "flex w-full" : "inline-flex max-w-full overflow-x-auto";
+            return Variant switch
+            {
+                "underlined" => $"{widthClass} border-b border-border gap-6",
+                "bordered" => $"{widthClass} p-1 bg-transparent border-2 border-border gap-1 {GetRadiusClass(Radius)}",
+                "light" => $"{widthClass} p-1 bg-transparent gap-1.5 {GetRadiusClass(Radius)}",
+                "pills" => $"{widthClass} p-1 bg-surface-secondary/70 border border-border/80 gap-1 {GetRadiusClass(Radius)}",
+                _ => $"{widthClass} p-1 bg-surface-secondary/90 border border-border/80 gap-1 {GetRadiusClass(Radius)} shadow-2xs"
+            };
+        }
+    }
 }

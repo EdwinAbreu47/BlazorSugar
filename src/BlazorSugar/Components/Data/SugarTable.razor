@@ -1,0 +1,46 @@
+@namespace BlazorSugar.Components.Data
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full flex flex-col gap-3").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    @if (TopContent != null)
+    {
+        <div class="w-full">@TopContent</div>
+    }
+
+    <div class="@GetWrapperClasses()">
+        <div class="overflow-x-auto">
+            <CascadingValue Value="this">
+                <table class="w-full text-left border-collapse">
+                    @ChildContent
+                </table>
+            </CascadingValue>
+        </div>
+    </div>
+
+    @if (BottomContent != null)
+    {
+        <div class="w-full">@BottomContent</div>
+    }
+</div>
+
+@code {
+    [Parameter] public bool Striped { get; set; }
+    [Parameter] public bool Hoverable { get; set; } = true;
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public bool Bordered { get; set; } = true;
+    [Parameter] public RenderFragment? TopContent { get; set; }
+    [Parameter] public RenderFragment? BottomContent { get; set; }
+
+    private string GetWrapperClasses()
+    {
+        var builder = CssBuilder.Default("w-full rounded-2xl bg-surface/80 backdrop-blur-xs overflow-hidden");
+        if (Bordered)
+        {
+            builder.AddClass("border border-border/80 shadow-surface");
+        }
+        return builder.Build();
+    }
+}

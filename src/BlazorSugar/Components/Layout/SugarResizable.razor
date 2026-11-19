@@ -1,0 +1,68 @@
+@namespace BlazorSugar.Components.Layout
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full flex flex-col gap-2 select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    <div class="flex items-center justify-between text-xs text-muted px-1">
+        <span>División de paneles: <strong class="text-foreground font-mono">@SplitPercentage.ToString("0")% / @((100 - SplitPercentage).ToString("0"))%</strong></span>
+        <div class="flex items-center gap-1">
+            <button type="button" @onclick="() => SetSplit(30)" class="px-2 py-0.5 rounded bg-surface-secondary hover:bg-surface-tertiary text-[10px] font-mono cursor-pointer">30/70</button>
+            <button type="button" @onclick="() => SetSplit(50)" class="px-2 py-0.5 rounded bg-surface-secondary hover:bg-surface-tertiary text-[10px] font-mono cursor-pointer">50/50</button>
+            <button type="button" @onclick="() => SetSplit(70)" class="px-2 py-0.5 rounded bg-surface-secondary hover:bg-surface-tertiary text-[10px] font-mono cursor-pointer">70/30</button>
+        </div>
+    </div>
+
+    <div class="relative flex w-full rounded-2xl border border-border/80 bg-surface/70 overflow-hidden shadow-surface"
+         style="height: @(Height)px;">
+        <!-- First Pane -->
+        <div class="h-full overflow-auto p-4 transition-all duration-75"
+             style="width: @(SplitPercentage.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;">
+            @FirstPane
+        </div>
+
+        <!-- Interactive Divider Bar -->
+        <div class="relative w-2 bg-surface-secondary hover:bg-accent/30 border-x border-border/80 flex items-center justify-center shrink-0 transition-colors group">
+            <div class="w-1 h-8 rounded-full bg-muted/50 group-hover:bg-accent transition-colors"></div>
+        </div>
+
+        <!-- Second Pane -->
+        <div class="flex-1 h-full overflow-auto p-4">
+            @SecondPane
+        </div>
+    </div>
+
+    <!-- Smooth Range Adjuster -->
+    <input type="range"
+           min="15"
+           max="85"
+           step="1"
+           value="@SplitPercentage.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+           @oninput="HandleRangeInput"
+           aria-label="Ajustar tamaño de paneles"
+           class="w-full accent-accent cursor-ew-resize h-1.5 bg-surface-secondary rounded-lg" />
+</div>
+
+@code {
+    [Parameter] public RenderFragment? FirstPane { get; set; }
+    [Parameter] public RenderFragment? SecondPane { get; set; }
+    [Parameter] public double SplitPercentage { get; set; } = 50;
+    [Parameter] public EventCallback<double> SplitPercentageChanged { get; set; }
+    [Parameter] public double Height { get; set; } = 220;
+
+    private async Task SetSplit(double val)
+    {
+        SplitPercentage = val;
+        await SplitPercentageChanged.InvokeAsync(SplitPercentage);
+    }
+
+    private async Task HandleRangeInput(ChangeEventArgs e)
+    {
+        if (double.TryParse(e.Value?.ToString(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var val))
+        {
+            SplitPercentage = Math.Clamp(val, 15, 85);
+            await SplitPercentageChanged.InvokeAsync(SplitPercentage);
+        }
+    }
+}

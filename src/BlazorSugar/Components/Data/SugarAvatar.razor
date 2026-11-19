@@ -1,0 +1,70 @@
+@namespace BlazorSugar.Components.Data
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("relative inline-flex items-center justify-center shrink-0 select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    <div class="@GetAvatarClasses()">
+        @if (!string.IsNullOrEmpty(Src))
+        {
+            <img src="@Src" alt="@(Alt ?? Initials)" class="w-full h-full object-cover" />
+        }
+        else
+        {
+            <span>@Initials</span>
+        }
+    </div>
+
+    @if (Status.HasValue)
+    {
+        <span class="@GetStatusDotClass()"></span>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Src { get; set; }
+    [Parameter] public string? Alt { get; set; }
+    [Parameter] public string Initials { get; set; } = "US";
+    [Parameter] public SugarSize Size { get; set; } = SugarSize.Md;
+    [Parameter] public SugarColor Color { get; set; } = SugarColor.Primary;
+    [Parameter] public SugarColor? Status { get; set; }
+    [Parameter] public bool Ringed { get; set; }
+
+    private string GetAvatarClasses()
+    {
+        var builder = CssBuilder.Default("rounded-full overflow-hidden flex items-center justify-center font-bold border")
+            .AddClass("ring-2 ring-surface", Ringed);
+
+        builder.AddClass(Size switch
+        {
+            SugarSize.Xs => "w-6 h-6 text-[10px]",
+            SugarSize.Sm => "w-8 h-8 text-xs",
+            SugarSize.Lg => "w-12 h-12 text-base",
+            SugarSize.Xl => "w-14 h-14 text-lg",
+            _ => "w-10 h-10 text-xs"
+        });
+
+        builder.AddClass(Color switch
+        {
+            SugarColor.Success => "bg-success/15 text-success border-success/30",
+            SugarColor.Warning => "bg-warning/15 text-warning border-warning/30",
+            SugarColor.Danger => "bg-danger/15 text-danger border-danger/30",
+            SugarColor.Secondary => "bg-surface-secondary text-foreground border-border",
+            _ => "bg-accent/15 text-accent border-accent/30"
+        });
+
+        return builder.Build();
+    }
+
+    private string GetStatusDotClass()
+    {
+        var colorCls = Status switch
+        {
+            SugarColor.Success => "bg-success",
+            SugarColor.Warning => "bg-warning",
+            SugarColor.Danger => "bg-danger",
+            _ => "bg-accent"
+        };
+        return $"absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-surface {colorCls}";
+    }
+}

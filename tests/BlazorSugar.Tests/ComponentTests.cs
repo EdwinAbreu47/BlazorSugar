@@ -209,7 +209,7 @@ public class ComponentTests : BunitContext
     }
 
     [Fact]
-    public void SugarAccordion_TogglesItemContent()
+    public void SugarAccordion_TogglesItemContentWithSmoothGridTransition()
     {
         var cut = Render<SugarAccordion>(parameters => parameters
             .AddChildContent(builder =>
@@ -223,10 +223,83 @@ public class ComponentTests : BunitContext
         );
 
         Assert.Contains("Item 1", cut.Markup);
-        Assert.DoesNotContain("Contenido Detallado", cut.Markup);
+        Assert.Contains("grid-rows-[0fr]", cut.Markup);
+        Assert.Contains("aria-expanded=\"false\"", cut.Markup);
 
         cut.Find("button").Click();
+        Assert.Contains("grid-rows-[1fr]", cut.Markup);
+        Assert.Contains("aria-expanded=\"true\"", cut.Markup);
         Assert.Contains("Contenido Detallado", cut.Markup);
+    }
+
+    [Fact]
+    public void SugarTabs_RendersTitleAndLabelAndSwitchesTab()
+    {
+        var cut = Render<BlazorSugar.Components.Collections.SugarTabs>(parameters => parameters
+            .Add(p => p.Variant, "solid")
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<BlazorSugar.Components.Collections.SugarTab>(0);
+                builder.AddAttribute(1, "Key", "t1");
+                builder.AddAttribute(2, "Label", "Visión General");
+                builder.AddAttribute(3, "Badge", "Nuevo");
+                builder.AddAttribute(4, "ChildContent", (RenderFragment)(b => b.AddContent(0, "Panel 1")));
+                builder.CloseComponent();
+
+                builder.OpenComponent<BlazorSugar.Components.Collections.SugarTab>(5);
+                builder.AddAttribute(6, "Key", "t2");
+                builder.AddAttribute(7, "Title", "Analítica");
+                builder.AddAttribute(8, "ChildContent", (RenderFragment)(b => b.AddContent(0, "Panel 2")));
+                builder.CloseComponent();
+            })
+        );
+
+        Assert.Contains("Visión General", cut.Markup);
+        Assert.Contains("Nuevo", cut.Markup);
+        Assert.Contains("Analítica", cut.Markup);
+        Assert.Contains("Panel 1", cut.Markup);
+
+        var tabButtons = cut.FindAll("button[role='tab']");
+        Assert.Equal(2, tabButtons.Count);
+        tabButtons[1].Click();
+
+        Assert.Contains("Panel 2", cut.Markup);
+    }
+
+    [Fact]
+    public void SugarTable_RendersComposableStructure()
+    {
+        var cut = Render<BlazorSugar.Components.Data.SugarTable>(parameters => parameters
+            .Add(p => p.Striped, true)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<BlazorSugar.Components.Data.SugarTableHeader>(0);
+                builder.AddAttribute(1, "ChildContent", (RenderFragment)(hb =>
+                {
+                    hb.OpenComponent<BlazorSugar.Components.Data.SugarTableColumn>(0);
+                    hb.AddAttribute(1, "Title", "Usuario");
+                    hb.CloseComponent();
+                }));
+                builder.CloseComponent();
+
+                builder.OpenComponent<BlazorSugar.Components.Data.SugarTableBody>(2);
+                builder.AddAttribute(3, "ChildContent", (RenderFragment)(bb =>
+                {
+                    bb.OpenComponent<BlazorSugar.Components.Data.SugarTableRow>(0);
+                    bb.AddAttribute(1, "ChildContent", (RenderFragment)(rb =>
+                    {
+                        rb.OpenComponent<BlazorSugar.Components.Data.SugarTableCell>(0);
+                        rb.AddAttribute(1, "ChildContent", (RenderFragment)(cb => cb.AddContent(0, "Kate Moore")));
+                        rb.CloseComponent();
+                    }));
+                    bb.CloseComponent();
+                }));
+                builder.CloseComponent();
+            })
+        );
+
+        Assert.Contains("Usuario", cut.Markup);
+        Assert.Contains("Kate Moore", cut.Markup);
     }
 
     public record TestItem(string Name, string Status);

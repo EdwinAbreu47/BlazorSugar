@@ -1,0 +1,65 @@
+@namespace BlazorSugar.Components.Feedback
+@inherits SugarComponentBase
+
+<button type="button"
+        disabled="@Disabled"
+        @onclick="HandlePress"
+        class="@GetClasses()"
+        style="@Style"
+        @attributes="AdditionalAttributes">
+    <div class="flex items-center gap-3">
+        @if (Icon != null)
+        {
+            <span class="w-9 h-9 rounded-xl bg-accent/15 border border-accent/25 text-accent flex items-center justify-center shrink-0 transition-transform duration-150 group-active:scale-90">
+                @Icon
+            </span>
+        }
+        <div class="text-left">
+            @if (!string.IsNullOrEmpty(Title))
+            {
+                <div class="text-sm font-semibold text-foreground">@Title</div>
+            }
+            @if (!string.IsNullOrEmpty(Description))
+            {
+                <div class="text-xs text-muted">@Description</div>
+            }
+            @if (ChildContent != null)
+            {
+                @ChildContent
+            }
+        </div>
+    </div>
+
+    @if (ShowBadge && PressCount > 0)
+    {
+        <span class="ml-auto px-2 py-0.5 text-xs font-bold font-mono rounded-full bg-accent text-accent-foreground transition-transform duration-150 group-active:scale-110">
+            @PressCount
+        </span>
+    }
+</button>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public RenderFragment? Icon { get; set; }
+    [Parameter] public bool ShowBadge { get; set; } = true;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public int PressCount { get; set; }
+    [Parameter] public EventCallback<int> PressCountChanged { get; set; }
+    [Parameter] public EventCallback OnPress { get; set; }
+
+    private async Task HandlePress()
+    {
+        if (Disabled) return;
+        PressCount++;
+        await PressCountChanged.InvokeAsync(PressCount);
+        await OnPress.InvokeAsync();
+    }
+
+    private string GetClasses()
+    {
+        return CssBuilder.Default("group relative inline-flex items-center justify-between gap-4 p-4 rounded-2xl border border-border/80 bg-surface/80 hover:bg-surface-secondary/70 hover:border-accent/40 active:scale-[0.97] active:bg-accent/10 transition-all duration-150 cursor-pointer select-none shadow-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50 disabled:pointer-events-none")
+            .AddClass(Class)
+            .Build();
+    }
+}

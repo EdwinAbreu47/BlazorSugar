@@ -1,0 +1,65 @@
+@namespace BlazorSugar.Components.Data
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default($"flex items-start gap-3 w-full {(IsUser ? "flex-row-reverse" : "flex-row")}").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    <!-- Avatar -->
+    <div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 @(IsUser ? "bg-accent text-accent-foreground" : "bg-surface-secondary border border-border text-accent")">
+        @(IsUser ? "TÚ" : "AI")
+    </div>
+
+    <!-- Message Body -->
+    <div class="flex flex-col max-w-[85%] sm:max-w-[75%] gap-1.5 @(IsUser ? "items-end" : "items-start")">
+        <div class="flex items-center gap-2 text-[11px] text-muted px-1">
+            <span class="font-semibold text-foreground">@(Sender ?? (IsUser ? "Usuario" : "Asistente Sugar AI"))</span>
+            @if (!string.IsNullOrEmpty(Timestamp))
+            {
+                <span>• @Timestamp</span>
+            }
+        </div>
+
+        @if (!string.IsNullOrEmpty(ReasoningTrace) && !IsUser)
+        {
+            <div class="w-full rounded-xl border border-border/70 bg-surface-secondary/40 overflow-hidden text-xs">
+                <button type="button"
+                        @onclick="() => _showReasoning = !_showReasoning"
+                        class="w-full flex items-center justify-between px-3 py-1.5 text-muted hover:text-foreground transition-colors cursor-pointer">
+                    <span class="flex items-center gap-1.5 font-medium">
+                        <span class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"></span>
+                        <span>Cadena de Razonamiento (Chain of Thought)</span>
+                    </span>
+                    <svg class="w-3.5 h-3.5 transition-transform duration-200 @(_showReasoning ? "rotate-180" : "")" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+                <div class="grid transition-all duration-200 ease-in-out @(_showReasoning ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")">
+                    <div class="overflow-hidden">
+                        <div class="px-3 pb-2.5 pt-1 text-[11px] text-muted font-mono border-t border-border/40 leading-relaxed">
+                            @ReasoningTrace
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="px-4 py-3 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-2xs @(IsUser ? "bg-accent text-accent-foreground rounded-tr-xs" : "bg-surface border border-border/80 text-foreground rounded-tl-xs")">
+            @if (!string.IsNullOrEmpty(Text))
+            {
+                @Text
+            }
+            @ChildContent
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool IsUser { get; set; }
+    [Parameter] public string? Sender { get; set; }
+    [Parameter] public string? Timestamp { get; set; }
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public string? ReasoningTrace { get; set; }
+
+    private bool _showReasoning = false;
+}

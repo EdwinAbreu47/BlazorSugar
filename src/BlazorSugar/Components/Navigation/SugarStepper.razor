@@ -1,0 +1,74 @@
+@namespace BlazorSugar.Components.Navigation
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    <div class="flex items-center justify-between w-full">
+        @for (int i = 0; i < Steps.Count; i++)
+        {
+            var idx = i;
+            var step = Steps[idx];
+            var isCompleted = idx < CurrentStep;
+            var isActive = idx == CurrentStep;
+
+            <div class="flex items-center @(idx < Steps.Count - 1 ? "flex-1" : "")">
+                <button type="button"
+                        @onclick="() => SelectStep(idx)"
+                        class="flex items-center gap-3 text-left group cursor-pointer focus:outline-none">
+                    <span class="@GetStepCircleClass(isCompleted, isActive)">
+                        @if (isCompleted)
+                        {
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        }
+                        else
+                        {
+                            <span>@(idx + 1)</span>
+                        }
+                    </span>
+
+                    <div class="hidden sm:flex flex-col">
+                        <span class="text-xs font-semibold @(isActive || isCompleted ? "text-foreground" : "text-muted")">
+                            @step.Title
+                        </span>
+                        @if (!string.IsNullOrEmpty(step.Subtitle))
+                        {
+                            <span class="text-[11px] text-muted">@step.Subtitle</span>
+                        }
+                    </div>
+                </button>
+
+                @if (idx < Steps.Count - 1)
+                {
+                    <div class="flex-1 h-0.5 mx-3 sm:mx-4 rounded-full transition-colors duration-300 @(isCompleted ? "bg-accent" : "bg-border")"></div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    public record StepperItem(string Title, string? Subtitle = null);
+
+    [Parameter] public List<StepperItem> Steps { get; set; } = new();
+    [Parameter] public int CurrentStep { get; set; } = 0;
+    [Parameter] public EventCallback<int> CurrentStepChanged { get; set; }
+
+    private async Task SelectStep(int idx)
+    {
+        CurrentStep = idx;
+        await CurrentStepChanged.InvokeAsync(CurrentStep);
+    }
+
+    private static string GetStepCircleClass(bool isCompleted, bool isActive)
+    {
+        var baseCls = "w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-200 shrink-0";
+        if (isCompleted)
+            return $"{baseCls} bg-accent text-accent-foreground shadow-xs";
+        if (isActive)
+            return $"{baseCls} bg-accent/15 text-accent border-2 border-accent ring-4 ring-accent/10";
+        return $"{baseCls} bg-surface-secondary text-muted border border-border";
+    }
+}

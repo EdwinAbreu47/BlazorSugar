@@ -1,20 +1,26 @@
 @namespace BlazorSugar.Components.Layout
 @inherits SugarComponentBase
 
-<div class="@CssBuilder.Default("w-full divide-y divide-border/60 rounded-2xl border border-border/80 bg-surface/70 overflow-hidden shadow-surface").AddClass(Class).Build()"
+<div class="@GetContainerClasses()"
      style="@Style"
      @attributes="AdditionalAttributes">
-    <CascadingValue Value="this" IsFixed="true">
+    <CascadingValue Value="this">
         @ChildContent
     </CascadingValue>
 </div>
 
 @code {
     [Parameter] public bool AllowMultiple { get; set; } = false;
+    [Parameter] public string Variant { get; set; } = "default"; // "default", "splitted", "bordered", "shadow"
 
     private readonly HashSet<string> _openItemIds = new();
 
     public bool IsItemOpen(string id) => _openItemIds.Contains(id);
+
+    public void RegisterInitialOpen(string id)
+    {
+        _openItemIds.Add(id);
+    }
 
     public void ToggleItem(string id)
     {
@@ -28,5 +34,28 @@
             _openItemIds.Add(id);
         }
         StateHasChanged();
+    }
+
+    private string GetContainerClasses()
+    {
+        var builder = CssBuilder.Default("w-full");
+
+        switch (Variant)
+        {
+            case "splitted":
+                builder.AddClass("flex flex-col gap-3");
+                break;
+            case "bordered":
+                builder.AddClass("divide-y divide-border rounded-2xl border-2 border-border bg-transparent overflow-hidden");
+                break;
+            case "shadow":
+                builder.AddClass("divide-y divide-border/60 rounded-2xl border border-border/80 bg-surface shadow-overlay overflow-hidden");
+                break;
+            default:
+                builder.AddClass("divide-y divide-border/60 rounded-2xl border border-border/80 bg-surface/70 overflow-hidden shadow-surface");
+                break;
+        }
+
+        return builder.AddClass(Class).Build();
     }
 }

@@ -1,0 +1,150 @@
+@page "/docs/collections"
+
+<PageTitle>Kanban, FileTree, Carousel &amp; Avatars - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Data Collections &amp; Productivity
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Kanban, FileTree, Carousel &amp; Avatars
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Colecciones visuales de productividad: tableros Kanban interactivos, árbol jerárquico de archivos (<code>SugarFileTree</code>), carrusel de diapositivas (<code>SugarCarousel</code>) y grupos de avatares con estado.
+        </p>
+    </div>
+
+    <!-- 1. Interactive Kanban Board -->
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="text-lg font-bold text-foreground">1. SugarKanban (Tablero de Tareas Interactivo)</h3>
+                <p class="text-xs text-muted">Usa las flechas en cada tarjeta para mover las tareas entre columnas en tiempo real.</p>
+            </div>
+            <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Primary" OnClick="AddKanbanTask">
+                + Nueva Tarea
+            </SugarButton>
+        </div>
+
+        <SugarKanban Columns="@_kanbanCols" Cards="@_kanbanCards" />
+    </div>
+
+    <!-- 2. File Tree & Carousel -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- File Tree -->
+        <div class="space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-foreground">2. SugarFileTree</h3>
+                <span class="text-xs font-mono text-accent">@(_selectedFile ?? "Ningún archivo")</span>
+            </div>
+            <SugarFileTree Nodes="@_fileTree" @bind-SelectedFile="_selectedFile" />
+        </div>
+
+        <!-- Carousel & Avatars -->
+        <div class="space-y-6">
+            <div class="space-y-3">
+                <h3 class="text-lg font-bold text-foreground">3. SugarCarousel</h3>
+                <SugarCarousel Slides="@_slides" />
+            </div>
+
+            <div class="p-5 rounded-2xl border border-border/80 bg-surface/70 space-y-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block">4. SugarAvatar &amp; SugarAvatarGroup</span>
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <SugarAvatar Initials="KM" Color="SugarColor.Primary" Status="SugarColor.Success" Size="SugarSize.Lg" />
+                        <SugarAvatar Initials="AV" Color="SugarColor.Success" Status="SugarColor.Success" Size="SugarSize.Md" />
+                        <SugarAvatar Initials="ER" Color="SugarColor.Warning" Status="SugarColor.Warning" Size="SugarSize.Sm" />
+                    </div>
+
+                    <SugarAvatarGroup ExtraCount="8">
+                        <SugarAvatar Initials="KM" Color="SugarColor.Primary" Ringed="true" />
+                        <SugarAvatar Initials="AV" Color="SugarColor.Success" Ringed="true" />
+                        <SugarAvatar Initials="ER" Color="SugarColor.Accent" Ringed="true" />
+                        <SugarAvatar Initials="DK" Color="SugarColor.Warning" Ringed="true" />
+                    </SugarAvatarGroup>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private string? _selectedFile = "Program.cs";
+
+    private List<SugarKanban.KanbanColumn> _kanbanCols = new()
+    {
+        new("todo", "Por Hacer", "bg-amber-400"),
+        new("progress", "En Progreso", "bg-accent"),
+        new("done", "Completado", "bg-emerald-500")
+    };
+
+    private List<SugarKanban.KanbanCard> _kanbanCards = new()
+    {
+        new() { Code = "SUG-101", Title = "Integrar motor de estilos Tailwind CSS v4", ColumnKey = "done", Priority = "Alta", Assignee = "Kate Moore" },
+        new() { Code = "SUG-102", Title = "Optimizar primitivas SVG de gráficos", ColumnKey = "progress", Priority = "Alta", Assignee = "Alex Vance" },
+        new() { Code = "SUG-103", Title = "Diseñar vistas dedicadas de documentación", ColumnKey = "progress", Priority = "Media", Assignee = "Elena Rostova" },
+        new() { Code = "SUG-104", Title = "Publicar versión 1.0 en repositorio NuGet", ColumnKey = "todo", Priority = "Baja", Assignee = "David Kim" }
+    };
+
+    private List<SugarFileTree.FileTreeNode> _fileTree = new()
+    {
+        new("src", true, true, new()
+        {
+            new("BlazorSugar", true, true, new()
+            {
+                new("Components", true, true, new()
+                {
+                    new("SugarTable.razor"),
+                    new("SugarTabs.razor"),
+                    new("SugarAccordion.razor")
+                }),
+                new("Styles", true, false, new()
+                {
+                    new("blazorsugar.css"),
+                    new("tokens.css")
+                }),
+                new("BlazorSugar.csproj")
+            })
+        }),
+        new("Program.cs"),
+        new("README.md")
+    };
+
+    private List<SugarCarousel.CarouselSlide> _slides = new()
+    {
+        new("Arquitectura Nativa para .NET 10", "Diseñado desde cero aprovechando el nuevo compilador Razor y renderizado interactivo de alta velocidad.", "Destacado"),
+        new("Tokens Semánticos OKLCH", "Contraste perceptual uniforme que adapta automáticamente superficies, bordes y acentos en modo claro y oscuro.", "Diseño"),
+        new("Cero Fricción de Configuración", "Instala el paquete NuGet, registra AddBlazorSugar() y utiliza más de 50 componentes listos para producción.", "DX")
+    };
+
+    private void AddKanbanTask()
+    {
+        _kanbanCards.Add(new()
+        {
+            Code = $"SUG-{100 + _kanbanCards.Count + 1}",
+            Title = "Nueva tarea agregada desde el playground interactivo",
+            ColumnKey = "todo",
+            Priority = "Media",
+            Assignee = "Equipo Core"
+        });
+    }
+
+    private const string _codeExample = @"<SugarKanban Columns=""@columns"" Cards=""@cards"" />
+
+<SugarFileTree Nodes=""@treeNodes"" @bind-SelectedFile=""@activeFile"" />
+
+<SugarCarousel Slides=""@slides"" />
+
+<SugarAvatarGroup ExtraCount=""5"">
+    <SugarAvatar Initials=""KM"" Ringed=""true"" />
+    <SugarAvatar Initials=""AV"" Ringed=""true"" />
+</SugarAvatarGroup>";
+}

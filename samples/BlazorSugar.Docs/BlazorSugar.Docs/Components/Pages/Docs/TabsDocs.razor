@@ -6,47 +6,116 @@
     <!-- Header -->
     <div class="border-b border-border/60 pb-6">
         <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
-            Navigation &amp; Tabs
+            Navigation &amp; Collections
         </div>
         <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
             Tabs &amp; Pestañas
         </h1>
         <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
-            Pestañas de navegación con indicador activo deslizante, soporte de iconos y cambio de vistas reactivo instantáneo.
+            Pestañas de navegación accesibles con 5 variantes visuales (<code>solid</code>, <code>pills</code>, <code>underlined</code>, <code>bordered</code>, <code>light</code>), soporte de iconos, contadores badge y cambio reactivo instantáneo.
         </p>
     </div>
 
-    <!-- Live Interactive Playground -->
+    <!-- 1. Interactive Variant Switcher Playground -->
     <div class="space-y-4">
-        <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h3 class="text-lg font-bold text-foreground">1. Playground Interactivo de Variantes</h3>
+                <p class="text-xs text-muted">Selecciona la variante visual y haz clic en las pestañas para cambiar el panel activo.</p>
+            </div>
 
-        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface">
-            <SugarTabs ActiveKey="@_activeTab" ActiveKeyChanged="k => _activeTab = k">
-                <SugarTab Key="overview" Label="Visión General">
-                    <div class="p-4 rounded-xl bg-surface-secondary/40 border border-border/50 space-y-2 mt-4">
-                        <h4 class="text-sm font-semibold text-foreground">Resumen del Proyecto</h4>
-                        <p class="text-xs text-muted leading-relaxed">
-                            BlazorSugar proporciona más de 30 componentes de altísimo rendimiento con estilizado nativo en Tailwind CSS v4, sin librerías pesadas de JavaScript ni fricciones de configuración.
-                        </p>
-                    </div>
+            <!-- Variant Selector -->
+            <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-surface-secondary border border-border text-xs">
+                @foreach (var v in _variants)
+                {
+                    <button type="button"
+                            @onclick="() => _selectedVariant = v"
+                            class="px-2.5 py-1 rounded-lg font-semibold capitalize transition-all cursor-pointer @(_selectedVariant == v ? "bg-accent text-accent-foreground shadow-2xs" : "text-muted hover:text-foreground")">
+                        @v
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <SugarTabs @bind-ActiveKey="_activeTab" Variant="@_selectedVariant" FullWidth="@_fullWidth">
+                <SugarTab Key="overview" Title="Visión General" Badge="Nuevo">
+                    <Icon>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    </Icon>
+                    <ChildContent>
+                        <div class="p-5 rounded-xl bg-surface-secondary/50 border border-border/70 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-sm font-bold text-foreground">Resumen Ejecutivo de la Plataforma</h4>
+                                <SugarChip Color="SugarColor.Success" Size="SugarSize.Sm">Operativo</SugarChip>
+                            </div>
+                            <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                                Estás visualizando el panel de <strong>Visión General</strong> con la variante <code>@_selectedVariant</code>. BlazorSugar renderiza únicamente el contenido de la pestaña activa manteniendo un estado limpio y veloz.
+                            </p>
+                        </div>
+                    </ChildContent>
                 </SugarTab>
-                <SugarTab Key="analytics" Label="Analítica &amp; Métricas">
-                    <div class="p-4 rounded-xl bg-surface-secondary/40 border border-border/50 space-y-2 mt-4">
-                        <h4 class="text-sm font-semibold text-foreground">Rendimiento en Vivo</h4>
-                        <p class="text-xs text-muted leading-relaxed">
-                            Tiempo de respuesta del servidor: <strong class="text-accent">1.2ms</strong>. Tasa de renderizado: 60fps con cálculo en microsegundos vía System.Text.Encodings y SignalR.
-                        </p>
-                    </div>
+
+                <SugarTab Key="analytics" Title="Analítica &amp; Tráfico" Badge="24">
+                    <Icon>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    </Icon>
+                    <ChildContent>
+                        <div class="p-5 rounded-xl bg-surface-secondary/50 border border-border/70 space-y-3">
+                            <h4 class="text-sm font-bold text-foreground">Métricas de Rendimiento en Tiempo Real</h4>
+                            <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                                Latencia media del servidor: <strong class="text-accent font-mono">1.2 ms</strong> • Eventos procesados: <strong class="text-foreground font-mono">148,920/seg</strong>.
+                            </p>
+                            <SugarProgressBar Value="84" Color="SugarColor.Accent" />
+                        </div>
+                    </ChildContent>
                 </SugarTab>
-                <SugarTab Key="security" Label="Seguridad &amp; Auditoría">
-                    <div class="p-4 rounded-xl bg-surface-secondary/40 border border-border/50 space-y-2 mt-4">
-                        <h4 class="text-sm font-semibold text-foreground">Auditoría de Acceso</h4>
-                        <p class="text-xs text-muted leading-relaxed">
-                            Autenticación de dos factores requerida para todos los roles administrativos. Registro de cambios inmutable en base de datos.
-                        </p>
-                    </div>
+
+                <SugarTab Key="security" Title="Seguridad &amp; Permisos" Badge="PRO">
+                    <Icon>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    </Icon>
+                    <ChildContent>
+                        <div class="p-5 rounded-xl bg-surface-secondary/50 border border-border/70 space-y-2">
+                            <h4 class="text-sm font-bold text-foreground">Políticas de Acceso y Auditoría</h4>
+                            <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                                Autenticación multifactor (MFA) habilitada para todos los administradores. Las llaves criptográficas rotan automáticamente cada 30 días.
+                            </p>
+                        </div>
+                    </ChildContent>
                 </SugarTab>
+
+                <SugarTab Key="disabled" Title="Archivado (Inactivo)" Disabled="true" />
             </SugarTabs>
+
+            <div class="pt-4 border-t border-border/50 flex items-center justify-between">
+                <span class="text-xs text-muted">Pestaña activa: <strong class="text-accent font-mono">@_activeTab</strong></span>
+                <SugarSwitch @bind-Value="_fullWidth" Label="Ancho Completo (FullWidth)" />
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Side-by-Side Comparison of All Variants -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">2. Comparativa de Estilos Incorporados</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="p-5 rounded-2xl border border-border/80 bg-surface/70 space-y-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block">Variante Underlined</span>
+                <SugarTabs Variant="underlined">
+                    <SugarTab Key="u1" Title="Cuenta" />
+                    <SugarTab Key="u2" Title="Notificaciones" Badge="4" />
+                    <SugarTab Key="u3" Title="Facturación" />
+                </SugarTabs>
+            </div>
+
+            <div class="p-5 rounded-2xl border border-border/80 bg-surface/70 space-y-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block">Variante Pills</span>
+                <SugarTabs Variant="pills">
+                    <SugarTab Key="p1" Title="Mensual" />
+                    <SugarTab Key="p2" Title="Anual (-20%)" />
+                    <SugarTab Key="p3" Title="Enterprise" />
+                </SugarTabs>
+            </div>
         </div>
     </div>
 
@@ -59,13 +128,19 @@
 
 @code {
     private string _activeTab = "overview";
+    private string _selectedVariant = "solid";
+    private bool _fullWidth = false;
+    private readonly string[] _variants = { "solid", "pills", "underlined", "bordered", "light" };
 
-    private const string _codeExample = @"<SugarTabs @bind-ActiveKey=""@activeKey"">
-    <SugarTab Key=""tab1"" Label=""Perfil"">
-        <p>Contenido del perfil</p>
+    private const string _codeExample = @"<SugarTabs @bind-ActiveKey=""@activeTab"" Variant=""solid"">
+    <SugarTab Key=""overview"" Title=""Visión General"" Badge=""Nuevo"">
+        <p>Contenido principal de visión general.</p>
     </SugarTab>
-    <SugarTab Key=""tab2"" Label=""Ajustes"">
-        <p>Contenido de ajustes</p>
+    <SugarTab Key=""analytics"" Title=""Analítica"" Badge=""24"">
+        <p>Panel de métricas en tiempo real.</p>
+    </SugarTab>
+    <SugarTab Key=""settings"" Title=""Configuración"">
+        <p>Opciones de seguridad y cuenta.</p>
     </SugarTab>
 </SugarTabs>";
 }

@@ -1,39 +1,56 @@
 @namespace BlazorSugar.Components.Layout
 @inherits SugarComponentBase
 
-<div class="@CssBuilder.Default("transition-colors").AddClass(Class).Build()"
+<div class="@GetItemClasses()"
      style="@Style"
      @attributes="AdditionalAttributes">
     <button type="button"
+            aria-expanded="@(IsOpen ? "true" : "false")"
+            disabled="@Disabled"
             @onclick="HandleToggle"
-            class="w-full flex items-center justify-between p-4 sm:p-5 text-left font-medium text-foreground hover:bg-surface-secondary/50 transition-colors cursor-pointer select-none">
-        <div class="flex items-center gap-3">
+            class="w-full flex items-center justify-between p-4 sm:p-5 text-left font-medium text-foreground hover:bg-surface-secondary/50 transition-colors cursor-pointer select-none disabled:opacity-50 disabled:pointer-events-none">
+        <div class="flex items-center gap-3.5 min-w-0">
             @if (Icon != null)
             {
-                <span class="text-accent">@Icon</span>
+                <span class="w-8 h-8 rounded-xl bg-accent/10 border border-accent/20 text-accent flex items-center justify-center shrink-0">
+                    @Icon
+                </span>
             }
-            <span class="text-sm font-semibold tracking-tight">@Title</span>
+            <div class="flex flex-col min-w-0">
+                <span class="text-sm font-semibold tracking-tight text-foreground truncate">@Title</span>
+                @if (!string.IsNullOrEmpty(Subtitle))
+                {
+                    <span class="text-xs text-muted truncate mt-0.5">@Subtitle</span>
+                }
+            </div>
         </div>
-        
-        <svg class="w-4 h-4 text-muted transition-transform duration-200 @(IsOpen ? "rotate-180 text-foreground" : "")"
-             fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-        </svg>
+
+        <span class="ml-4 w-7 h-7 rounded-lg bg-surface-secondary/70 border border-border/60 flex items-center justify-center shrink-0 transition-colors">
+            <svg class="w-4 h-4 text-muted transition-transform duration-300 ease-in-out @(IsOpen ? "rotate-180 text-accent" : "rotate-0")"
+                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+        </span>
     </button>
 
-    @if (IsOpen)
-    {
-        <div class="px-5 pb-5 pt-1 text-sm text-muted leading-relaxed border-t border-border/40 animate-in fade-in duration-150">
-            @ChildContent
+    <!-- Smooth Animated Collapse / Expand Grid Wrapper -->
+    <div class="grid transition-all duration-300 ease-in-out @(IsOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none")"
+         aria-hidden="@(!IsOpen ? "true" : "false")">
+        <div class="overflow-hidden">
+            <div class="px-5 pb-5 pt-2 text-sm text-muted leading-relaxed border-t border-border/40">
+                @ChildContent
+            </div>
         </div>
-    }
+    </div>
 </div>
 
 @code {
     [CascadingParameter] private SugarAccordion? Parent { get; set; }
     [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string? Subtitle { get; set; }
     [Parameter] public RenderFragment? Icon { get; set; }
     [Parameter] public bool InitiallyOpen { get; set; }
+    [Parameter] public bool Disabled { get; set; }
 
     private readonly string _id = Guid.NewGuid().ToString("N")[..8];
     private bool _localOpen;
@@ -43,7 +60,7 @@
         if (InitiallyOpen)
         {
             if (Parent != null)
-                Parent.ToggleItem(_id);
+                Parent.RegisterInitialOpen(_id);
             else
                 _localOpen = true;
         }
@@ -53,6 +70,7 @@
 
     private void HandleToggle()
     {
+        if (Disabled) return;
         if (Parent != null)
         {
             Parent.ToggleItem(_id);
@@ -61,5 +79,15 @@
         {
             _localOpen = !_localOpen;
         }
+    }
+
+    private string GetItemClasses()
+    {
+        var builder = CssBuilder.Default("transition-all duration-200");
+        if (Parent?.Variant == "splitted")
+        {
+            builder.AddClass("rounded-2xl border border-border/80 bg-surface/80 shadow-surface overflow-hidden");
+        }
+        return builder.AddClass(Class).Build();
     }
 }

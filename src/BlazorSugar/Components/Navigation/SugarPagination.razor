@@ -1,0 +1,97 @@
+@namespace BlazorSugar.Components.Navigation
+@inherits SugarComponentBase
+
+<nav aria-label="Paginación"
+     class="@CssBuilder.Default("inline-flex items-center gap-1 select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    @if (ShowEdges)
+    {
+        <button type="button"
+                disabled="@(CurrentPage <= 1)"
+                @onclick="() => GoToPage(1)"
+                aria-label="Primera página"
+                class="@GetControlBtnClass(CurrentPage <= 1)">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path></svg>
+        </button>
+    }
+
+    <button type="button"
+            disabled="@(CurrentPage <= 1)"
+            @onclick="() => GoToPage(CurrentPage - 1)"
+            aria-label="Página anterior"
+            class="@GetControlBtnClass(CurrentPage <= 1)">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+    </button>
+
+    @for (int i = 1; i <= TotalPages; i++)
+    {
+        var pageNum = i;
+        var isActive = pageNum == CurrentPage;
+        <button type="button"
+                aria-current="@(isActive ? "page" : null)"
+                @onclick="() => GoToPage(pageNum)"
+                class="@GetPageBtnClass(isActive)">
+            @pageNum
+        </button>
+    }
+
+    <button type="button"
+            disabled="@(CurrentPage >= TotalPages)"
+            @onclick="() => GoToPage(CurrentPage + 1)"
+            aria-label="Página siguiente"
+            class="@GetControlBtnClass(CurrentPage >= TotalPages)">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+    </button>
+
+    @if (ShowEdges)
+    {
+        <button type="button"
+                disabled="@(CurrentPage >= TotalPages)"
+                @onclick="() => GoToPage(TotalPages)"
+                aria-label="Última página"
+                class="@GetControlBtnClass(CurrentPage >= TotalPages)">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>
+        </button>
+    }
+</nav>
+
+@code {
+    [Parameter] public int CurrentPage { get; set; } = 1;
+    [Parameter] public EventCallback<int> CurrentPageChanged { get; set; }
+    [Parameter] public int TotalPages { get; set; } = 5;
+    [Parameter] public bool ShowEdges { get; set; } = false;
+    [Parameter] public SugarSize Size { get; set; } = SugarSize.Md;
+
+    private async Task GoToPage(int page)
+    {
+        if (page < 1 || page > TotalPages || page == CurrentPage) return;
+        CurrentPage = page;
+        await CurrentPageChanged.InvokeAsync(CurrentPage);
+    }
+
+    private string GetSizeClass() => Size switch
+    {
+        SugarSize.Xs => "w-6 h-6 text-[11px] rounded-md",
+        SugarSize.Sm => "w-7 h-7 text-xs rounded-lg",
+        SugarSize.Lg => "w-10 h-10 text-sm rounded-xl",
+        _ => "w-8 h-8 text-xs rounded-xl"
+    };
+
+    private string GetPageBtnClass(bool isActive)
+    {
+        var baseCls = $"inline-flex items-center justify-center font-semibold transition-all duration-150 cursor-pointer {GetSizeClass()}";
+        return isActive
+            ? $"{baseCls} bg-accent text-accent-foreground shadow-sm scale-105"
+            : $"{baseCls} bg-surface-secondary/70 hover:bg-surface-secondary text-muted hover:text-foreground border border-border/60";
+    }
+
+    private string GetControlBtnClass(bool disabled)
+    {
+        var baseCls = $"inline-flex items-center justify-center transition-all duration-150 bg-surface-secondary/70 border border-border/60 {GetSizeClass()}";
+        return disabled
+            ? $"{baseCls} opacity-40 cursor-not-allowed text-muted"
+            : $"{baseCls} hover:bg-surface-secondary text-muted hover:text-foreground cursor-pointer";
+    }
+}

@@ -1,0 +1,19 @@
+@namespace BlazorSugar.Components.Data
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("inline-flex items-center -space-x-2.5 select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @ChildContent
+
+    @if (ExtraCount > 0)
+    {
+        <div class="w-10 h-10 rounded-full bg-surface-secondary border-2 border-surface flex items-center justify-center text-xs font-bold text-muted shadow-2xs z-10">
+            +@ExtraCount
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int ExtraCount { get; set; }
+}

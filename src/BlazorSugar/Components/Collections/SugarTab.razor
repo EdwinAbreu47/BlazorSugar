@@ -2,6 +2,26 @@
 @inherits SugarComponentBase
 @implements IDisposable
 
+<button type="button"
+        role="tab"
+        aria-selected="@(IsActive ? "true" : "false")"
+        disabled="@Disabled"
+        @onclick="OnClick"
+        class="@ComputedButtonClass">
+    @if (Icon != null)
+    {
+        <span class="inline-flex items-center shrink-0">@Icon</span>
+    }
+    @if (!string.IsNullOrEmpty(DisplayText))
+    {
+        <span class="truncate">@DisplayText</span>
+    }
+    @if (!string.IsNullOrEmpty(Badge))
+    {
+        <span class="@GetBadgeClasses()">@Badge</span>
+    }
+</button>
+
 @code {
     [CascadingParameter]
     public SugarTabs? ParentTabs { get; set; }
@@ -10,13 +30,21 @@
     public string Key { get; set; } = Guid.NewGuid().ToString("N");
 
     [Parameter]
-    public string Title { get; set; } = string.Empty;
+    public string? Title { get; set; }
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? Badge { get; set; }
 
     [Parameter]
     public RenderFragment? Icon { get; set; }
 
     [Parameter]
     public bool Disabled { get; set; }
+
+    internal string DisplayText => !string.IsNullOrEmpty(Title) ? Title : (Label ?? string.Empty);
 
     internal bool IsActive => ParentTabs?.ActiveKey == Key || (ParentTabs?.ActiveTab == this);
 
@@ -37,38 +65,53 @@
             await ParentTabs.SelectTabAsync(Key);
         }
     }
-}
 
-<button type="button"
-        role="tab"
-        aria-selected="@(IsActive ? "true" : "false")"
-        disabled="@Disabled"
-        @onclick="OnClick"
-        class="@ComputedButtonClass">
-    @if (Icon != null)
-    {
-        <span class="mr-2 inline-flex items-center shrink-0">@Icon</span>
-    }
-    <span>@Title</span>
-</button>
-
-@code {
-    protected string ComputedButtonClass => BlazorSugar.Common.CssBuilder.Default("relative inline-flex items-center justify-center font-medium text-xs sm:text-sm px-3.5 py-1.5 transition-all duration-150 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50 disabled:cursor-not-allowed")
+    protected string ComputedButtonClass => BlazorSugar.Common.CssBuilder.Default("relative inline-flex items-center justify-center gap-2 font-medium transition-all duration-200 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40 disabled:pointer-events-none")
+        .AddClass("flex-1", ParentTabs?.FullWidth == true)
+        .AddClass(GetSizeStyles())
         .AddClass(GetVariantStyles())
         .AddClass(Class)
         .Build();
 
+    private string GetSizeStyles() => (ParentTabs?.Size ?? SugarSize.Md) switch
+    {
+        SugarSize.Xs => "text-[11px] px-2.5 py-1",
+        SugarSize.Sm => "text-xs px-3 py-1.5",
+        SugarSize.Lg => "text-sm px-5 py-2.5",
+        _ => "text-xs sm:text-sm px-4 py-2"
+    };
+
     private string GetVariantStyles()
     {
-        if (ParentTabs?.Variant == "underlined")
+        var variant = ParentTabs?.Variant ?? "solid";
+        return variant switch
         {
-            return IsActive
+            "underlined" => IsActive
                 ? "text-accent border-b-2 border-accent -mb-[1px] font-semibold"
-                : "text-muted hover:text-foreground border-b-2 border-transparent";
-        }
+                : "text-muted hover:text-foreground border-b-2 border-transparent -mb-[1px]",
+            "pills" => IsActive
+                ? "bg-accent text-accent-foreground shadow-sm rounded-lg font-semibold"
+                : "text-muted hover:text-foreground hover:bg-surface/50 rounded-lg",
+            "light" => IsActive
+                ? "bg-accent/15 text-accent rounded-lg font-semibold"
+                : "text-muted hover:text-foreground hover:bg-surface-secondary/60 rounded-lg",
+            "bordered" => IsActive
+                ? "bg-surface-secondary text-foreground border border-border shadow-2xs rounded-lg font-semibold"
+                : "text-muted hover:text-foreground border border-transparent rounded-lg",
+            _ => IsActive
+                ? "bg-surface text-foreground border border-border/80 shadow-xs rounded-lg font-semibold"
+                : "text-muted hover:text-foreground hover:bg-surface/40 border border-transparent rounded-lg"
+        };
+    }
 
+    private string GetBadgeClasses()
+    {
+        if (ParentTabs?.Variant == "pills" && IsActive)
+        {
+            return "px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-white/20 text-white";
+        }
         return IsActive
-            ? "bg-surface text-foreground shadow-xs rounded-lg font-semibold"
-            : "text-muted hover:text-foreground rounded-lg";
+            ? "px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-accent/15 text-accent"
+            : "px-1.5 py-0.2 text-[10px] font-semibold rounded-full bg-surface-tertiary text-muted";
     }
 }

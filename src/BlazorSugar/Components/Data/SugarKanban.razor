@@ -1,0 +1,112 @@
+@namespace BlazorSugar.Components.Data
+@inherits SugarComponentBase
+
+<div class="@CssBuilder.Default("w-full grid grid-cols-1 md:grid-cols-3 gap-4 select-none").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @foreach (var col in Columns)
+    {
+        var colCards = Cards.Where(c => c.ColumnKey == col.Key).ToList();
+        <div class="flex flex-col rounded-2xl border border-border/80 bg-surface-secondary/40 p-3.5 gap-3 min-h-[260px]">
+            <!-- Column Header -->
+            <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full @col.DotColor"></span>
+                    <h5 class="text-xs font-bold uppercase tracking-wider text-foreground">@col.Title</h5>
+                </div>
+                <span class="px-2 py-0.5 text-[11px] font-bold font-mono rounded-full bg-surface border border-border text-muted">
+                    @colCards.Count
+                </span>
+            </div>
+
+            <!-- Cards -->
+            <div class="flex flex-col gap-2.5 flex-1">
+                @foreach (var card in colCards)
+                {
+                    <div class="p-3.5 rounded-xl border border-border/80 bg-surface/90 shadow-xs hover:border-accent/40 transition-all group">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md @GetTagClass(card.Priority)">
+                                @card.Priority
+                            </span>
+                            <span class="text-[10px] font-mono text-muted">@card.Code</span>
+                        </div>
+                        <h6 class="text-xs sm:text-sm font-semibold text-foreground leading-snug">@card.Title</h6>
+                        @if (!string.IsNullOrEmpty(card.Assignee))
+                        {
+                            <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-border/50">
+                                <span class="text-[11px] text-muted">@card.Assignee</span>
+                                <div class="flex items-center gap-1">
+                                    @if (CanMoveLeft(card))
+                                    {
+                                        <button type="button"
+                                                @onclick="() => MoveCard(card, -1)"
+                                                title="Mover a columna anterior"
+                                                class="p-1 rounded-md bg-surface-secondary hover:bg-accent hover:text-accent-foreground text-muted transition-colors cursor-pointer">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                                        </button>
+                                    }
+                                    @if (CanMoveRight(card))
+                                    {
+                                        <button type="button"
+                                                @onclick="() => MoveCard(card, 1)"
+                                                title="Mover a siguiente columna"
+                                                class="p-1 rounded-md bg-surface-secondary hover:bg-accent hover:text-accent-foreground text-muted transition-colors cursor-pointer">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    public record KanbanColumn(string Key, string Title, string DotColor = "bg-accent");
+    public class KanbanCard
+    {
+        public string Id { get; set; } = Guid.NewGuid().ToString("N")[..6];
+        public string Code { get; set; } = "TSK-01";
+        public string Title { get; set; } = string.Empty;
+        public string ColumnKey { get; set; } = string.Empty;
+        public string Priority { get; set; } = "Media";
+        public string? Assignee { get; set; }
+    }
+
+    [Parameter] public List<KanbanColumn> Columns { get; set; } = new();
+    [Parameter] public List<KanbanCard> Cards { get; set; } = new();
+    [Parameter] public EventCallback<KanbanCard> OnCardMoved { get; set; }
+
+    private bool CanMoveLeft(KanbanCard card)
+    {
+        var idx = Columns.FindIndex(c => c.Key == card.ColumnKey);
+        return idx > 0;
+    }
+
+    private bool CanMoveRight(KanbanCard card)
+    {
+        var idx = Columns.FindIndex(c => c.Key == card.ColumnKey);
+        return idx >= 0 && idx < Columns.Count - 1;
+    }
+
+    private async Task MoveCard(KanbanCard card, int delta)
+    {
+        var idx = Columns.FindIndex(c => c.Key == card.ColumnKey);
+        var nextIdx = idx + delta;
+        if (nextIdx >= 0 && nextIdx < Columns.Count)
+        {
+            card.ColumnKey = Columns[nextIdx].Key;
+            await OnCardMoved.InvokeAsync(card);
+        }
+    }
+
+    private static string GetTagClass(string priority) => priority.ToLowerInvariant() switch
+    {
+        "alta" or "crítica" => "bg-danger/15 text-danger border border-danger/20",
+        "baja" => "bg-success/15 text-success border border-success/20",
+        _ => "bg-accent/15 text-accent border border-accent/20"
+    };
+}

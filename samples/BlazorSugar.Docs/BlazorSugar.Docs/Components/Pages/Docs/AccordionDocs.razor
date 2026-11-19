@@ -12,27 +12,60 @@
             Accordion
         </h1>
         <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
-            Paneles desplegables colapsables con animaciones fluidas, rotación de chevron y soporte de apertura múltiple o exclusiva.
+            Paneles colapsables con animación bidireccional suave (<code>grid-template-rows: 0fr ➔ 1fr</code>) tanto al expandir como al contraer, rotación fluida de chevron, iconos, subtítulos y variantes visuales (<code>default</code>, <code>splitted</code>, <code>bordered</code>, <code>shadow</code>).
         </p>
     </div>
 
     <!-- Live Interactive Playground -->
     <div class="space-y-4">
-        <div class="flex items-center justify-between">
-            <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
-            <SugarSwitch @bind-Value="_allowMultiple" Label="Permitir Múltiples Abiertos" />
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <h3 class="text-lg font-bold text-foreground">Playground Interactivo con Animación Suave</h3>
+            <div class="flex flex-wrap items-center gap-4">
+                <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-surface-secondary border border-border text-xs">
+                    @foreach (var v in _variants)
+                    {
+                        <button type="button"
+                                @onclick="() => _selectedVariant = v"
+                                class="px-2.5 py-1 rounded-lg font-semibold capitalize transition-all cursor-pointer @(_selectedVariant == v ? "bg-accent text-accent-foreground shadow-2xs" : "text-muted hover:text-foreground")">
+                            @v
+                        </button>
+                    }
+                </div>
+                <SugarSwitch @bind-Value="_allowMultiple" Label="Permitir Múltiples" />
+            </div>
         </div>
 
-        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface">
-            <SugarAccordion AllowMultiple="@_allowMultiple">
-                <SugarAccordionItem Title="¿Cómo se integra Tailwind CSS v4 con BlazorSugar?" InitiallyOpen="true">
-                    BlazorSugar utiliza la nueva especificación CSS nativa de Tailwind v4 vía <code>@@theme</code> con variables OKLCH dinámicas, compiladas a una hoja de estilos autónoma de altísimo rendimiento sin sobrecarga en tiempo de ejecución.
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/50 backdrop-blur-md shadow-surface">
+            <SugarAccordion AllowMultiple="@_allowMultiple" Variant="@_selectedVariant">
+                <SugarAccordionItem Title="¿Cómo funciona la animación de expansión y colapso?"
+                                    Subtitle="Transición CSS Grid fluida a 60fps"
+                                    InitiallyOpen="true">
+                    <Icon>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </Icon>
+                    <ChildContent>
+                        BlazorSugar utiliza una transición interpolada sobre <code>grid-template-rows</code> entre <code>0fr</code> y <code>1fr</code> combinada con opacidad durante 300ms. Esto permite que el contenido se despliegue y se contraiga con suavidad matemática sin saltos bruscos de altura.
+                    </ChildContent>
                 </SugarAccordionItem>
-                <SugarAccordionItem Title="¿Requiere Node.js en tiempo de producción?">
-                    No. Node.js sólo se utiliza durante el build de la librería para empaquetar el CSS. La aplicación Blazor consumidora recibe el NuGet con los estilos ya compilados y optimizados.
+
+                <SugarAccordionItem Title="¿Cómo se integra Tailwind CSS v4 con BlazorSugar?"
+                                    Subtitle="Tokens semánticos en espacio de color OKLCH">
+                    <Icon>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+                    </Icon>
+                    <ChildContent>
+                        Utiliza la directiva nativa <code>@@theme</code> de Tailwind CSS v4 vinculada a variables CSS semánticas en espacio OKLCH, ofreciendo soporte automático para temas Claro, Oscuro y Glass.
+                    </ChildContent>
                 </SugarAccordionItem>
-                <SugarAccordionItem Title="¿Es compatible con .NET 10 y Blazor Server / WebAssembly?">
-                    Sí. La suite de componentes soporta tanto Server Interactive como WebAssembly Interactive y SSR estático con mejoras progresivas.
+
+                <SugarAccordionItem Title="¿Es compatible con Blazor Server y WebAssembly en .NET 10?"
+                                    Subtitle="Arquitectura isomórfica sin dependencias pesadas">
+                    <Icon>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    </Icon>
+                    <ChildContent>
+                        Sí. Todos los componentes funcionan de forma nativa tanto en <code>InteractiveServer</code> como en <code>InteractiveWebAssembly</code> y <code>InteractiveAuto</code>.
+                    </ChildContent>
                 </SugarAccordionItem>
             </SugarAccordion>
         </div>
@@ -47,12 +80,17 @@
 
 @code {
     private bool _allowMultiple = false;
+    private string _selectedVariant = "default";
+    private readonly string[] _variants = { "default", "splitted", "bordered", "shadow" };
 
-    private const string _codeExample = @"<SugarAccordion AllowMultiple=""false"">
-    <SugarAccordionItem Title=""Pregunta Frecuente 1"" InitiallyOpen=""true"">
-        Respuesta explicativa detallada.
+    private const string _codeExample = @"<SugarAccordion AllowMultiple=""false"" Variant=""splitted"">
+    <SugarAccordionItem Title=""Pregunta Frecuente 1""
+                        Subtitle=""Descripción breve""
+                        InitiallyOpen=""true"">
+        Respuesta explicativa con animación suave al abrir y cerrar.
     </SugarAccordionItem>
-    <SugarAccordionItem Title=""Pregunta Frecuente 2"">
+    <SugarAccordionItem Title=""Pregunta Frecuente 2""
+                        Subtitle=""Detalles técnicos"">
         Contenido adicional colapsable.
     </SugarAccordionItem>
 </SugarAccordion>";
