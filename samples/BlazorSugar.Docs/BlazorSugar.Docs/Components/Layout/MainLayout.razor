@@ -1,69 +1,263 @@
 ﻿@inherits LayoutComponentBase
 @inject ISugarThemeService ThemeService
 
-<div class="min-h-screen flex flex-col bg-background text-foreground transition-colors duration-150">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-40 w-full border-b border-border bg-surface/80 backdrop-blur-md transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <a href="" class="flex items-center gap-2.5 font-bold text-lg tracking-tight text-foreground hover:opacity-90 transition-opacity">
-                    <div class="w-8 h-8 rounded-xl bg-accent text-accent-foreground flex items-center justify-center shadow-sm font-black text-sm">
-                        BS
-                    </div>
-                    <span>BlazorSugar</span>
+<div class="min-h-screen bg-background text-foreground flex flex-col font-sans transition-colors duration-200">
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-50 w-full border-b border-border/80 bg-surface/90 backdrop-blur-md transition-colors">
+        <div class="max-w-[1680px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Left: Brand Logo & Platform Pill -->
+            <div class="flex items-center gap-6">
+                <a href="" class="flex items-center gap-2 group select-none">
+                    <span class="text-xl font-bold tracking-tight text-foreground flex items-center gap-1.5">
+                        <span class="font-extrabold text-2xl tracking-tighter bg-gradient-to-r from-accent to-sky-400 bg-clip-text text-transparent">sugar</span>
+                        <span class="inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold uppercase rounded-md bg-accent text-accent-foreground shadow-xs">
+                            Pro
+                        </span>
+                    </span>
                 </a>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent border border-accent/20">
-                    Tailwind CSS v4
-                </span>
             </div>
 
+            <!-- Right: Search, Version, Theme Toggle, GitHub & CTA Button -->
             <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Search Button (Cmd+K) -->
+                <button type="button"
+                        @onclick="OpenSearch"
+                        class="hidden sm:flex items-center gap-3 px-3 py-1.5 text-xs text-muted hover:text-foreground bg-surface-secondary/70 hover:bg-surface-secondary border border-border rounded-xl transition-all cursor-pointer shadow-2xs">
+                    <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <span>Buscar documentación...</span>
+                    <span class="text-[10px] font-mono bg-surface border border-border px-1.5 py-0.5 rounded text-muted shadow-2xs">⌘K</span>
+                </button>
+
+                <!-- Version selector pill -->
+                <div class="hidden md:flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-muted bg-surface-secondary/50 border border-border rounded-xl">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                    <span>v0.1.0-preview</span>
+                </div>
+
+                <!-- Theme Toggle Button -->
                 <button type="button"
                         aria-label="Cambiar tema"
                         @onclick="ToggleTheme"
-                        class="p-2 rounded-xl text-muted hover:text-foreground hover:bg-surface-secondary transition-colors cursor-pointer border border-border">
+                        class="p-2 rounded-xl text-muted hover:text-foreground hover:bg-surface-secondary border border-border/80 transition-colors cursor-pointer shadow-2xs">
                     @if (CurrentTheme == SugarTheme.Dark)
                     {
-                        <!-- Sun Icon -->
                         <svg class="w-4 h-4 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
                         </svg>
                     }
                     else
                     {
-                        <!-- Moon Icon -->
                         <svg class="w-4 h-4 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
                         </svg>
                     }
                 </button>
 
+                <!-- GitHub Icon Button -->
                 <a href="https://github.com/BlazorSugar/BlazorSugar"
                    target="_blank"
                    rel="noopener noreferrer"
-                   class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-surface-secondary hover:bg-surface-tertiary border border-border text-foreground transition-colors">
+                   aria-label="GitHub Repository"
+                   class="p-2 rounded-xl text-muted hover:text-foreground hover:bg-surface-secondary border border-border/80 transition-colors shadow-2xs">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                         <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
                     </svg>
-                    <span>GitHub</span>
+                </a>
+
+                <!-- Primary CTA Button (Blue Pill) -->
+                <a href="#quick-start"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-accent text-accent-foreground hover:brightness-110 shadow-sm transition-all cursor-pointer">
+                    <span>Get Pro</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
                 </a>
             </div>
         </div>
     </header>
 
-    <!-- Main Content Area -->
-    <main class="grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        @Body
-    </main>
+    <!-- Main Container: 3 Columns -->
+    <div class="max-w-[1680px] w-full mx-auto flex grow">
+        <!-- 1. Left Sidebar Navigation -->
+        <aside class="hidden lg:flex w-64 shrink-0 flex-col sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-border p-4 space-y-6 text-xs scrollbar-thin">
+            <!-- Platform Toggle Pill: Web vs Native -->
+            <div class="flex p-1 bg-surface-secondary/80 rounded-xl border border-border">
+                <button type="button"
+                        @onclick="@(() => ActivePlatform = "web")"
+                        class="flex-1 py-1.5 px-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 @(ActivePlatform == "web" ? "bg-accent text-accent-foreground shadow-xs" : "text-muted hover:text-foreground")">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                    <span>Web</span>
+                </button>
+                <button type="button"
+                        @onclick="@(() => ActivePlatform = "native")"
+                        class="flex-1 py-1.5 px-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 @(ActivePlatform == "native" ? "bg-accent text-accent-foreground shadow-xs" : "text-muted hover:text-foreground")">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    <span>Native</span>
+                </button>
+            </div>
 
-    <!-- Footer -->
-    <footer class="border-t border-border py-6 text-center text-xs text-muted">
-        BlazorSugar - Sistema de diseño y componentes UI moderno potenciado por .NET 10 y Tailwind CSS v4.
-    </footer>
+            <!-- Category: Empezar -->
+            <div class="space-y-1">
+                <p class="px-2 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Comenzar</p>
+                <a href="#intro" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-foreground font-semibold bg-surface-secondary/70">
+                    <span>Introduction</span>
+                </a>
+                <a href="#whats-included" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>What's Included</span>
+                </a>
+                <a href="#quick-start" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Installation</span>
+                </a>
+            </div>
+
+            <!-- Category: Buttons & Actions -->
+            <div class="space-y-1">
+                <p class="px-2 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Buttons &amp; Actions</p>
+                <a href="#buttons" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Button</span>
+                </a>
+                <a href="#buttons" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>ButtonGroup</span>
+                </a>
+                <a href="#buttons" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>CloseButton</span>
+                </a>
+            </div>
+
+            <!-- Category: Feedback -->
+            <div class="space-y-1">
+                <p class="px-2 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Feedback</p>
+                <a href="#feedback" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Badge</span>
+                </a>
+                <a href="#feedback" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Chip</span>
+                </a>
+                <a href="#feedback" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Alert</span>
+                </a>
+                <a href="#feedback" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>ProgressBar</span>
+                </a>
+                <a href="#feedback" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Skeleton</span>
+                </a>
+                <a href="#feedback" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Spinner</span>
+                </a>
+            </div>
+
+            <!-- Category: Forms & Inputs -->
+            <div class="space-y-1">
+                <p class="px-2 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Forms</p>
+                <a href="#forms" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Input</span>
+                </a>
+                <a href="#forms" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>TextArea</span>
+                </a>
+                <a href="#forms" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Switch</span>
+                </a>
+                <a href="#forms" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Checkbox</span>
+                </a>
+                <a href="#pickers" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Select</span>
+                    <span class="text-[9px] uppercase px-1 py-0.2 rounded bg-accent/20 text-accent font-semibold">New</span>
+                </a>
+                <a href="#pickers" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>ComboBox</span>
+                    <span class="text-[9px] uppercase px-1 py-0.2 rounded bg-accent/20 text-accent font-semibold">New</span>
+                </a>
+            </div>
+
+            <!-- Category: Date & Time -->
+            <div class="space-y-1">
+                <p class="px-2 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Date &amp; Time</p>
+                <a href="#datetime" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Calendar</span>
+                </a>
+                <a href="#datetime" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>DatePicker</span>
+                </a>
+                <a href="#datetime" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>DateRangePicker</span>
+                </a>
+            </div>
+
+            <!-- Category: Data & Tables -->
+            <div class="space-y-1">
+                <p class="px-2 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Data &amp; Tables</p>
+                <a href="#datagrid" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>DataGrid</span>
+                    <span class="text-[9px] uppercase px-1 py-0.2 rounded bg-accent/20 text-accent font-semibold">New</span>
+                </a>
+            </div>
+
+            <!-- Category: Navigation & Overlays -->
+            <div class="space-y-1">
+                <p class="px-2 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Navigation &amp; Overlays</p>
+                <a href="#overlays" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Modal</span>
+                </a>
+                <a href="#overlays" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Drawer</span>
+                </a>
+                <a href="#overlays" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Tooltip</span>
+                </a>
+                <a href="#pickers" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Tabs</span>
+                </a>
+                <a href="#overlays" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/40 transition-colors">
+                    <span>Command (Cmd+K)</span>
+                    <span class="text-[9px] uppercase px-1 py-0.2 rounded bg-accent/20 text-accent font-semibold">New</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- 2. Main Documentation View -->
+        <main class="grow min-w-0 px-6 sm:px-10 lg:px-14 py-8 overflow-y-auto">
+            @Body
+        </main>
+
+        <!-- 3. Right Sidebar ("On this page" TOC) -->
+        <aside class="hidden xl:block w-56 shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto p-6 text-xs space-y-4 select-none scrollbar-thin">
+            <p class="font-semibold text-foreground text-[11px] uppercase tracking-wider">On this page</p>
+            <nav class="space-y-2 border-l border-border pl-3 text-muted">
+                <a href="#intro" class="block hover:text-foreground transition-colors font-medium text-foreground">Introduction</a>
+                <a href="#dashboard-preview" class="block hover:text-foreground transition-colors">Dashboard Preview</a>
+                <a href="#whats-included" class="block hover:text-foreground transition-colors">What's Included</a>
+                <a href="#buttons" class="block hover:text-foreground transition-colors">1. Buttons &amp; Variants</a>
+                <a href="#feedback" class="block hover:text-foreground transition-colors">2. Badges &amp; Feedback</a>
+                <a href="#forms" class="block hover:text-foreground transition-colors">3. Forms &amp; Inputs</a>
+                <a href="#pickers" class="block hover:text-foreground transition-colors">4. Pickers &amp; Tabs</a>
+                <a href="#datetime" class="block hover:text-foreground transition-colors">5. Date &amp; Time</a>
+                <a href="#datagrid" class="block hover:text-foreground transition-colors">6. DataGrid Enterprise</a>
+                <a href="#overlays" class="block hover:text-foreground transition-colors">7. Overlays &amp; Command</a>
+                <a href="#quick-start" class="block hover:text-foreground transition-colors">Installation &amp; Usage</a>
+            </nav>
+        </aside>
+    </div>
+
+    <!-- Floating Help/Feedback Action Pill at bottom right -->
+    <div class="fixed bottom-6 right-6 z-40">
+        <button type="button"
+                aria-label="Ayuda"
+                class="w-12 h-12 rounded-full bg-accent text-accent-foreground shadow-overlay flex items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+            </svg>
+        </button>
+    </div>
 </div>
 
 @code {
     private SugarTheme CurrentTheme = SugarTheme.System;
+    private string ActivePlatform = "web";
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -85,5 +279,10 @@
     private async Task ToggleTheme()
     {
         await ThemeService.ToggleDarkLightAsync();
+    }
+
+    private void OpenSearch()
+    {
+        // Handled by Command trigger
     }
 }
