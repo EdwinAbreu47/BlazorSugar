@@ -1,12 +1,12 @@
 # BlazorSugar 🍬
 
-> **La experiencia HeroUI Pro para .NET Blazor** — Componentes elegantes, compuestos y de altísimo rendimiento impulsados por **Tailwind CSS v4** y tokens semánticos en espacio de color **OKLCH**.
+> **Componentes UI Modernos para .NET Blazor** — Componentes elegantes, compuestos y de altísimo rendimiento impulsados por **Tailwind CSS v4** y tokens semánticos en espacio de color **OKLCH**.
 
 ---
 
 ## ✨ Características
 
-- 🎨 **Estilo HeroUI v3 & HeroUI Pro**: Fiel al lenguaje visual moderno, superficies elevadas, bordes sutiles y micro-interacciones.
+- 🎨 **Diseño Moderno & Minimalista**: Lenguaje visual contemporáneo, superficies elevadas, bordes sutiles y micro-interacciones pulidas.
 - ⚡ **Tailwind CSS v4 Nativo**: Construido con `@theme`, `@layer base` y `@source` en Tailwind v4.3+. Cero dependencias pesadas en tiempo de ejecución.
 - 🌈 **Espacio de color OKLCH**: Paleta semántica con transiciones perfectas entre modo claro, modo oscuro y temas como *Glass*.
 - 🧩 **Arquitectura Compound & Dual**: Úsalo con parámetros rápidos (`<SugarCard Title="..."/>`) o composición completa (`<SugarCardHeader>`, `<SugarCardBody>`, `<SugarCardFooter>`).

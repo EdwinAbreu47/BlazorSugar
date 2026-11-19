@@ -1,7 +1,7 @@
 namespace BlazorSugar.Common;
 
 /// <summary>
-/// Visual variants matching the HeroUI v3 semantic design system.
+/// Visual variants matching the BlazorSugar semantic design system.
 /// </summary>
 public enum SugarVariant
 {

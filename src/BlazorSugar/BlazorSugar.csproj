@@ -9,9 +9,9 @@
     <Authors>Edwin Abreu &amp; BlazorSugar Contributors</Authors>
     <Company>BlazorSugar</Company>
     <Product>BlazorSugar Component Library</Product>
-    <Description>Modern, accessible, compound Blazor component library inspired by HeroUI and styled with Tailwind CSS v4 and OKLCH design tokens.</Description>
+    <Description>Modern, accessible, compound Blazor component library styled with Tailwind CSS v4 and OKLCH design tokens.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageTags>blazor;components;tailwind;heroui;nextui;ui;oklch;design-system;webassembly;wasm;ssr</PackageTags>
+    <PackageTags>blazor;components;tailwind;ui;oklch;design-system;webassembly;wasm;ssr</PackageTags>
     <RepositoryUrl>https://github.com/BlazorSugar/BlazorSugar</RepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
