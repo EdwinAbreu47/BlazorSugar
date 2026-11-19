@@ -38,7 +38,7 @@
 
         <SugarKanban Columns="@_kanbanCols"
                      Cards="@_kanbanCards"
-                     OnCardMoved="c => _lastMovedInfo = $&quot;{c.Code} ➔ {c.ColumnKey.ToUpper()}&quot;" />
+                     OnCardMoved="HandleCardMoved" />
     </div>
 
     <!-- 2. File Tree & Carousel -->
@@ -135,6 +135,11 @@
         new("Tokens Semánticos OKLCH", "Contraste perceptual uniforme que adapta automáticamente superficies, bordes y acentos en modo claro y oscuro.", "Diseño"),
         new("Cero Fricción de Configuración", "Instala el paquete NuGet, registra AddBlazorSugar() y utiliza más de 50 componentes listos para producción.", "DX")
     };
+
+    private void HandleCardMoved(SugarKanban.KanbanCard c)
+    {
+        _lastMovedInfo = $"{c.Code} ➔ {c.ColumnKey.ToUpperInvariant()}";
+    }
 
     private void AddKanbanTask()
     {
