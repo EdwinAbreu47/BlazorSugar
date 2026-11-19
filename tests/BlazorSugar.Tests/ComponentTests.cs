@@ -436,5 +436,57 @@ public class ComponentTests : BunitContext
         Assert.NotNull(movedCard);
     }
 
+    [Fact]
+    public void SugarDrawer_RendersOpenWithPlacementAndFooter()
+    {
+        var isOpen = true;
+        var cut = Render<BlazorSugar.Components.Overlays.SugarDrawer>(parameters => parameters
+            .Add(p => p.IsOpen, isOpen)
+            .Add(p => p.IsOpenChanged, EventCallback.Factory.Create<bool>(this, v => isOpen = v))
+            .Add(p => p.Title, "Panel Lateral")
+            .Add(p => p.Placement, "left")
+            .Add(p => p.Width, "420px")
+            .AddChildContent("<p>Contenido del Drawer</p>")
+            .Add(p => p.FooterContent, (RenderFragment)(b => b.AddContent(0, "Botón Guardar")))
+        );
+
+        Assert.Contains("Panel Lateral", cut.Markup);
+        Assert.Contains("Contenido del Drawer", cut.Markup);
+        Assert.Contains("Botón Guardar", cut.Markup);
+
+        cut.Find("button[aria-label='Cerrar panel']").Click();
+        Assert.False(isOpen);
+    }
+
+    [Fact]
+    public void SugarCommand_RendersItemsAndFiresOnItemSelected()
+    {
+        var isOpen = true;
+        BlazorSugar.Components.Navigation.SugarCommandItem? selected = null;
+        var items = new List<BlazorSugar.Components.Navigation.SugarCommandItem>
+        {
+            new("cmd-1", "Alternar Tema", "Acciones", "⌘T")
+        };
+
+        var cut = Render<BlazorSugar.Components.Navigation.SugarCommand>(parameters => parameters
+            .Add(p => p.IsOpen, isOpen)
+            .Add(p => p.IsOpenChanged, EventCallback.Factory.Create<bool>(this, v => isOpen = v))
+            .Add(p => p.Items, items)
+            .Add(p => p.OnItemSelected, EventCallback.Factory.Create<BlazorSugar.Components.Navigation.SugarCommandItem>(this, item => selected = item))
+        );
+
+        Assert.Contains("Alternar Tema", cut.Markup);
+        Assert.Contains("Acciones", cut.Markup);
+        Assert.Contains("⌘T", cut.Markup);
+
+        var cmdButtons = cut.FindAll("button");
+        // Second button is the command item (first is ESC button)
+        cmdButtons[1].Click();
+
+        Assert.NotNull(selected);
+        Assert.Equal("cmd-1", selected!.Id);
+        Assert.False(isOpen);
+    }
+
     public record TestItem(string Name, string Status);
 }

@@ -3,98 +3,179 @@
 
 @if (IsOpen)
 {
-    <div class="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 overflow-y-auto"
+    <div class="fixed inset-0 z-[100] flex items-start justify-center pt-16 sm:pt-24 px-4 overflow-y-auto select-none"
          role="dialog"
-         aria-modal="true">
+         aria-modal="true"
+         aria-label="Paleta de comandos">
 
         <!-- Backdrop -->
-        <div class="fixed inset-0 bg-backdrop transition-opacity duration-200 animate-fade-in"
+        <div class="fixed inset-0 bg-black/65 backdrop-blur-xs transition-opacity duration-200"
              @onclick="CloseAsync"></div>
 
         <!-- Palette Dialog -->
         <div @ref="Element"
              id="@Id"
-             class="relative z-10 w-full max-w-xl bg-surface text-surface-foreground border border-border shadow-overlay rounded-2xl overflow-hidden animate-scale-in"
-             @attributes="AdditionalAttributes">
+             @onkeydown="HandleKeyDown"
+             class="relative z-10 w-full max-w-xl bg-surface text-surface-foreground border border-border/90 shadow-overlay rounded-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
 
             <!-- Search Bar -->
-            <div class="flex items-center px-4 py-3 border-b border-border">
-                <svg class="w-5 h-5 text-muted mr-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="flex items-center px-4 py-3.5 border-b border-border/80 bg-surface-secondary/40">
+                <svg class="w-4 h-4 text-accent mr-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                 </svg>
                 <input type="text"
                        placeholder="@Placeholder"
                        value="@_searchQuery"
                        @oninput="OnInput"
-                       class="w-full bg-transparent text-sm text-foreground placeholder:text-muted focus:outline-none"
+                       class="w-full bg-transparent text-xs sm:text-sm text-foreground placeholder:text-muted focus:outline-none"
                        autofocus />
-                <span class="text-[10px] font-mono text-muted bg-surface-secondary px-1.5 py-0.5 rounded border border-border">ESC</span>
+                <button type="button"
+                        @onclick="CloseAsync"
+                        class="text-[10px] font-mono font-bold text-muted hover:text-foreground bg-surface px-2 py-0.5 rounded-md border border-border cursor-pointer transition-colors">
+                    ESC
+                </button>
             </div>
 
-            <!-- Command Items List -->
-            <div class="p-2 max-h-80 overflow-y-auto space-y-1">
-                @if (FilteredCommands.Any())
+            <!-- Command Items List Grouped by Category -->
+            <div class="p-2 max-h-80 overflow-y-auto space-y-3">
+                @{
+                    var filtered = GetFilteredCommands();
+                }
+                @if (filtered.Count > 0)
                 {
-                    @foreach (var cmd in FilteredCommands)
+                    var grouped = filtered.GroupBy(c => string.IsNullOrEmpty(c.Category) ? "Comandos" : c.Category);
+                    var flatIndex = 0;
+
+                    @foreach (var grp in grouped)
                     {
-                        <div @onclick="@(() => ExecuteCommand(cmd))"
-                             class="flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer transition-colors hover:bg-surface-secondary text-sm group">
-                            <div class="flex items-center gap-2.5 text-foreground">
-                                @if (cmd.Icon != null)
-                                {
-                                    <span class="text-muted group-hover:text-accent transition-colors">@cmd.Icon</span>
-                                }
-                                <span>@cmd.Title</span>
+                        <div class="space-y-1">
+                            <div class="px-3 pt-1.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-muted">
+                                @grp.Key
                             </div>
 
-                            @if (!string.IsNullOrEmpty(cmd.Shortcut))
+                            @foreach (var cmd in grp)
                             {
-                                <span class="text-[11px] font-mono text-muted bg-surface-secondary/70 px-1.5 py-0.5 rounded border border-border">
-                                    @cmd.Shortcut
-                                </span>
+                                var itemIdx = flatIndex++;
+                                var isHighlighted = itemIdx == _highlightedIndex;
+                                <button type="button"
+                                        @key="cmd.Id"
+                                        @onmouseenter="() => _highlightedIndex = itemIdx"
+                                        @onclick="() => ExecuteCommandAsync(cmd)"
+                                        class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer transition-all text-left text-xs sm:text-sm group @(isHighlighted ? "bg-accent/15 text-accent font-semibold" : "text-foreground hover:bg-surface-secondary/70")">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        @if (cmd.Icon != null)
+                                        {
+                                            <span class="w-4 h-4 flex items-center justify-center shrink-0 @(isHighlighted ? "text-accent" : "text-muted group-hover:text-accent")">
+                                                @cmd.Icon
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="w-1.5 h-1.5 rounded-full shrink-0 @(isHighlighted ? "bg-accent" : "bg-muted/50")"></span>
+                                        }
+                                        <span class="truncate">@cmd.Title</span>
+                                    </div>
+
+                                    @if (!string.IsNullOrEmpty(cmd.Shortcut))
+                                    {
+                                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded-md border shrink-0 ml-2 @(isHighlighted ? "bg-accent text-accent-foreground border-accent" : "text-muted bg-surface-secondary/70 border-border")">
+                                            @cmd.Shortcut
+                                        </span>
+                                    }
+                                </button>
                             }
                         </div>
                     }
                 }
                 else
                 {
-                    <div class="p-8 text-center text-xs text-muted">
-                        No se encontraron comandos coincidentes
+                    <div class="p-8 text-center space-y-1">
+                        <p class="text-xs font-semibold text-foreground">No se encontraron comandos coincidentes</p>
+                        <p class="text-[11px] text-muted">Intenta con otro término de búsqueda.</p>
                     </div>
                 }
+            </div>
+
+            <!-- Footer Keyboard Hints -->
+            <div class="px-4 py-2.5 bg-surface-secondary/50 border-t border-border/80 flex items-center justify-between text-[11px] text-muted">
+                <div class="flex items-center gap-3">
+                    <span><strong class="font-mono text-foreground">↑↓</strong> Navegar</span>
+                    <span><strong class="font-mono text-foreground">↵</strong> Seleccionar</span>
+                    <span><strong class="font-mono text-foreground">ESC</strong> Cerrar</span>
+                </div>
+                <span class="font-mono text-[10px]">@GetFilteredCommands().Count comandos</span>
             </div>
         </div>
     </div>
 }
 
 @code {
-    [Parameter]
-    public bool IsOpen { get; set; }
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+    [Parameter] public string Placeholder { get; set; } = "Escribe un comando o busca...";
+    [Parameter] public List<SugarCommandItem> Commands { get; set; } = new();
 
     [Parameter]
-    public EventCallback<bool> IsOpenChanged { get; set; }
+    public List<SugarCommandItem> Items
+    {
+        get => Commands;
+        set => Commands = value;
+    }
 
-    [Parameter]
-    public string Placeholder { get; set; } = "Escribe un comando o busca...";
-
-    [Parameter]
-    public List<SugarCommandItem> Commands { get; set; } = new();
+    [Parameter] public EventCallback<SugarCommandItem> OnItemSelected { get; set; }
 
     private string _searchQuery = string.Empty;
+    private int _highlightedIndex = 0;
 
-    private IEnumerable<SugarCommandItem> FilteredCommands =>
-        string.IsNullOrWhiteSpace(_searchQuery)
-            ? Commands
-            : Commands.Where(c => c.Title.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase));
+    private List<SugarCommandItem> GetFilteredCommands()
+    {
+        if (string.IsNullOrWhiteSpace(_searchQuery))
+            return Commands;
+
+        return Commands.Where(c =>
+            c.Title.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) ||
+            (!string.IsNullOrEmpty(c.Category) && c.Category.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase))
+        ).ToList();
+    }
 
     private void OnInput(ChangeEventArgs e)
     {
         _searchQuery = e.Value?.ToString() ?? string.Empty;
+        _highlightedIndex = 0;
     }
 
-    private async Task ExecuteCommand(SugarCommandItem cmd)
+    private async Task HandleKeyDown(KeyboardEventArgs e)
     {
-        await cmd.OnExecute.InvokeAsync();
+        var list = GetFilteredCommands();
+        if (e.Key == "Escape")
+        {
+            await CloseAsync();
+        }
+        else if (e.Key == "ArrowDown" && list.Count > 0)
+        {
+            _highlightedIndex = (_highlightedIndex + 1) % list.Count;
+        }
+        else if (e.Key == "ArrowUp" && list.Count > 0)
+        {
+            _highlightedIndex = (_highlightedIndex - 1 + list.Count) % list.Count;
+        }
+        else if (e.Key == "Enter" && list.Count > 0)
+        {
+            var safeIdx = Math.Clamp(_highlightedIndex, 0, list.Count - 1);
+            await ExecuteCommandAsync(list[safeIdx]);
+        }
+    }
+
+    private async Task ExecuteCommandAsync(SugarCommandItem cmd)
+    {
+        if (cmd.OnExecute.HasDelegate)
+        {
+            await cmd.OnExecute.InvokeAsync();
+        }
+        if (OnItemSelected.HasDelegate)
+        {
+            await OnItemSelected.InvokeAsync(cmd);
+        }
         await CloseAsync();
     }
 
@@ -102,6 +183,7 @@
     {
         IsOpen = false;
         _searchQuery = string.Empty;
+        _highlightedIndex = 0;
         await IsOpenChanged.InvokeAsync(false);
     }
 }
