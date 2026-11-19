@@ -63,6 +63,7 @@ builder.Services.AddBlazorSugar();
 
 ---
 
-## 📄 Licencia
+## 📄 Licencia & Repositorio
 
-MIT © BlazorSugar Team
+- **Repositorio**: [https://github.com/EdwinAbreu47/BlazorSugar](https://github.com/EdwinAbreu47/BlazorSugar)
+- **Licencia**: MIT © [Edwin Abreu](https://github.com/EdwinAbreu47) &amp; BlazorSugar Contributors

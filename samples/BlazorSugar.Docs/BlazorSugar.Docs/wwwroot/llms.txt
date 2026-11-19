@@ -7,7 +7,7 @@
 BlazorSugar provides over 65 enterprise-ready UI components for building modern web applications in .NET 10. Every component is designed around composability, strict performance guidelines, WCAG AAA accessible contrast, and smooth CSS-based entrance/exit animations.
 
 - Website & Docs: https://blazorsugar.dev
-- Repository: https://github.com/BlazorSugar/BlazorSugar
+- Repository: https://github.com/EdwinAbreu47/BlazorSugar
 - Package: `BlazorSugar` on NuGet
 - License: MIT
 
