@@ -29,6 +29,22 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+
+app.MapGet("/llms.txt", (IWebHostEnvironment env) =>
+{
+    var path = Path.Combine(env.WebRootPath ?? "wwwroot", "llms.txt");
+    if (File.Exists(path))
+    {
+        return Results.File(path, "text/plain; charset=utf-8");
+    }
+    var fallback = Path.Combine(AppContext.BaseDirectory, "wwwroot", "llms.txt");
+    if (File.Exists(fallback))
+    {
+        return Results.File(fallback, "text/plain; charset=utf-8");
+    }
+    return Results.NotFound();
+});
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
     .AddInteractiveWebAssemblyRenderMode()

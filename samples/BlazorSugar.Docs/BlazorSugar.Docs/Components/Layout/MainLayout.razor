@@ -56,6 +56,16 @@
                     }
                 </button>
 
+                <!-- LLMs.txt AI Context Button -->
+                <a href="docs/llms"
+                   aria-label="llms.txt para Modelos de IA"
+                   class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono font-semibold text-muted hover:text-foreground hover:bg-surface-secondary border border-border/80 rounded-xl transition-all shadow-2xs">
+                    <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    <span>llms.txt</span>
+                </a>
+
                 <!-- GitHub Icon Button -->
                 <a href="https://github.com/BlazorSugar/BlazorSugar"
                    target="_blank"
@@ -88,6 +98,10 @@
                 <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Getting Started</p>
                 <NavLink href="" Match="NavLinkMatch.All" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
                     <span>Introduction</span>
+                </NavLink>
+                <NavLink href="docs/llms" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                    <span>llms.txt (AI Models)</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">AI</span>
                 </NavLink>
             </div>
 
@@ -305,7 +319,8 @@
         new("ch", "Charts Estadísticos (Area/Bar/Line/Pie)", "Charts", "⌘C"),
         new("kpi", "KPI Cards & Sparklines", "Analytics", "⌘P"),
         new("dg", "DataGrid Enterprise", "Data", "⌘G"),
-        new("btn", "Button & ButtonGroup", "Forms", "⌘B")
+        new("btn", "Button & ButtonGroup", "Forms", "⌘B"),
+        new("llms", "llms.txt (Contexto para Modelos de IA)", "Getting Started", "⌘L")
     };
 
     private void NavigateToSearchResult(SugarCommandItem item)
@@ -313,6 +328,7 @@
         _showCommand = false;
         var route = item.Id switch
         {
+            "llms" => "docs/llms",
             "sid" => "docs/sidebar",
             "navb" => "docs/navbar",
             "car" => "docs/carousel",
