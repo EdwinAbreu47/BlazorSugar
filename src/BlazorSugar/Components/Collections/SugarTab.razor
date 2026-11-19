@@ -1,0 +1,74 @@
+@namespace BlazorSugar.Components.Collections
+@inherits SugarComponentBase
+@implements IDisposable
+
+@code {
+    [CascadingParameter]
+    public SugarTabs? ParentTabs { get; set; }
+
+    [Parameter]
+    public string Key { get; set; } = Guid.NewGuid().ToString("N");
+
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public RenderFragment? Icon { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    internal bool IsActive => ParentTabs?.ActiveKey == Key || (ParentTabs?.ActiveTab == this);
+
+    protected override void OnInitialized()
+    {
+        ParentTabs?.RegisterTab(this);
+    }
+
+    public void Dispose()
+    {
+        ParentTabs?.UnregisterTab(this);
+    }
+
+    internal async Task OnClick()
+    {
+        if (!Disabled && ParentTabs != null)
+        {
+            await ParentTabs.SelectTabAsync(Key);
+        }
+    }
+}
+
+<button type="button"
+        role="tab"
+        aria-selected="@(IsActive ? "true" : "false")"
+        disabled="@Disabled"
+        @onclick="OnClick"
+        class="@ComputedButtonClass">
+    @if (Icon != null)
+    {
+        <span class="mr-2 inline-flex items-center shrink-0">@Icon</span>
+    }
+    <span>@Title</span>
+</button>
+
+@code {
+    protected string ComputedButtonClass => BlazorSugar.Common.CssBuilder.Default("relative inline-flex items-center justify-center font-medium text-xs sm:text-sm px-3.5 py-1.5 transition-all duration-150 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50 disabled:cursor-not-allowed")
+        .AddClass(GetVariantStyles())
+        .AddClass(Class)
+        .Build();
+
+    private string GetVariantStyles()
+    {
+        if (ParentTabs?.Variant == "underlined")
+        {
+            return IsActive
+                ? "text-accent border-b-2 border-accent -mb-[1px] font-semibold"
+                : "text-muted hover:text-foreground border-b-2 border-transparent";
+        }
+
+        return IsActive
+            ? "bg-surface text-foreground shadow-xs rounded-lg font-semibold"
+            : "text-muted hover:text-foreground rounded-lg";
+    }
+}

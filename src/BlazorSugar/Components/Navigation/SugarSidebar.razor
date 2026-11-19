@@ -1,0 +1,45 @@
+@namespace BlazorSugar.Components.Navigation
+@inherits SugarComponentBase
+
+<aside @ref="Element"
+       id="@Id"
+       class="@ComputedClass"
+       style="@Style"
+       @attributes="AdditionalAttributes">
+
+    @if (HeaderContent != null)
+    {
+        <div class="h-16 px-4 border-b border-border flex items-center justify-between shrink-0">
+            @HeaderContent
+        </div>
+    }
+
+    <div class="p-3 overflow-y-auto grow space-y-1">
+        <CascadingValue Value="this" IsFixed="true">
+            @ChildContent
+        </CascadingValue>
+    </div>
+
+    @if (FooterContent != null)
+    {
+        <div class="p-3 border-t border-border shrink-0">
+            @FooterContent
+        </div>
+    }
+</aside>
+
+@code {
+    [Parameter]
+    public bool Collapsed { get; set; }
+
+    [Parameter]
+    public RenderFragment? HeaderContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? FooterContent { get; set; }
+
+    protected string ComputedClass => BlazorSugar.Common.CssBuilder.Default("h-screen flex flex-col bg-surface text-surface-foreground border-r border-border transition-all duration-300 select-none")
+        .AddClass(Collapsed ? "w-16" : "w-64")
+        .AddClass(Class)
+        .Build();
+}

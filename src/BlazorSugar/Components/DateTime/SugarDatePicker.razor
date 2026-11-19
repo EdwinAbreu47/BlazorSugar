@@ -1,0 +1,167 @@
+@namespace BlazorSugar.Components.DateTime
+@inherits Microsoft.AspNetCore.Components.Forms.InputBase<DateOnly?>
+
+<div class="relative w-full" @ref="Element">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="block text-xs font-medium text-foreground mb-1.5 select-none">
+            @Label
+            @if (IsRequired)
+            {
+                <span class="text-danger ml-0.5">*</span>
+            }
+        </label>
+    }
+
+    <div class="relative flex items-center">
+        <button type="button"
+                disabled="@Disabled"
+                @onclick="ToggleDropdown"
+                class="@TriggerClass">
+            <span class="flex items-center gap-2 truncate">
+                <svg class="w-4 h-4 text-muted shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                <span class="@(CurrentValue.HasValue ? "text-field-foreground" : "text-field-placeholder")">
+                    @(CurrentValue.HasValue ? CurrentValue.Value.ToString(Format) : Placeholder ?? "Seleccionar fecha...")
+                </span>
+            </span>
+
+            @if (Clearable && CurrentValue.HasValue)
+            {
+                <span class="p-0.5 text-muted hover:text-foreground cursor-pointer rounded" @onclick:stopPropagation="true" @onclick="Clear">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </span>
+            }
+        </button>
+    </div>
+
+    @if (_isOpen)
+    {
+        <div class="fixed inset-0 z-40" @onclick="CloseDropdown"></div>
+
+        <div class="absolute z-50 mt-1.5 animate-scale-in">
+            <SugarCalendar SelectedDate="@CurrentValue"
+                           SelectedDateChanged="OnDateSelected"
+                           MinDate="@MinDate"
+                           MaxDate="@MaxDate" />
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Description) && !HasErrors)
+    {
+        <p class="text-[11px] text-muted mt-1 leading-normal">@Description</p>
+    }
+
+    @if (HasErrors)
+    {
+        <p class="text-[11px] text-danger mt-1 font-medium leading-normal">
+            @string.Join(", ", EditContext?.GetValidationMessages(FieldIdentifier) ?? Array.Empty<string>())
+        </p>
+    }
+</div>
+
+@code {
+    public ElementReference Element { get; private set; }
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? Description { get; set; }
+
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    [Parameter]
+    public string Format { get; set; } = "dd/MM/yyyy";
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public bool IsRequired { get; set; }
+
+    [Parameter]
+    public bool Clearable { get; set; } = true;
+
+    [Parameter]
+    public DateOnly? MinDate { get; set; }
+
+    [Parameter]
+    public DateOnly? MaxDate { get; set; }
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    private bool _isOpen;
+    private bool HasErrors => EditContext != null && EditContext.GetValidationMessages(FieldIdentifier).Any();
+
+    private void ToggleDropdown()
+    {
+        if (!Disabled)
+        {
+            _isOpen = !_isOpen;
+        }
+    }
+
+    private void CloseDropdown()
+    {
+        _isOpen = false;
+    }
+
+    private void OnDateSelected(DateOnly? date)
+    {
+        CurrentValue = date;
+        CloseDropdown();
+    }
+
+    private void Clear()
+    {
+        CurrentValue = null;
+        _isOpen = false;
+    }
+
+    protected string TriggerClass => BlazorSugar.Common.CssBuilder.Default("w-full bg-field text-field-foreground border border-border shadow-field text-sm transition-all duration-150 px-3.5 py-2.5 flex items-center justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent disabled:opacity-50 disabled:cursor-not-allowed text-left")
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass("border-danger focus:ring-danger focus:border-danger", HasErrors)
+        .AddClass(Class)
+        .Build();
+
+    protected override bool TryParseValueFromString(string? value, out DateOnly? result, out string validationErrorMessage)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            result = null;
+            validationErrorMessage = string.Empty;
+            return true;
+        }
+
+        if (DateOnly.TryParseExact(value, Format, null, System.Globalization.DateTimeStyles.None, out var date))
+        {
+            result = date;
+            validationErrorMessage = string.Empty;
+            return true;
+        }
+
+        result = null;
+        validationErrorMessage = $"Formato de fecha inválido. Se espera {Format}.";
+        return false;
+    }
+
+    private static string GetRadiusClass(SugarRadius radius) => radius switch
+    {
+        SugarRadius.None => "rounded-none",
+        SugarRadius.Sm => "rounded-sm",
+        SugarRadius.Md => "rounded-md",
+        SugarRadius.Lg => "rounded-lg",
+        SugarRadius.Xl => "rounded-xl",
+        SugarRadius.Full => "rounded-full",
+        _ => "rounded-xl"
+    };
+}

@@ -17,14 +17,14 @@
     --field-border-width: 0px;
     --disabled-opacity: 0.5;
     --ring-offset-width: 2px;
-    --radius: 0.5rem;
-    --field-radius: calc(var(--radius) * 1.5);
+    --radius: 0.75rem;
+    --field-radius: calc(var(--radius) * 1.25);
 
     /* Cursors */
     --cursor-interactive: pointer;
     --cursor-disabled: not-allowed;
 
-    /* Accent & Status Hues (Shared across light and dark) */
+    /* Accent & Status Hues */
     --accent: oklch(0.6204 0.195 253.83);
     --accent-foreground: var(--snow);
 
@@ -53,43 +53,43 @@
     color-scheme: light;
 
     /* Base Surfaces */
-    --background: oklch(0.9702 0 0);
-    --foreground: var(--eclipse);
+    --background: oklch(0.975 0.002 260);
+    --foreground: oklch(0.20 0.01 260);
 
-    --surface: var(--white);
+    --surface: oklch(100% 0 0);
     --surface-foreground: var(--foreground);
 
-    --surface-secondary: oklch(0.9524 0.0013 286.37);
+    --surface-secondary: oklch(0.955 0.003 260);
     --surface-secondary-foreground: var(--foreground);
 
-    --surface-tertiary: oklch(0.9373 0.0013 286.37);
+    --surface-tertiary: oklch(0.935 0.004 260);
     --surface-tertiary-foreground: var(--foreground);
 
-    --overlay: var(--white);
+    --overlay: oklch(100% 0 0);
     --overlay-foreground: var(--foreground);
 
-    --muted: oklch(0.5517 0.0138 285.94);
-    --default: oklch(94% 0.001 286.375);
-    --default-foreground: var(--eclipse);
+    --muted: oklch(0.55 0.015 260);
+    --default: oklch(94% 0.003 260);
+    --default-foreground: var(--foreground);
 
     /* Form Fields */
-    --field-background: var(--white);
-    --field-foreground: oklch(0.2103 0.0059 285.89);
+    --field-background: oklch(100% 0 0);
+    --field-foreground: var(--foreground);
     --field-placeholder: var(--muted);
-    --field-border: transparent;
+    --field-border: oklch(90% 0.005 260);
 
     /* Components & Borders */
-    --segment: var(--white);
-    --segment-foreground: var(--eclipse);
+    --segment: oklch(100% 0 0);
+    --segment-foreground: var(--foreground);
 
-    --border: oklch(90% 0.004 286.32);
-    --separator: oklch(92% 0.004 286.32);
+    --border: oklch(91% 0.006 260);
+    --separator: oklch(92% 0.005 260);
     --focus: var(--accent);
     --link: var(--foreground);
     --backdrop: rgba(0, 0, 0, 0.45);
 
     /* Hover & Active Mixes */
-    --surface-hover: color-mix(in oklab, var(--surface) 92%, var(--surface-foreground) 8%);
+    --surface-hover: color-mix(in oklab, var(--surface) 94%, var(--surface-foreground) 6%);
     --background-secondary: color-mix(in oklab, var(--background) 96%, var(--foreground) 4%);
     --default-hover: color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%);
     --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%);
@@ -97,8 +97,8 @@
     --warning-hover: color-mix(in oklab, var(--warning) 90%, var(--warning-foreground) 10%);
     --danger-hover: color-mix(in oklab, var(--danger) 90%, var(--danger-foreground) 10%);
 
-    --field-hover: color-mix(in oklab, var(--field-background) 92%, var(--field-foreground) 8%);
-    --field-border-hover: color-mix(in oklab, var(--border) 88%, var(--foreground) 12%);
+    --field-hover: color-mix(in oklab, var(--field-background) 94%, var(--field-foreground) 6%);
+    --field-border-hover: color-mix(in oklab, var(--border) 85%, var(--foreground) 15%);
   }
 
   /* Dark Theme */
@@ -108,40 +108,40 @@
   :host([data-theme="dark"]) {
     color-scheme: dark;
 
-    --background: oklch(12% 0.005 285.823);
-    --foreground: oklch(0.9911 0 0);
+    --background: oklch(14% 0.006 260);
+    --foreground: oklch(0.99 0 0);
 
-    --surface: oklch(0.2103 0.0059 285.89);
+    --surface: oklch(19% 0.008 260);
     --surface-foreground: var(--foreground);
 
-    --surface-secondary: oklch(0.257 0.0037 286.14);
+    --surface-secondary: oklch(24% 0.01 260);
     --surface-secondary-foreground: var(--foreground);
 
-    --surface-tertiary: oklch(0.2721 0.0024 247.91);
+    --surface-tertiary: oklch(28% 0.01 260);
     --surface-tertiary-foreground: var(--foreground);
 
-    --overlay: oklch(0.2103 0.0059 285.89);
+    --overlay: oklch(21% 0.008 260);
     --overlay-foreground: var(--foreground);
 
-    --muted: oklch(70.5% 0.015 286.067);
-    --default: oklch(27.4% 0.006 286.033);
+    --muted: oklch(72% 0.015 260);
+    --default: oklch(27.4% 0.008 260);
     --default-foreground: var(--snow);
 
-    --field-background: var(--surface);
+    --field-background: oklch(17% 0.008 260);
     --field-foreground: var(--foreground);
     --field-placeholder: var(--muted);
-    --field-border: transparent;
+    --field-border: oklch(28% 0.01 260);
 
-    --segment: oklch(0.257 0.0037 286.14);
+    --segment: oklch(24% 0.01 260);
     --segment-foreground: var(--foreground);
 
-    --border: oklch(28% 0.006 286.033);
-    --separator: oklch(25% 0.006 286.033);
+    --border: oklch(29% 0.01 260);
+    --separator: oklch(25% 0.008 260);
     --focus: var(--accent);
     --link: var(--foreground);
-    --backdrop: rgba(0, 0, 0, 0.65);
+    --backdrop: rgba(0, 0, 0, 0.70);
 
-    --surface-hover: color-mix(in oklab, var(--surface) 88%, var(--surface-foreground) 12%);
+    --surface-hover: color-mix(in oklab, var(--surface) 90%, var(--surface-foreground) 10%);
     --background-secondary: color-mix(in oklab, var(--background) 90%, var(--foreground) 10%);
     --default-hover: color-mix(in oklab, var(--default) 90%, var(--default-foreground) 10%);
     --accent-hover: color-mix(in oklab, var(--accent) 85%, var(--accent-foreground) 15%);
@@ -149,26 +149,26 @@
     --warning-hover: color-mix(in oklab, var(--warning) 85%, var(--warning-foreground) 15%);
     --danger-hover: color-mix(in oklab, var(--danger) 85%, var(--danger-foreground) 15%);
 
-    --field-hover: color-mix(in oklab, var(--field-background) 88%, var(--field-foreground) 12%);
-    --field-border-hover: color-mix(in oklab, var(--border) 85%, var(--foreground) 15%);
+    --field-hover: color-mix(in oklab, var(--field-background) 90%, var(--field-foreground) 10%);
+    --field-border-hover: color-mix(in oklab, var(--border) 80%, var(--foreground) 20%);
   }
 
   /* Glass Theme Preset */
   [data-theme="glass"] {
     --background: oklch(0.96 0.01 260);
-    --surface: rgba(255, 255, 255, 0.65);
-    --surface-secondary: rgba(255, 255, 255, 0.45);
-    --overlay: rgba(255, 255, 255, 0.85);
-    --border: rgba(255, 255, 255, 0.5);
+    --surface: rgba(255, 255, 255, 0.75);
+    --surface-secondary: rgba(255, 255, 255, 0.55);
+    --overlay: rgba(255, 255, 255, 0.90);
+    --border: rgba(255, 255, 255, 0.6);
     --backdrop-blur: 16px;
   }
   .dark[data-theme="glass"],
   [data-theme="glass"].dark {
     --background: oklch(0.14 0.01 260);
-    --surface: rgba(30, 32, 42, 0.65);
-    --surface-secondary: rgba(30, 32, 42, 0.45);
-    --overlay: rgba(30, 32, 42, 0.85);
-    --border: rgba(255, 255, 255, 0.12);
+    --surface: rgba(30, 32, 44, 0.75);
+    --surface-secondary: rgba(30, 32, 44, 0.55);
+    --overlay: rgba(30, 32, 44, 0.90);
+    --border: rgba(255, 255, 255, 0.16);
     --backdrop-blur: 16px;
   }
 }

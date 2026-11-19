@@ -1,0 +1,55 @@
+@namespace BlazorSugar.Components.Navigation
+@inherits SugarComponentBase
+
+<a @ref="Element"
+   id="@Id"
+   href="@Href"
+   class="@ComputedClass"
+   style="@Style"
+   @attributes="AdditionalAttributes">
+
+    @if (Icon != null)
+    {
+        <span class="w-5 h-5 flex items-center justify-center shrink-0 @(IsActive ? "text-accent" : "text-muted group-hover:text-foreground")">
+            @Icon
+        </span>
+    }
+
+    @if (ParentSidebar == null || !ParentSidebar.Collapsed)
+    {
+        <span class="truncate grow text-sm font-medium">@Title</span>
+
+        @if (!string.IsNullOrEmpty(Badge))
+        {
+            <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-accent/15 text-accent">
+                @Badge
+            </span>
+        }
+    }
+</a>
+
+@code {
+    [CascadingParameter]
+    public SugarSidebar? ParentSidebar { get; set; }
+
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Href { get; set; }
+
+    [Parameter]
+    public bool IsActive { get; set; }
+
+    [Parameter]
+    public string? Badge { get; set; }
+
+    [Parameter]
+    public RenderFragment? Icon { get; set; }
+
+    protected string ComputedClass => BlazorSugar.Common.CssBuilder.Default("group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 cursor-pointer")
+        .AddClass(IsActive ? "bg-accent/10 text-accent font-semibold" : "text-foreground hover:bg-surface-secondary")
+        .AddClass(ParentSidebar?.Collapsed == true ? "justify-center" : "")
+        .AddClass(Class)
+        .Build();
+}

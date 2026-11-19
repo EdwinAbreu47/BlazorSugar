@@ -1,0 +1,150 @@
+@namespace BlazorSugar.Components.DateTime
+@inherits SugarComponentBase
+
+<div class="relative w-full" @ref="Element">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="block text-xs font-medium text-foreground mb-1.5 select-none">
+            @Label
+        </label>
+    }
+
+    <button type="button"
+            disabled="@Disabled"
+            @onclick="ToggleDropdown"
+            class="@TriggerClass">
+        <span class="flex items-center gap-2 truncate">
+            <svg class="w-4 h-4 text-muted shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <span class="@(HasRange ? "text-field-foreground" : "text-field-placeholder")">
+                @if (HasRange)
+                {
+                    <span>@StartDate!.Value.ToString(Format)</span>
+                    <span class="text-muted mx-1.5">→</span>
+                    <span>@EndDate!.Value.ToString(Format)</span>
+                }
+                else
+                {
+                    <span>@(Placeholder ?? "Seleccionar rango de fechas...")</span>
+                }
+            </span>
+        </span>
+
+        @if (Clearable && HasRange)
+        {
+            <span class="p-0.5 text-muted hover:text-foreground cursor-pointer rounded" @onclick:stopPropagation="true" @onclick="Clear">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </span>
+        }
+    </button>
+
+    @if (_isOpen)
+    {
+        <div class="fixed inset-0 z-40" @onclick="CloseDropdown"></div>
+
+        <div class="absolute z-50 mt-1.5 p-3.5 bg-surface text-surface-foreground border border-border shadow-overlay rounded-xl animate-scale-in">
+            <div class="flex items-center justify-between mb-3 px-1 text-xs text-muted">
+                <span>@(StartDate == null ? "Selecciona fecha inicial" : EndDate == null ? "Selecciona fecha final" : "Rango completo")</span>
+                @if (HasRange)
+                {
+                    <button type="button" class="text-accent hover:underline cursor-pointer" @onclick="CloseDropdown">Listo</button>
+                }
+            </div>
+
+            <SugarCalendar SelectedDate="@StartDate"
+                           SelectedDateChanged="OnDateSelected" />
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    [Parameter]
+    public string Format { get; set; } = "dd/MM/yyyy";
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public bool Clearable { get; set; } = true;
+
+    [Parameter]
+    public DateOnly? StartDate { get; set; }
+
+    [Parameter]
+    public EventCallback<DateOnly?> StartDateChanged { get; set; }
+
+    [Parameter]
+    public DateOnly? EndDate { get; set; }
+
+    [Parameter]
+    public EventCallback<DateOnly?> EndDateChanged { get; set; }
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    private bool _isOpen;
+    private bool HasRange => StartDate.HasValue && EndDate.HasValue;
+
+    private void ToggleDropdown()
+    {
+        if (!Disabled)
+        {
+            _isOpen = !_isOpen;
+        }
+    }
+
+    private void CloseDropdown()
+    {
+        _isOpen = false;
+    }
+
+    private async Task OnDateSelected(DateOnly? date)
+    {
+        if (!date.HasValue) return;
+
+        if (!StartDate.HasValue || (StartDate.HasValue && EndDate.HasValue))
+        {
+            StartDate = date;
+            EndDate = null;
+            await StartDateChanged.InvokeAsync(StartDate);
+            await EndDateChanged.InvokeAsync(null);
+        }
+        else if (StartDate.HasValue && !EndDate.HasValue)
+        {
+            if (date < StartDate.Value)
+            {
+                StartDate = date;
+                await StartDateChanged.InvokeAsync(StartDate);
+            }
+            else
+            {
+                EndDate = date;
+                await EndDateChanged.InvokeAsync(EndDate);
+                CloseDropdown();
+            }
+        }
+    }
+
+    private async Task Clear()
+    {
+        StartDate = null;
+        EndDate = null;
+        await StartDateChanged.InvokeAsync(null);
+        await EndDateChanged.InvokeAsync(null);
+        _isOpen = false;
+    }
+
+    protected string TriggerClass => BlazorSugar.Common.CssBuilder.Default("w-full bg-field text-field-foreground border border-border shadow-field text-sm transition-all duration-150 px-3.5 py-2.5 flex items-center justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent disabled:opacity-50 disabled:cursor-not-allowed text-left")
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass(Class)
+        .Build();
+}

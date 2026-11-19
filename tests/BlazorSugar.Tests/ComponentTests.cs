@@ -105,4 +105,44 @@ public class ComponentTests : BunitContext
 
         Assert.True(isToggled);
     }
+
+    [Fact]
+    public void SugarCalendar_RendersMonthGridAndSelectsDate()
+    {
+        var testDate = new DateOnly(2026, 11, 19);
+        var cut = Render<BlazorSugar.Components.DateTime.SugarCalendar>(parameters => parameters
+            .Add(p => p.SelectedDate, testDate)
+        );
+
+        Assert.Contains("19", cut.Markup);
+        Assert.Contains("Lu", cut.Markup);
+        Assert.Contains("Do", cut.Markup);
+    }
+
+    [Fact]
+    public void SugarDataGrid_RendersRowsAndHeader()
+    {
+        var testItems = new List<TestItem>
+        {
+            new("Blazor", "Active"),
+            new("Tailwind", "Active")
+        };
+
+        var cut = Render<BlazorSugar.Components.Data.SugarDataGrid<TestItem>>(parameters => parameters
+            .Add(p => p.Items, testItems)
+            .Add(p => p.Columns, builder =>
+            {
+                builder.OpenComponent<BlazorSugar.Components.Data.SugarColumn<TestItem>>(0);
+                builder.AddAttribute(1, "Title", "Name");
+                builder.AddAttribute(2, "Property", (Func<TestItem, object>)(x => x.Name));
+                builder.CloseComponent();
+            })
+        );
+
+        Assert.Contains("Name", cut.Markup);
+        Assert.Contains("Blazor", cut.Markup);
+        Assert.Contains("Tailwind", cut.Markup);
+    }
+
+    public record TestItem(string Name, string Status);
 }

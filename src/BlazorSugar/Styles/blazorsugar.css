@@ -3,7 +3,7 @@
 
 @source "../**/*.razor";
 @source "../**/*.cs";
-@source "../../samples/**/*.{razor,html}";
+@source "../../../samples/**/*.{razor,html}";
 
 @theme {
   --color-background: var(--background);

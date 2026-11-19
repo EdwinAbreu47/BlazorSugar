@@ -1,0 +1,150 @@
+@namespace BlazorSugar.Components.Collections
+@typeparam TItem
+@inherits SugarComponentBase
+
+<div class="relative w-full" @ref="Element">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="block text-xs font-medium text-foreground mb-1.5 select-none">
+            @Label
+        </label>
+    }
+
+    <div class="relative flex items-center">
+        <input type="text"
+               disabled="@Disabled"
+               placeholder="@Placeholder"
+               value="@_query"
+               @oninput="OnInput"
+               @onfocus="OnFocus"
+               class="@InputClass" />
+
+        <div class="absolute right-3 flex items-center gap-1.5 text-muted pointer-events-none">
+            <svg class="w-4 h-4 transition-transform duration-200 @(_isOpen ? "rotate-180" : "")" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+        </div>
+    </div>
+
+    @if (_isOpen)
+    {
+        <div class="fixed inset-0 z-40" @onclick="CloseDropdown"></div>
+
+        <div class="absolute z-50 w-full mt-1.5 bg-overlay text-overlay-foreground border border-border shadow-overlay rounded-xl overflow-hidden animate-scale-in p-1 max-h-60 overflow-y-auto">
+            @if (FilteredItems.Any())
+            {
+                @foreach (var item in FilteredItems)
+                {
+                    var isSelected = SelectedItem != null && EqualityComparer<TItem>.Default.Equals(SelectedItem, item);
+                    <div @onclick="@(() => SelectItem(item))"
+                         class="flex items-center justify-between px-3 py-2 text-xs sm:text-sm rounded-lg cursor-pointer transition-colors @(isSelected ? "bg-accent/15 text-accent font-semibold" : "hover:bg-surface-secondary text-foreground")">
+                        @if (ItemTemplate != null)
+                        {
+                            @ItemTemplate(item)
+                        }
+                        else
+                        {
+                            <span class="truncate">@GetText(item)</span>
+                        }
+
+                        @if (isSelected)
+                        {
+                            <svg class="w-4 h-4 text-accent shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="px-3 py-4 text-xs text-center text-muted">
+                    No se encontraron coincidencias
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? Placeholder { get; set; } = "Escribe para buscar...";
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public IEnumerable<TItem> Items { get; set; } = Enumerable.Empty<TItem>();
+
+    [Parameter]
+    public Func<TItem, string>? ItemText { get; set; }
+
+    [Parameter]
+    public RenderFragment<TItem>? ItemTemplate { get; set; }
+
+    [Parameter]
+    public TItem? SelectedItem { get; set; }
+
+    [Parameter]
+    public EventCallback<TItem?> SelectedItemChanged { get; set; }
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    private bool _isOpen;
+    private string _query = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        if (SelectedItem != null && string.IsNullOrEmpty(_query))
+        {
+            _query = GetText(SelectedItem);
+        }
+    }
+
+    private string GetText(TItem item) => ItemText != null ? ItemText(item) : item?.ToString() ?? string.Empty;
+
+    private IEnumerable<TItem> FilteredItems =>
+        string.IsNullOrWhiteSpace(_query)
+            ? Items
+            : Items.Where(i => GetText(i).Contains(_query, StringComparison.OrdinalIgnoreCase));
+
+    private void OnInput(ChangeEventArgs e)
+    {
+        _query = e.Value?.ToString() ?? string.Empty;
+        _isOpen = true;
+    }
+
+    private void OnFocus()
+    {
+        if (!Disabled)
+        {
+            _isOpen = true;
+        }
+    }
+
+    private async Task SelectItem(TItem item)
+    {
+        SelectedItem = item;
+        _query = GetText(item);
+        _isOpen = false;
+        await SelectedItemChanged.InvokeAsync(item);
+    }
+
+    private void CloseDropdown()
+    {
+        _isOpen = false;
+        if (SelectedItem != null)
+        {
+            _query = GetText(SelectedItem);
+        }
+    }
+
+    protected string InputClass => BlazorSugar.Common.CssBuilder.Default("w-full bg-field text-field-foreground border border-border shadow-field text-sm transition-all duration-150 pl-3.5 pr-9 py-2.5 placeholder:text-field-placeholder focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent disabled:opacity-50 disabled:cursor-not-allowed")
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass(Class)
+        .Build();
+}

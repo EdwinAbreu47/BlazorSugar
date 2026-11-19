@@ -1,0 +1,71 @@
+@namespace BlazorSugar.Components.Collections
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     class="@CssBuilder.Default("w-full").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    <!-- Tab List Header -->
+    <div class="@TabListClass" role="tablist">
+        <CascadingValue Value="this" IsFixed="true">
+            @ChildContent
+        </CascadingValue>
+    </div>
+
+    <!-- Active Tab Panel -->
+    <div class="mt-4 focus:outline-none" role="tabpanel">
+        @ActiveTab?.ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string? ActiveKey { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ActiveKeyChanged { get; set; }
+
+    [Parameter]
+    public string Variant { get; set; } = "solid"; // "solid", "underlined", "bordered"
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    private readonly List<SugarTab> _tabs = new();
+    internal SugarTab? ActiveTab => _tabs.FirstOrDefault(t => t.Key == ActiveKey) ?? _tabs.FirstOrDefault();
+
+    internal void RegisterTab(SugarTab tab)
+    {
+        if (!_tabs.Contains(tab))
+        {
+            _tabs.Add(tab);
+            if (string.IsNullOrEmpty(ActiveKey) && _tabs.Count == 1)
+            {
+                ActiveKey = tab.Key;
+            }
+            StateHasChanged();
+        }
+    }
+
+    internal void UnregisterTab(SugarTab tab)
+    {
+        _tabs.Remove(tab);
+        StateHasChanged();
+    }
+
+    internal async Task SelectTabAsync(string key)
+    {
+        ActiveKey = key;
+        await ActiveKeyChanged.InvokeAsync(key);
+        StateHasChanged();
+    }
+
+    protected string TabListClass => Variant switch
+    {
+        "underlined" => "inline-flex border-b border-border gap-6 w-full",
+        "bordered" => $"inline-flex p-1 bg-surface border border-border gap-1 {GetRadiusClass(Radius)} shadow-sm",
+        _ => $"inline-flex p-1.5 bg-surface-secondary gap-1 {GetRadiusClass(Radius)}"
+    };
+}

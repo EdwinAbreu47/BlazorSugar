@@ -9,7 +9,7 @@
     <div class="text-center max-w-3xl mx-auto pt-6 pb-2">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-accent/10 text-accent border border-accent/20 mb-4 animate-fade-in">
             <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
-            Fase 0 &amp; Fase 1 Implementadas en Vivo
+            Fase 0 a Fase 4 Implementadas en Vivo
         </div>
         <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground sm:leading-tight">
             Componentes Modernos para <span class="bg-gradient-to-r from-accent via-indigo-400 to-sky-400 bg-clip-text text-transparent">.NET Blazor</span>
@@ -20,8 +20,8 @@
             <strong class="text-foreground">OKLCH</strong>.
         </p>
 
-        <!-- Theme Selector Pills -->
-        <div class="flex items-center justify-center gap-2 mt-6">
+        <!-- Theme Selector Pills & Command Trigger -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mt-6">
             <span class="text-xs font-medium text-muted mr-1">Tema activo:</span>
             <SugarButton Size="SugarSize.Sm"
                          Variant="@(ActiveTheme == SugarTheme.Light ? SugarVariant.Primary : SugarVariant.Outline)"
@@ -37,6 +37,17 @@
                          Variant="@(ActiveTheme == SugarTheme.Glass ? SugarVariant.Primary : SugarVariant.Outline)"
                          OnClick="@(() => SelectTheme(SugarTheme.Glass))">
                 Glass
+            </SugarButton>
+
+            <SugarButton Size="SugarSize.Sm"
+                         Variant="SugarVariant.Secondary"
+                         OnClick="@(() => IsCommandOpen = true)">
+                <StartContent>
+                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </StartContent>
+                Cmd+K
             </SugarButton>
         </div>
     </div>
@@ -222,8 +233,147 @@
         </div>
     </SugarCard>
 
-    <!-- 4. Overlays, Modales, Tooltips y Drawers -->
-    <SugarCard Title="4. Overlays, Modales y Paneles Deslizantes"
+    <!-- 4. Pickers y Colecciones Avanzadas -->
+    <SugarCard Title="4. Pickers y Colecciones Avanzadas"
+               Subtitle="Pestañas compuestas, Select con búsqueda, ComboBox y Autocomplete">
+        <div class="space-y-8">
+            <!-- Pestañas (Tabs) -->
+            <div>
+                <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-3">SugarTabs (Compound Component)</p>
+                <SugarTabs @bind-ActiveKey="CurrentTab" Variant="solid">
+                    <SugarTab Key="general" Title="General">
+                        <div class="p-4 rounded-xl border border-border bg-surface-secondary/40 text-xs text-muted leading-relaxed">
+                            Panel de configuración general del proyecto BlazorSugar. Administra nombres, versiones y directivas.
+                        </div>
+                    </SugarTab>
+                    <SugarTab Key="tokens" Title="Diseño OKLCH">
+                        <div class="p-4 rounded-xl border border-border bg-surface-secondary/40 text-xs text-muted leading-relaxed">
+                            Configuración de variables CSS en espacio de color OKLCH con adaptación automática entre modos de contraste.
+                        </div>
+                    </SugarTab>
+                    <SugarTab Key="performance" Title="Rendimiento AOT">
+                        <div class="p-4 rounded-xl border border-border bg-surface-secondary/40 text-xs text-muted leading-relaxed">
+                            Métricas de trimming y compilación Ahead-Of-Time para WebAssembly y micro-runtime ESM colocalizado.
+                        </div>
+                    </SugarTab>
+                </SugarTabs>
+            </div>
+
+            <SugarSeparator />
+
+            <!-- Select y ComboBox -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <SugarSelect TValue="string"
+                             Label="Selector de Entorno (.NET)"
+                             Placeholder="Elige una plataforma..."
+                             Options="@EnvironmentOptions"
+                             Searchable="true"
+                             @bind-Value="SelectedEnvironment" />
+
+                <SugarComboBox TItem="FrameworkModel"
+                               Label="ComboBox con filtrado de elementos"
+                               Items="@Frameworks"
+                               ItemText="@(f => f.Name)"
+                               @bind-SelectedItem="SelectedFramework">
+                    <ItemTemplate Context="f">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-accent"></span>
+                            <span class="font-medium text-foreground">@f.Name</span>
+                            <span class="text-xs text-muted ml-auto">@f.Category</span>
+                        </div>
+                    </ItemTemplate>
+                </SugarComboBox>
+            </div>
+        </div>
+    </SugarCard>
+
+    <!-- 5. Fecha y Hora (.NET DateOnly) -->
+    <SugarCard Title="5. Componentes de Fecha y Hora (.NET DateOnly)"
+               Subtitle="Selectores de fecha nativos, calendario con cuadrícula e intervalo de fechas">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+            <div>
+                <SugarDatePicker Label="Fecha de Entrega"
+                                 @bind-Value="DeliveryDate" />
+                <p class="text-[11px] text-muted mt-2">
+                    Valor seleccionado: <strong class="text-foreground">@(DeliveryDate?.ToString("dd/MM/yyyy") ?? "Ninguno")</strong>
+                </p>
+            </div>
+
+            <div>
+                <SugarDateRangePicker Label="Rango de Fechas"
+                                      @bind-StartDate="RangeStart"
+                                      @bind-EndDate="RangeEnd" />
+                <p class="text-[11px] text-muted mt-2">
+                    Intervalo: <strong class="text-foreground">@(RangeStart?.ToString("dd/MM/yyyy") ?? "—") → @(RangeEnd?.ToString("dd/MM/yyyy") ?? "—")</strong>
+                </p>
+            </div>
+
+            <div class="flex justify-center">
+                <SugarCalendar @bind-SelectedDate="InlineCalendarDate" />
+            </div>
+        </div>
+    </SugarCard>
+
+    <!-- 6. DataGrid Enterprise -->
+    <SugarCard Title="6. DataGrid Enterprise"
+               Subtitle="Tabla tipada de alto rendimiento con ordenamiento por columnas, buscador en tiempo real y selección múltiple">
+        <SugarDataGrid TItem="TeamMember"
+                       Items="@TeamMembers"
+                       Selectable="true"
+                       Paging="true"
+                       PageSize="4"
+                       @bind-SelectedItems="SelectedTeam">
+            <Columns>
+                <SugarColumn TItem="TeamMember" Property="@(m => m.Name)" Title="Nombre">
+                    <CellTemplate Context="m">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-accent/20 text-accent font-bold flex items-center justify-center text-xs border border-accent/30">
+                                @m.Initials
+                            </div>
+                            <div>
+                                <p class="font-semibold text-foreground leading-tight">@m.Name</p>
+                                <p class="text-[11px] text-muted">@m.Email</p>
+                            </div>
+                        </div>
+                    </CellTemplate>
+                </SugarColumn>
+
+                <SugarColumn TItem="TeamMember" Property="@(m => m.Role)" Title="Rol" />
+
+                <SugarColumn TItem="TeamMember" Property="@(m => m.Status)" Title="Estado" Align="center">
+                    <CellTemplate Context="m">
+                        @if (m.Status == "Activo")
+                        {
+                            <SugarChip Text="Activo" Color="SugarColor.Success" Variant="SugarVariant.Primary" Size="SugarSize.Sm" />
+                        }
+                        else
+                        {
+                            <SugarChip Text="Pausado" Color="SugarColor.Warning" Variant="SugarVariant.Primary" Size="SugarSize.Sm" />
+                        }
+                    </CellTemplate>
+                </SugarColumn>
+
+                <SugarColumn TItem="TeamMember" Property="@(m => m.JoinedDate)" Title="Fecha de Ingreso" Align="right">
+                    <CellTemplate Context="m">
+                        <span class="text-muted font-mono text-xs">@m.JoinedDate.ToString("dd/MM/yyyy")</span>
+                    </CellTemplate>
+                </SugarColumn>
+            </Columns>
+        </SugarDataGrid>
+
+        @if (SelectedTeam.Any())
+        {
+            <div class="mt-4 p-3 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-between text-xs">
+                <span class="text-accent font-semibold">@SelectedTeam.Count miembro(s) seleccionado(s) en la tabla</span>
+                <SugarButton Variant="SugarVariant.Outline" Size="SugarSize.Sm" OnClick="@(() => SelectedTeam.Clear())">
+                    Deseleccionar todos
+                </SugarButton>
+            </div>
+        }
+    </SugarCard>
+
+    <!-- 7. Overlays, Modales y Paneles Deslizantes -->
+    <SugarCard Title="7. Overlays, Modales y Paneles Deslizantes"
                Subtitle="Diálogos animados, focus management y cierres con backdrop">
         <div class="flex flex-wrap items-center gap-4">
             <SugarButton Variant="SugarVariant.Primary" OnClick="@(() => IsModalOpen = true)">
@@ -255,7 +405,7 @@
         <ChildContent>
             <p class="text-sm text-foreground leading-relaxed">
                 Estás a punto de compilar y empaquetar <strong class="text-accent">BlazorSugar</strong> para NuGet.
-                Todos los componentes implementados en Fase 1 han sido validados con éxito.
+                Todos los componentes implementados en Fase 1 a Fase 4 han sido validados con éxito.
             </p>
             <div class="mt-4 p-3 bg-surface-secondary rounded-lg text-xs space-y-1">
                 <div class="flex justify-between"><span class="text-muted">Target:</span> <strong>.NET 10.0</strong></div>
@@ -319,12 +469,17 @@
             </SugarButton>
         </FooterContent>
     </SugarDrawer>
+
+    <!-- Command Palette (Cmd+K) -->
+    <SugarCommand @bind-IsOpen="IsCommandOpen"
+                  Commands="@CommandList" />
 </div>
 
 @code {
     private SugarTheme ActiveTheme = SugarTheme.System;
     private bool IsModalOpen;
     private bool IsDrawerOpen;
+    private bool IsCommandOpen;
 
     private string ProjectName = "BlazorSugar";
     private string ProjectDescription = "Librería de componentes UI moderna nativa para .NET Blazor";
@@ -333,6 +488,60 @@
     private bool AcceptTerms = true;
     private bool EnableAnimations = true;
     private bool EnableCompact = false;
+
+    // Pickers State
+    private string CurrentTab = "general";
+    private string SelectedEnvironment = "wasm";
+    private Dictionary<string, string> EnvironmentOptions = new()
+    {
+        { "wasm", "WebAssembly Client (Wasm)" },
+        { "server", "Interactive Server (SignalR)" },
+        { "ssr", "Static Server-Side Rendering (SSR)" },
+        { "hybrid", "Blazor Hybrid (.NET MAUI)" }
+    };
+
+    private FrameworkModel? SelectedFramework;
+    private List<FrameworkModel> Frameworks = new()
+    {
+        new("Blazor WebAssembly", "Web Frontend"),
+        new("ASP.NET Core Minimal APIs", "Backend Services"),
+        new("Entity Framework Core", "Data Access"),
+        new(".NET MAUI", "Cross-Platform Mobile/Desktop")
+    };
+
+    // Dates State
+    private DateOnly? DeliveryDate = DateOnly.FromDateTime(DateTime.Today.AddDays(7));
+    private DateOnly? RangeStart = DateOnly.FromDateTime(DateTime.Today);
+    private DateOnly? RangeEnd = DateOnly.FromDateTime(DateTime.Today.AddDays(14));
+    private DateOnly? InlineCalendarDate = DateOnly.FromDateTime(DateTime.Today);
+
+    // DataGrid State
+    private HashSet<TeamMember> SelectedTeam = new();
+    private List<TeamMember> TeamMembers = new()
+    {
+        new("Edwin Abreu", "ea@blazorsugar.dev", "EA", "Lead Architect", "Activo", new DateOnly(2025, 1, 15)),
+        new("Sofia Mendoza", "sofia@blazorsugar.dev", "SM", "UI/UX Designer", "Activo", new DateOnly(2025, 3, 1)),
+        new("Carlos Reyes", "carlos@blazorsugar.dev", "CR", "Backend Engineer", "Pausado", new DateOnly(2025, 4, 10)),
+        new("Lucia Gomez", "lucia@blazorsugar.dev", "LG", "QA Specialist", "Activo", new DateOnly(2025, 6, 20)),
+        new("Mateo Vargas", "mateo@blazorsugar.dev", "MV", "DevOps Engineer", "Activo", new DateOnly(2025, 7, 5)),
+        new("Valeria Ortiz", "valeria@blazorsugar.dev", "VO", "Frontend Dev", "Activo", new DateOnly(2025, 8, 12))
+    };
+
+    // Command List
+    private List<SugarCommandItem> CommandList = new();
+
+    protected override void OnInitialized()
+    {
+        SelectedFramework = Frameworks.First();
+        CommandList = new List<SugarCommandItem>
+        {
+            new() { Title = "Cambiar a Modo Claro", Shortcut = "⌘1", OnExecute = EventCallback.Factory.Create(this, () => SelectTheme(SugarTheme.Light)) },
+            new() { Title = "Cambiar a Modo Oscuro", Shortcut = "⌘2", OnExecute = EventCallback.Factory.Create(this, () => SelectTheme(SugarTheme.Dark)) },
+            new() { Title = "Cambiar a Tema Glass", Shortcut = "⌘3", OnExecute = EventCallback.Factory.Create(this, () => SelectTheme(SugarTheme.Glass)) },
+            new() { Title = "Abrir Panel de Configuración", Shortcut = "⌘P", OnExecute = EventCallback.Factory.Create(this, () => IsDrawerOpen = true) },
+            new() { Title = "Ver Código en GitHub", Shortcut = "⌘G", OnExecute = EventCallback.Factory.Create(this, () => { }) }
+        };
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -359,4 +568,7 @@
     {
         // Demonstration callback
     }
+
+    public record FrameworkModel(string Name, string Category);
+    public record TeamMember(string Name, string Email, string Initials, string Role, string Status, DateOnly JoinedDate);
 }

@@ -1,0 +1,312 @@
+@namespace BlazorSugar.Components.Data
+@typeparam TItem
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     class="@ComputedClass"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    <CascadingValue Value="this" IsFixed="true">
+        @Columns
+    </CascadingValue>
+
+    <!-- Top Toolbar: Search & Record Count -->
+    @if (ShowSearch || TopContent != null)
+    {
+        <div class="p-4 border-b border-border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            @if (ShowSearch)
+            {
+                <div class="relative w-full sm:w-72">
+                    <input type="text"
+                           placeholder="Buscar en la tabla..."
+                           value="@_searchQuery"
+                           @oninput="OnSearchInput"
+                           class="w-full bg-field text-field-foreground text-xs px-3 py-2 pl-8 rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-accent" />
+                    <svg class="w-4 h-4 text-muted absolute left-2.5 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            }
+
+            @if (TopContent != null)
+            {
+                <div>@TopContent</div>
+            }
+        </div>
+    }
+
+    <!-- Table Responsive Container -->
+    <div class="overflow-x-auto w-full scrollbar-thin">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <!-- Table Header -->
+            <thead class="bg-surface-secondary/70 text-muted uppercase text-[11px] font-semibold tracking-wider border-b border-border select-none">
+                <tr>
+                    @if (Selectable)
+                    {
+                        <th class="p-3 w-10 text-center">
+                            <input type="checkbox"
+                                   checked="@IsAllSelected"
+                                   @onchange="ToggleSelectAll"
+                                   class="rounded border-border text-accent focus:ring-accent cursor-pointer" />
+                        </th>
+                    }
+
+                    @foreach (var col in _columns)
+                    {
+                        var isCurrentSort = _sortColumn == col;
+                        <th style="@(string.IsNullOrEmpty(col.Width) ? "" : $"width: {col.Width};")"
+                            class="p-3.5 @(col.Align == "right" ? "text-right" : col.Align == "center" ? "text-center" : "text-left") @(col.Sortable ? "cursor-pointer hover:text-foreground" : "")"
+                            @onclick="@(() => SortBy(col))">
+                            <div class="inline-flex items-center gap-1.5">
+                                <span>@col.Title</span>
+                                @if (col.Sortable)
+                                {
+                                    <span class="text-muted">
+                                        @if (isCurrentSort && _sortAscending)
+                                        {
+                                            <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"></path></svg>
+                                        }
+                                        else if (isCurrentSort && !_sortAscending)
+                                        {
+                                            <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                                        }
+                                        else
+                                        {
+                                            <svg class="w-3 h-3 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+                                        }
+                                    </span>
+                                }
+                            </div>
+                        </th>
+                    }
+                </tr>
+            </thead>
+
+            <!-- Table Body -->
+            <tbody class="divide-y divide-border">
+                @if (PagedItems.Any())
+                {
+                    @foreach (var item in PagedItems)
+                    {
+                        var isSelected = SelectedItems.Contains(item);
+                        <tr class="transition-colors duration-150 @(isSelected ? "bg-accent/10" : Hoverable ? "hover:bg-surface-secondary/60" : "")">
+                            @if (Selectable)
+                            {
+                                <td class="p-3 text-center">
+                                    <input type="checkbox"
+                                           checked="@isSelected"
+                                           @onchange="@(() => ToggleSelectItem(item))"
+                                           class="rounded border-border text-accent focus:ring-accent cursor-pointer" />
+                                </td>
+                            }
+
+                            @foreach (var col in _columns)
+                            {
+                                <td class="p-3.5 text-foreground @(col.Align == "right" ? "text-right" : col.Align == "center" ? "text-center" : "text-left")">
+                                    @if (col.CellTemplate != null)
+                                    {
+                                        @col.CellTemplate(item)
+                                    }
+                                    else if (col.Property != null)
+                                    {
+                                        @col.Property(item)
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="@(Selectable ? _columns.Count + 1 : _columns.Count)" class="p-8 text-center text-muted text-xs">
+                            No se encontraron registros coincidentes
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Bottom Pagination -->
+    @if (Paging && TotalPages > 1)
+    {
+        <div class="p-3.5 border-t border-border bg-surface-secondary/30 flex items-center justify-between text-xs text-muted">
+            <span>
+                Mostrando @((_currentPage - 1) * PageSize + 1) - @(Math.Min(_currentPage * PageSize, ProcessedItems.Count())) de @ProcessedItems.Count() registros
+            </span>
+
+            <div class="flex items-center gap-1">
+                <button type="button"
+                        disabled="@(_currentPage <= 1)"
+                        @onclick="PreviousPage"
+                        class="px-2.5 py-1.5 rounded-lg border border-border bg-surface text-foreground hover:bg-surface-secondary transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                    Anterior
+                </button>
+
+                <span class="px-2 font-medium text-foreground">
+                    @_currentPage / @TotalPages
+                </span>
+
+                <button type="button"
+                        disabled="@(_currentPage >= TotalPages)"
+                        @onclick="NextPage"
+                        class="px-2.5 py-1.5 rounded-lg border border-border bg-surface text-foreground hover:bg-surface-secondary transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                    Siguiente
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public IEnumerable<TItem> Items { get; set; } = Enumerable.Empty<TItem>();
+
+    [Parameter]
+    public RenderFragment? Columns { get; set; }
+
+    [Parameter]
+    public RenderFragment? TopContent { get; set; }
+
+    [Parameter]
+    public bool ShowSearch { get; set; } = true;
+
+    [Parameter]
+    public bool Selectable { get; set; }
+
+    [Parameter]
+    public HashSet<TItem> SelectedItems { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<HashSet<TItem>> SelectedItemsChanged { get; set; }
+
+    [Parameter]
+    public bool Hoverable { get; set; } = true;
+
+    [Parameter]
+    public bool Paging { get; set; } = true;
+
+    [Parameter]
+    public int PageSize { get; set; } = 10;
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    private readonly List<SugarColumn<TItem>> _columns = new();
+    private SugarColumn<TItem>? _sortColumn;
+    private bool _sortAscending = true;
+    private string _searchQuery = string.Empty;
+    private int _currentPage = 1;
+
+    internal void RegisterColumn(SugarColumn<TItem> column)
+    {
+        if (!_columns.Contains(column))
+        {
+            _columns.Add(column);
+            StateHasChanged();
+        }
+    }
+
+    internal void UnregisterColumn(SugarColumn<TItem> column)
+    {
+        _columns.Remove(column);
+        StateHasChanged();
+    }
+
+    private void SortBy(SugarColumn<TItem> column)
+    {
+        if (!column.Sortable) return;
+
+        if (_sortColumn == column)
+        {
+            _sortAscending = !_sortAscending;
+        }
+        else
+        {
+            _sortColumn = column;
+            _sortAscending = true;
+        }
+    }
+
+    private void OnSearchInput(ChangeEventArgs e)
+    {
+        _searchQuery = e.Value?.ToString() ?? string.Empty;
+        _currentPage = 1;
+    }
+
+    private IEnumerable<TItem> ProcessedItems
+    {
+        get
+        {
+            var data = Items ?? Enumerable.Empty<TItem>();
+
+            // Filter
+            if (!string.IsNullOrWhiteSpace(_searchQuery))
+            {
+                data = data.Where(item =>
+                    _columns.Any(c => c.Property?.Invoke(item)?.ToString()?.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) == true));
+            }
+
+            // Sort
+            if (_sortColumn?.Property != null)
+            {
+                data = _sortAscending
+                    ? data.OrderBy(_sortColumn.Property)
+                    : data.OrderByDescending(_sortColumn.Property);
+            }
+
+            return data;
+        }
+    }
+
+    private int TotalPages => (int)Math.Ceiling((double)ProcessedItems.Count() / PageSize);
+
+    private IEnumerable<TItem> PagedItems =>
+        Paging
+            ? ProcessedItems.Skip((_currentPage - 1) * PageSize).Take(PageSize)
+            : ProcessedItems;
+
+    private void PreviousPage()
+    {
+        if (_currentPage > 1) _currentPage--;
+    }
+
+    private void NextPage()
+    {
+        if (_currentPage < TotalPages) _currentPage++;
+    }
+
+    private bool IsAllSelected => PagedItems.Any() && PagedItems.All(i => SelectedItems.Contains(i));
+
+    private async Task ToggleSelectAll(ChangeEventArgs e)
+    {
+        var check = (bool)(e.Value ?? false);
+        if (check)
+        {
+            foreach (var item in PagedItems) SelectedItems.Add(item);
+        }
+        else
+        {
+            foreach (var item in PagedItems) SelectedItems.Remove(item);
+        }
+        await SelectedItemsChanged.InvokeAsync(SelectedItems);
+    }
+
+    private async Task ToggleSelectItem(TItem item)
+    {
+        if (SelectedItems.Contains(item))
+            SelectedItems.Remove(item);
+        else
+            SelectedItems.Add(item);
+
+        await SelectedItemsChanged.InvokeAsync(SelectedItems);
+    }
+
+    protected string ComputedClass => BlazorSugar.Common.CssBuilder.Default("bg-surface text-surface-foreground border border-border shadow-surface overflow-hidden")
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass(Class)
+        .Build();
+}

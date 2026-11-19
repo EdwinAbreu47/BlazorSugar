@@ -1,0 +1,215 @@
+@namespace BlazorSugar.Components.Collections
+@typeparam TValue where TValue : notnull
+@inherits Microsoft.AspNetCore.Components.Forms.InputBase<TValue>
+
+<div class="relative w-full" @ref="Element">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="block text-xs font-medium text-foreground mb-1.5 select-none">
+            @Label
+            @if (IsRequired)
+            {
+                <span class="text-danger ml-0.5">*</span>
+            }
+        </label>
+    }
+
+    <!-- Trigger Button -->
+    <button type="button"
+            disabled="@Disabled"
+            @onclick="ToggleDropdown"
+            class="@TriggerClass"
+            aria-expanded="@(_isOpen ? "true" : "false")">
+        <span class="truncate @(HasValue ? "text-field-foreground" : "text-field-placeholder")">
+            @(SelectedText ?? Placeholder ?? "Seleccionar opción...")
+        </span>
+
+        <span class="flex items-center gap-1.5 shrink-0 text-muted ml-2">
+            @if (Clearable && HasValue)
+            {
+                <span class="p-0.5 hover:text-foreground cursor-pointer rounded" @onclick:stopPropagation="true" @onclick="Clear">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </span>
+            }
+            <svg class="w-4 h-4 transition-transform duration-200 @(_isOpen ? "rotate-180" : "")" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+        </span>
+    </button>
+
+    <!-- Dropdown Popover -->
+    @if (_isOpen)
+    {
+        <div class="fixed inset-0 z-40" @onclick="CloseDropdown"></div>
+
+        <div class="absolute z-50 w-full mt-1.5 bg-overlay text-overlay-foreground border border-border shadow-overlay rounded-xl overflow-hidden animate-scale-in p-1 max-h-60 overflow-y-auto">
+            @if (Searchable)
+            {
+                <div class="p-1.5 border-b border-border mb-1">
+                    <input type="text"
+                           placeholder="Buscar..."
+                           value="@_searchTerm"
+                           @oninput="OnSearchInput"
+                           class="w-full bg-field text-field-foreground text-xs px-2.5 py-1.5 rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-accent" />
+                </div>
+            }
+
+            <div class="space-y-0.5">
+                @if (FilteredOptions.Any())
+                {
+                    @foreach (var opt in FilteredOptions)
+                    {
+                        var isSelected = EqualityComparer<TValue>.Default.Equals(CurrentValue, opt.Key);
+                        <div @onclick="@(() => SelectItem(opt.Key, opt.Value))"
+                             class="flex items-center justify-between px-3 py-2 text-xs sm:text-sm rounded-lg cursor-pointer transition-colors @(isSelected ? "bg-accent/15 text-accent font-semibold" : "hover:bg-surface-secondary text-foreground")">
+                            <span class="truncate">@opt.Value</span>
+                            @if (isSelected)
+                            {
+                                <svg class="w-4 h-4 text-accent shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="px-3 py-4 text-xs text-center text-muted">
+                        No se encontraron resultados
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Description) && !HasErrors)
+    {
+        <p class="text-[11px] text-muted mt-1 leading-normal">@Description</p>
+    }
+
+    @if (HasErrors)
+    {
+        <p class="text-[11px] text-danger mt-1 font-medium leading-normal">
+            @string.Join(", ", EditContext?.GetValidationMessages(FieldIdentifier) ?? Array.Empty<string>())
+        </p>
+    }
+</div>
+
+@code {
+    public ElementReference Element { get; private set; }
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? Description { get; set; }
+
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public bool IsRequired { get; set; }
+
+    [Parameter]
+    public bool Clearable { get; set; } = true;
+
+    [Parameter]
+    public bool Searchable { get; set; }
+
+    [Parameter]
+    public Dictionary<TValue, string> Options { get; set; } = new();
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    private bool _isOpen;
+    private string _searchTerm = string.Empty;
+
+    private bool HasValue => CurrentValue != null && !EqualityComparer<TValue>.Default.Equals(CurrentValue, default);
+    private string? SelectedText => HasValue && Options.TryGetValue(CurrentValue!, out var txt) ? txt : null;
+    private bool HasErrors => EditContext != null && EditContext.GetValidationMessages(FieldIdentifier).Any();
+
+    private IEnumerable<KeyValuePair<TValue, string>> FilteredOptions =>
+        string.IsNullOrWhiteSpace(_searchTerm)
+            ? Options
+            : Options.Where(o => o.Value.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase));
+
+    private void ToggleDropdown()
+    {
+        if (!Disabled)
+        {
+            _isOpen = !_isOpen;
+        }
+    }
+
+    private void CloseDropdown()
+    {
+        _isOpen = false;
+        _searchTerm = string.Empty;
+    }
+
+    private void OnSearchInput(ChangeEventArgs e)
+    {
+        _searchTerm = e.Value?.ToString() ?? string.Empty;
+    }
+
+    private void SelectItem(TValue value, string text)
+    {
+        CurrentValue = value;
+        CloseDropdown();
+    }
+
+    private void Clear()
+    {
+        CurrentValue = default!;
+        _isOpen = false;
+    }
+
+    protected string TriggerClass => BlazorSugar.Common.CssBuilder.Default("w-full bg-field text-field-foreground border border-border shadow-field text-sm transition-all duration-150 px-3.5 py-2.5 flex items-center justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent disabled:opacity-50 disabled:cursor-not-allowed text-left")
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass("border-danger focus:ring-danger focus:border-danger", HasErrors)
+        .AddClass(Class)
+        .Build();
+
+    protected override bool TryParseValueFromString(string? value, out TValue result, out string validationErrorMessage)
+    {
+        if (typeof(TValue) == typeof(string))
+        {
+            result = (TValue)(object)(value ?? string.Empty);
+            validationErrorMessage = string.Empty;
+            return true;
+        }
+
+        try
+        {
+            result = (TValue)Convert.ChangeType(value, typeof(TValue))!;
+            validationErrorMessage = string.Empty;
+            return true;
+        }
+        catch
+        {
+            result = default!;
+            validationErrorMessage = "Valor no válido.";
+            return false;
+        }
+    }
+
+    private static string GetRadiusClass(SugarRadius radius) => radius switch
+    {
+        SugarRadius.None => "rounded-none",
+        SugarRadius.Sm => "rounded-sm",
+        SugarRadius.Md => "rounded-md",
+        SugarRadius.Lg => "rounded-lg",
+        SugarRadius.Xl => "rounded-xl",
+        SugarRadius.Full => "rounded-full",
+        _ => "rounded-xl"
+    };
+}

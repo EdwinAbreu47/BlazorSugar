@@ -1,0 +1,152 @@
+@namespace BlazorSugar.Components.DateTime
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     class="@ComputedClass"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    <!-- Header: Mes y Navegación -->
+    <div class="flex items-center justify-between mb-3 px-1">
+        <h4 class="text-sm font-semibold text-foreground capitalize">
+            @_currentMonth.ToString("MMMM yyyy", System.Globalization.CultureInfo.CurrentCulture)
+        </h4>
+
+        <div class="flex items-center gap-1">
+            <button type="button"
+                    aria-label="Mes anterior"
+                    @onclick="PreviousMonth"
+                    class="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+            </button>
+            <button type="button"
+                    aria-label="Mes siguiente"
+                    @onclick="NextMonth"
+                    class="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Días de la semana -->
+    <div class="grid grid-cols-7 gap-1 text-center mb-1 text-[11px] font-semibold text-muted">
+        <span>Lu</span>
+        <span>Ma</span>
+        <span>Mi</span>
+        <span>Ju</span>
+        <span>Vi</span>
+        <span>Sá</span>
+        <span>Do</span>
+    </div>
+
+    <!-- Grilla de días -->
+    <div class="grid grid-cols-7 gap-1">
+        @foreach (var day in GetDays())
+        {
+            var isCurrentMonth = day.Month == _currentMonth.Month;
+            var isSelected = SelectedDate.HasValue && SelectedDate.Value == day;
+            var isToday = day == DateOnly.FromDateTime(DateTime.Today);
+            var isDisabled = (MinDate.HasValue && day < MinDate.Value) || (MaxDate.HasValue && day > MaxDate.Value);
+
+            <button type="button"
+                    disabled="@isDisabled"
+                    @onclick="@(() => SelectDate(day))"
+                    class="@GetDayClass(isCurrentMonth, isSelected, isToday, isDisabled)">
+                @day.Day
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public DateOnly? SelectedDate { get; set; }
+
+    [Parameter]
+    public EventCallback<DateOnly?> SelectedDateChanged { get; set; }
+
+    [Parameter]
+    public DateOnly? MinDate { get; set; }
+
+    [Parameter]
+    public DateOnly? MaxDate { get; set; }
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    private DateOnly _currentMonth;
+
+    protected override void OnInitialized()
+    {
+        _currentMonth = SelectedDate ?? DateOnly.FromDateTime(DateTime.Today);
+    }
+
+    private void PreviousMonth()
+    {
+        _currentMonth = _currentMonth.AddMonths(-1);
+    }
+
+    private void NextMonth()
+    {
+        _currentMonth = _currentMonth.AddMonths(1);
+    }
+
+    private async Task SelectDate(DateOnly day)
+    {
+        SelectedDate = day;
+        await SelectedDateChanged.InvokeAsync(day);
+    }
+
+    private IEnumerable<DateOnly> GetDays()
+    {
+        var firstDayOfMonth = new DateOnly(_currentMonth.Year, _currentMonth.Month, 1);
+        var dayOfWeek = (int)firstDayOfMonth.DayOfWeek;
+        // Adjust for Monday start (0 = Monday, ..., 6 = Sunday)
+        var offset = dayOfWeek == 0 ? 6 : dayOfWeek - 1;
+        var startDay = firstDayOfMonth.AddDays(-offset);
+
+        for (int i = 0; i < 42; i++)
+        {
+            yield return startDay.AddDays(i);
+        }
+    }
+
+    private string GetDayClass(bool isCurrentMonth, bool isSelected, bool isToday, bool isDisabled)
+    {
+        var builder = BlazorSugar.Common.CssBuilder.Default("h-8 w-8 mx-auto flex items-center justify-center text-xs rounded-lg transition-all duration-150 select-none cursor-pointer");
+
+        if (isSelected)
+        {
+            builder.AddClass("bg-accent text-accent-foreground font-bold shadow-xs");
+        }
+        else if (isToday)
+        {
+            builder.AddClass("border border-accent text-accent font-semibold");
+        }
+        else if (!isCurrentMonth)
+        {
+            builder.AddClass("text-muted/40 hover:bg-surface-secondary");
+        }
+        else
+        {
+            builder.AddClass("text-foreground hover:bg-surface-secondary");
+        }
+
+        if (isDisabled)
+        {
+            builder.AddClass("opacity-30 cursor-not-allowed pointer-events-none");
+        }
+
+        return builder.Build();
+    }
+
+    protected string ComputedClass => BlazorSugar.Common.CssBuilder.Default("p-3.5 bg-surface text-surface-foreground border border-border shadow-surface w-[280px]")
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass(Class)
+        .Build();
+}

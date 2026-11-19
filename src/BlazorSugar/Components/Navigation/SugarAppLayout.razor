@@ -1,0 +1,49 @@
+@namespace BlazorSugar.Components.Navigation
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     class="@ComputedClass"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+
+    @if (Sidebar != null)
+    {
+        @Sidebar
+    }
+
+    <div class="flex flex-col grow min-w-0 h-screen overflow-hidden">
+        @if (Navbar != null)
+        {
+            <header class="h-16 border-b border-border bg-surface shrink-0 flex items-center px-6">
+                @Navbar
+            </header>
+        }
+
+        <main class="grow overflow-y-auto p-6 bg-background">
+            @ChildContent
+        </main>
+    </div>
+
+    @if (Aside != null)
+    {
+        <aside class="w-80 border-l border-border bg-surface shrink-0 hidden lg:flex flex-col h-screen overflow-y-auto p-6">
+            @Aside
+        </aside>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public RenderFragment? Sidebar { get; set; }
+
+    [Parameter]
+    public RenderFragment? Navbar { get; set; }
+
+    [Parameter]
+    public RenderFragment? Aside { get; set; }
+
+    protected string ComputedClass => BlazorSugar.Common.CssBuilder.Default("flex w-full h-screen overflow-hidden bg-background text-foreground")
+        .AddClass(Class)
+        .Build();
+}
