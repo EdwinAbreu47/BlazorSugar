@@ -1,0 +1,16 @@
+@namespace BlazorSugar.Components.Layout
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     class="@ComputedClass"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    protected string ComputedClass => CssBuilder.Default("px-5 py-3.5 bg-surface-secondary/50 border-t border-border rounded-b-xl flex items-center justify-between")
+        .AddClass(Class)
+        .Build();
+}

@@ -1,0 +1,66 @@
+@namespace BlazorSugar.Components.Feedback
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     role="progressbar"
+     aria-valuenow="@(IsIndeterminate ? null : Value)"
+     aria-valuemin="0"
+     aria-valuemax="@Max"
+     class="@ComputedClass"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    <div class="@BarClass" style="@BarStyle"></div>
+</div>
+
+@code {
+    [Parameter]
+    public double Value { get; set; } = 0;
+
+    [Parameter]
+    public double Max { get; set; } = 100;
+
+    [Parameter]
+    public bool IsIndeterminate { get; set; }
+
+    [Parameter]
+    public SugarColor Color { get; set; } = SugarColor.Accent;
+
+    [Parameter]
+    public SugarSize Size { get; set; } = SugarSize.Md;
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Full;
+
+    private double Percentage => Max > 0 ? Math.Clamp((Value / Max) * 100, 0, 100) : 0;
+
+    protected string ComputedClass => CssBuilder.Default("relative w-full overflow-hidden bg-default/40")
+        .AddClass(GetSizeClass(Size))
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass(Class)
+        .Build();
+
+    protected string BarClass => CssBuilder.Default("h-full transition-all duration-300 ease-out")
+        .AddClass(GetColorClass(Color))
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass("animate-pulse w-full", IsIndeterminate)
+        .Build();
+
+    protected string BarStyle => IsIndeterminate ? "" : $"width: {Percentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%;";
+
+    private static string GetSizeClass(SugarSize size) => size switch
+    {
+        SugarSize.Sm => "h-1.5",
+        SugarSize.Lg => "h-4",
+        _ => "h-2.5"
+    };
+
+    private static string GetColorClass(SugarColor color) => color switch
+    {
+        SugarColor.Success => "bg-success",
+        SugarColor.Warning => "bg-warning",
+        SugarColor.Danger => "bg-danger",
+        SugarColor.Default => "bg-foreground",
+        _ => "bg-accent"
+    };
+}

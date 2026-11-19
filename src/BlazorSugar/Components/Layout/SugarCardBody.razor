@@ -1,0 +1,16 @@
+@namespace BlazorSugar.Components.Layout
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     class="@ComputedClass"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    protected string ComputedClass => CssBuilder.Default("p-5")
+        .AddClass(Class)
+        .Build();
+}

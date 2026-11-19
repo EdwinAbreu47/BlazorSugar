@@ -1,0 +1,45 @@
+@namespace BlazorSugar.Components.Layout
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     class="@ComputedClass"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter]
+    public string Level { get; set; } = "default"; // "default", "secondary", "tertiary", "overlay"
+
+    [Parameter]
+    public bool Bordered { get; set; } = true;
+
+    [Parameter]
+    public bool Shadow { get; set; } = true;
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    [Parameter]
+    public bool Glass { get; set; }
+
+    protected string ComputedClass => CssBuilder.Default("transition-colors duration-150")
+        .AddClass(GetLevelClass(Level))
+        .AddClass("border border-border", Bordered)
+        .AddClass("shadow-surface", Shadow && Level != "overlay")
+        .AddClass("shadow-overlay", Shadow && Level == "overlay")
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass("sugar-glass backdrop-blur-md bg-surface/75", Glass)
+        .AddClass(Class)
+        .Build();
+
+    private static string GetLevelClass(string level) => level.ToLowerInvariant() switch
+    {
+        "secondary" => "bg-surface-secondary text-foreground",
+        "tertiary" => "bg-surface-tertiary text-foreground",
+        "overlay" => "bg-overlay text-overlay-foreground",
+        _ => "bg-surface text-surface-foreground"
+    };
+}

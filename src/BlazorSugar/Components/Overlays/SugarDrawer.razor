@@ -1,0 +1,106 @@
+@namespace BlazorSugar.Components.Overlays
+@inherits SugarComponentBase
+
+@if (IsOpen)
+{
+    <div class="fixed inset-0 z-50 overflow-hidden"
+         role="dialog"
+         aria-modal="true">
+
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-backdrop transition-opacity duration-300 animate-fade-in"
+             @onclick="HandleBackdropClick"></div>
+
+        <div class="@WrapperClass">
+            <div @ref="Element"
+                 id="@Id"
+                 class="@ComputedDrawerClass"
+                 style="@Style"
+                 @attributes="AdditionalAttributes">
+
+                <!-- Header -->
+                <div class="px-6 py-4 border-b border-border flex items-center justify-between">
+                    <div>
+                        @if (!string.IsNullOrEmpty(Title))
+                        {
+                            <h3 class="text-base font-semibold text-foreground tracking-tight">@Title</h3>
+                        }
+                        @HeaderContent
+                    </div>
+                    <button type="button"
+                            aria-label="Cerrar panel"
+                            class="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary transition-colors cursor-pointer"
+                            @onclick="CloseAsync">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Body -->
+                <div class="p-6 overflow-y-auto grow">
+                    @ChildContent
+                </div>
+
+                <!-- Footer -->
+                @if (FooterContent != null)
+                {
+                    <div class="px-6 py-3.5 bg-surface-secondary/40 border-t border-border flex items-center justify-end gap-2.5">
+                        @FooterContent
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsOpenChanged { get; set; }
+
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public RenderFragment? HeaderContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? FooterContent { get; set; }
+
+    [Parameter]
+    public string Placement { get; set; } = "right"; // "right", "left", "bottom"
+
+    [Parameter]
+    public bool IsDismissable { get; set; } = true;
+
+    protected string WrapperClass => Placement switch
+    {
+        "left" => "fixed inset-y-0 left-0 max-w-full flex pr-10",
+        "bottom" => "fixed inset-x-0 bottom-0 max-h-full flex pt-10",
+        _ => "fixed inset-y-0 right-0 max-w-full flex pl-10"
+    };
+
+    protected string ComputedDrawerClass => CssBuilder.Default("w-screen max-w-md bg-surface text-surface-foreground border-border shadow-overlay flex flex-col transition-all duration-300")
+        .AddClass("border-l", Placement == "right")
+        .AddClass("border-r", Placement == "left")
+        .AddClass("border-t max-h-[85vh] w-full", Placement == "bottom")
+        .AddClass(Class)
+        .Build();
+
+    private async Task CloseAsync()
+    {
+        IsOpen = false;
+        await IsOpenChanged.InvokeAsync(false);
+    }
+
+    private async Task HandleBackdropClick()
+    {
+        if (IsDismissable)
+        {
+            await CloseAsync();
+        }
+    }
+}

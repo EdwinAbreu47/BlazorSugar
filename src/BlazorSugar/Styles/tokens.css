@@ -1,0 +1,174 @@
+/* BlazorSugar Semantic Tokens (OKLCH Color Space & Design System) */
+
+@layer base {
+  :root,
+  :host {
+    /* Primitive base tokens */
+    --white: oklch(100% 0 0);
+    --black: oklch(0% 0 0);
+    --snow: oklch(0.9911 0 0);
+    --eclipse: oklch(0.2103 0.0059 285.89);
+
+    /* Spacing & Rhythm */
+    --spacing: 0.25rem;
+
+    /* Borders & Radius */
+    --border-width: 1px;
+    --field-border-width: 0px;
+    --disabled-opacity: 0.5;
+    --ring-offset-width: 2px;
+    --radius: 0.5rem;
+    --field-radius: calc(var(--radius) * 1.5);
+
+    /* Cursors */
+    --cursor-interactive: pointer;
+    --cursor-disabled: not-allowed;
+
+    /* Accent & Status Hues (Shared across light and dark) */
+    --accent: oklch(0.6204 0.195 253.83);
+    --accent-foreground: var(--snow);
+
+    --success: oklch(0.7329 0.1935 150.81);
+    --success-foreground: var(--eclipse);
+
+    --warning: oklch(0.7819 0.1585 72.33);
+    --warning-foreground: var(--eclipse);
+
+    --danger: oklch(0.6532 0.2328 25.74);
+    --danger-foreground: var(--snow);
+
+    /* Tooltip & Motion */
+    --tooltip-delay: 1500ms;
+    --tooltip-close-delay: 500ms;
+  }
+
+  /* Light / Default Theme */
+  :root,
+  .light,
+  .default,
+  [data-theme="light"],
+  [data-theme="default"],
+  :host(.light),
+  :host([data-theme="light"]) {
+    color-scheme: light;
+
+    /* Base Surfaces */
+    --background: oklch(0.9702 0 0);
+    --foreground: var(--eclipse);
+
+    --surface: var(--white);
+    --surface-foreground: var(--foreground);
+
+    --surface-secondary: oklch(0.9524 0.0013 286.37);
+    --surface-secondary-foreground: var(--foreground);
+
+    --surface-tertiary: oklch(0.9373 0.0013 286.37);
+    --surface-tertiary-foreground: var(--foreground);
+
+    --overlay: var(--white);
+    --overlay-foreground: var(--foreground);
+
+    --muted: oklch(0.5517 0.0138 285.94);
+    --default: oklch(94% 0.001 286.375);
+    --default-foreground: var(--eclipse);
+
+    /* Form Fields */
+    --field-background: var(--white);
+    --field-foreground: oklch(0.2103 0.0059 285.89);
+    --field-placeholder: var(--muted);
+    --field-border: transparent;
+
+    /* Components & Borders */
+    --segment: var(--white);
+    --segment-foreground: var(--eclipse);
+
+    --border: oklch(90% 0.004 286.32);
+    --separator: oklch(92% 0.004 286.32);
+    --focus: var(--accent);
+    --link: var(--foreground);
+    --backdrop: rgba(0, 0, 0, 0.45);
+
+    /* Hover & Active Mixes */
+    --surface-hover: color-mix(in oklab, var(--surface) 92%, var(--surface-foreground) 8%);
+    --background-secondary: color-mix(in oklab, var(--background) 96%, var(--foreground) 4%);
+    --default-hover: color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%);
+    --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%);
+    --success-hover: color-mix(in oklab, var(--success) 90%, var(--success-foreground) 10%);
+    --warning-hover: color-mix(in oklab, var(--warning) 90%, var(--warning-foreground) 10%);
+    --danger-hover: color-mix(in oklab, var(--danger) 90%, var(--danger-foreground) 10%);
+
+    --field-hover: color-mix(in oklab, var(--field-background) 92%, var(--field-foreground) 8%);
+    --field-border-hover: color-mix(in oklab, var(--border) 88%, var(--foreground) 12%);
+  }
+
+  /* Dark Theme */
+  .dark,
+  [data-theme="dark"],
+  :host(.dark),
+  :host([data-theme="dark"]) {
+    color-scheme: dark;
+
+    --background: oklch(12% 0.005 285.823);
+    --foreground: oklch(0.9911 0 0);
+
+    --surface: oklch(0.2103 0.0059 285.89);
+    --surface-foreground: var(--foreground);
+
+    --surface-secondary: oklch(0.257 0.0037 286.14);
+    --surface-secondary-foreground: var(--foreground);
+
+    --surface-tertiary: oklch(0.2721 0.0024 247.91);
+    --surface-tertiary-foreground: var(--foreground);
+
+    --overlay: oklch(0.2103 0.0059 285.89);
+    --overlay-foreground: var(--foreground);
+
+    --muted: oklch(70.5% 0.015 286.067);
+    --default: oklch(27.4% 0.006 286.033);
+    --default-foreground: var(--snow);
+
+    --field-background: var(--surface);
+    --field-foreground: var(--foreground);
+    --field-placeholder: var(--muted);
+    --field-border: transparent;
+
+    --segment: oklch(0.257 0.0037 286.14);
+    --segment-foreground: var(--foreground);
+
+    --border: oklch(28% 0.006 286.033);
+    --separator: oklch(25% 0.006 286.033);
+    --focus: var(--accent);
+    --link: var(--foreground);
+    --backdrop: rgba(0, 0, 0, 0.65);
+
+    --surface-hover: color-mix(in oklab, var(--surface) 88%, var(--surface-foreground) 12%);
+    --background-secondary: color-mix(in oklab, var(--background) 90%, var(--foreground) 10%);
+    --default-hover: color-mix(in oklab, var(--default) 90%, var(--default-foreground) 10%);
+    --accent-hover: color-mix(in oklab, var(--accent) 85%, var(--accent-foreground) 15%);
+    --success-hover: color-mix(in oklab, var(--success) 85%, var(--success-foreground) 15%);
+    --warning-hover: color-mix(in oklab, var(--warning) 85%, var(--warning-foreground) 15%);
+    --danger-hover: color-mix(in oklab, var(--danger) 85%, var(--danger-foreground) 15%);
+
+    --field-hover: color-mix(in oklab, var(--field-background) 88%, var(--field-foreground) 12%);
+    --field-border-hover: color-mix(in oklab, var(--border) 85%, var(--foreground) 15%);
+  }
+
+  /* Glass Theme Preset */
+  [data-theme="glass"] {
+    --background: oklch(0.96 0.01 260);
+    --surface: rgba(255, 255, 255, 0.65);
+    --surface-secondary: rgba(255, 255, 255, 0.45);
+    --overlay: rgba(255, 255, 255, 0.85);
+    --border: rgba(255, 255, 255, 0.5);
+    --backdrop-blur: 16px;
+  }
+  .dark[data-theme="glass"],
+  [data-theme="glass"].dark {
+    --background: oklch(0.14 0.01 260);
+    --surface: rgba(30, 32, 42, 0.65);
+    --surface-secondary: rgba(30, 32, 42, 0.45);
+    --overlay: rgba(30, 32, 42, 0.85);
+    --border: rgba(255, 255, 255, 0.12);
+    --backdrop-blur: 16px;
+  }
+}

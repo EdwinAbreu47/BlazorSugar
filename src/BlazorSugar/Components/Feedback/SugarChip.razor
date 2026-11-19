@@ -1,0 +1,98 @@
+@namespace BlazorSugar.Components.Feedback
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     class="@ComputedClass"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (Avatar != null)
+    {
+        <span class="shrink-0 -ml-1 mr-1.5">@Avatar</span>
+    }
+    else if (StartContent != null)
+    {
+        <span class="shrink-0 mr-1.5">@StartContent</span>
+    }
+
+    <span class="truncate">
+        @if (ChildContent != null)
+        {
+            @ChildContent
+        }
+        else
+        {
+            @Text
+        }
+    </span>
+
+    @if (OnClose.HasDelegate)
+    {
+        <button type="button"
+                aria-label="Eliminar chip"
+                class="ml-1.5 -mr-1 inline-flex items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/15 p-0.5 transition-colors cursor-pointer"
+                @onclick="OnClose">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+    }
+    else if (EndContent != null)
+    {
+        <span class="shrink-0 ml-1.5">@EndContent</span>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? Text { get; set; }
+
+    [Parameter]
+    public SugarVariant Variant { get; set; } = SugarVariant.Secondary;
+
+    [Parameter]
+    public SugarColor Color { get; set; } = SugarColor.Default;
+
+    [Parameter]
+    public SugarSize Size { get; set; } = SugarSize.Md;
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Full;
+
+    [Parameter]
+    public RenderFragment? Avatar { get; set; }
+
+    [Parameter]
+    public RenderFragment? StartContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? EndContent { get; set; }
+
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnClose { get; set; }
+
+    protected string ComputedClass => CssBuilder.Default("inline-flex items-center justify-center font-medium select-none box-border whitespace-nowrap transition-colors duration-150")
+        .AddClass(GetSizeClass(Size))
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass(GetVariantColorClass(Variant, Color))
+        .AddClass(Class)
+        .Build();
+
+    private static string GetSizeClass(SugarSize size) => size switch
+    {
+        SugarSize.Sm => "px-2 py-0.5 text-xs h-6",
+        SugarSize.Lg => "px-3.5 py-1 text-sm h-8",
+        _ => "px-2.5 py-0.5 text-xs h-7"
+    };
+
+    private static string GetVariantColorClass(SugarVariant variant, SugarColor color) => (variant, color) switch
+    {
+        (SugarVariant.Primary, SugarColor.Accent) => "bg-accent text-accent-foreground",
+        (SugarVariant.Primary, SugarColor.Success) => "bg-success text-success-foreground",
+        (SugarVariant.Primary, SugarColor.Warning) => "bg-warning text-warning-foreground",
+        (SugarVariant.Primary, SugarColor.Danger) => "bg-danger text-danger-foreground",
+        (SugarVariant.Outline, _) => "border border-border bg-surface text-foreground",
+        (SugarVariant.Ghost, _) => "bg-transparent text-foreground hover:bg-surface-secondary",
+        _ => "bg-surface-secondary text-foreground border border-border/50"
+    };
+}

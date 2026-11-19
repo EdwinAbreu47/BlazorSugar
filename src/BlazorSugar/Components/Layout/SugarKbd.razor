@@ -1,0 +1,22 @@
+@namespace BlazorSugar.Components.Layout
+@inherits SugarComponentBase
+
+<kbd @ref="Element"
+     id="@Id"
+     class="@CssBuilder.Default("inline-flex items-center justify-center font-mono text-[11px] font-semibold text-muted bg-surface-secondary border border-border rounded px-1.5 py-0.5 shadow-xs").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (ChildContent != null)
+    {
+        @ChildContent
+    }
+    else
+    {
+        @Keys
+    }
+</kbd>
+
+@code {
+    [Parameter]
+    public string? Keys { get; set; }
+}

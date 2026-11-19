@@ -1,0 +1,84 @@
+@namespace BlazorSugar.Components.Layout
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     class="@ComputedClass"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (!string.IsNullOrEmpty(Title) || HeaderContent != null)
+    {
+        <div class="px-5 py-4 border-b border-border flex items-center justify-between">
+            <div>
+                @if (!string.IsNullOrEmpty(Title))
+                {
+                    <h3 class="text-base font-semibold text-foreground tracking-tight">@Title</h3>
+                }
+                @if (!string.IsNullOrEmpty(Subtitle))
+                {
+                    <p class="text-xs text-muted mt-0.5">@Subtitle</p>
+                }
+                @HeaderContent
+            </div>
+            @if (HeaderAction != null)
+            {
+                <div>@HeaderAction</div>
+            }
+        </div>
+    }
+
+    <div class="@(HasPadding ? "p-5" : "")">
+        @ChildContent
+    </div>
+
+    @if (FooterContent != null)
+    {
+        <div class="px-5 py-3.5 bg-surface-secondary/50 border-t border-border rounded-b-xl flex items-center justify-between">
+            @FooterContent
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public string? Subtitle { get; set; }
+
+    [Parameter]
+    public RenderFragment? HeaderContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? HeaderAction { get; set; }
+
+    [Parameter]
+    public RenderFragment? FooterContent { get; set; }
+
+    [Parameter]
+    public bool HasPadding { get; set; } = true;
+
+    [Parameter]
+    public bool Bordered { get; set; } = true;
+
+    [Parameter]
+    public bool Shadow { get; set; } = true;
+
+    [Parameter]
+    public bool Hoverable { get; set; }
+
+    [Parameter]
+    public bool Glass { get; set; }
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    protected string ComputedClass => CssBuilder.Default("bg-surface text-surface-foreground transition-all duration-200")
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass("border border-border", Bordered)
+        .AddClass("shadow-surface", Shadow)
+        .AddClass("hover:shadow-md hover:border-border/80", Hoverable)
+        .AddClass("sugar-glass backdrop-blur-md bg-surface/75", Glass)
+        .AddClass(Class)
+        .Build();
+}

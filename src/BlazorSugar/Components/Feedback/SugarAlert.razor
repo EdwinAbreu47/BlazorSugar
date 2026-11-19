@@ -1,0 +1,115 @@
+@namespace BlazorSugar.Components.Feedback
+@inherits SugarComponentBase
+
+@if (_visible)
+{
+    <div @ref="Element"
+         id="@Id"
+         role="alert"
+         class="@ComputedClass"
+         style="@Style"
+         @attributes="AdditionalAttributes">
+        @if (Icon != null)
+        {
+            <div class="shrink-0 mr-3 mt-0.5">@Icon</div>
+        }
+        else
+        {
+            <div class="shrink-0 mr-3 mt-0.5">
+                @switch (Color)
+                {
+                    case SugarColor.Success:
+                        <svg class="w-5 h-5 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        break;
+                    case SugarColor.Warning:
+                        <svg class="w-5 h-5 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                        break;
+                    case SugarColor.Danger:
+                        <svg class="w-5 h-5 text-danger" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        break;
+                    default:
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        break;
+                }
+            </div>
+        }
+
+        <div class="grow">
+            @if (!string.IsNullOrEmpty(Title))
+            {
+                <h5 class="font-semibold text-sm leading-snug">@Title</h5>
+            }
+            @if (!string.IsNullOrEmpty(Description))
+            {
+                <p class="text-xs text-muted mt-0.5 leading-relaxed">@Description</p>
+            }
+            @ChildContent
+        </div>
+
+        @if (Closable)
+        {
+            <button type="button"
+                    aria-label="Cerrar alerta"
+                    class="ml-3 shrink-0 p-1 rounded-md text-muted hover:text-foreground transition-colors cursor-pointer"
+                    @onclick="Close">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        }
+    </div>
+}
+
+@code {
+    private bool _visible = true;
+
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public string? Description { get; set; }
+
+    [Parameter]
+    public SugarColor Color { get; set; } = SugarColor.Accent;
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    [Parameter]
+    public bool Closable { get; set; }
+
+    [Parameter]
+    public RenderFragment? Icon { get; set; }
+
+    [Parameter]
+    public EventCallback OnClosed { get; set; }
+
+    protected string ComputedClass => CssBuilder.Default("relative flex items-start p-4 border shadow-xs transition-all duration-150")
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass(GetColorStyle(Color))
+        .AddClass(Class)
+        .Build();
+
+    private static string GetColorStyle(SugarColor color) => color switch
+    {
+        SugarColor.Success => "bg-success/10 border-success/30 text-foreground",
+        SugarColor.Warning => "bg-warning/10 border-warning/30 text-foreground",
+        SugarColor.Danger => "bg-danger/10 border-danger/30 text-foreground",
+        SugarColor.Default => "bg-surface-secondary border-border text-foreground",
+        _ => "bg-accent/10 border-accent/30 text-foreground"
+    };
+
+    private async Task Close()
+    {
+        _visible = false;
+        await OnClosed.InvokeAsync();
+    }
+}

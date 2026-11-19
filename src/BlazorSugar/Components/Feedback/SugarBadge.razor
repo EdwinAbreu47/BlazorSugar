@@ -1,0 +1,60 @@
+@namespace BlazorSugar.Components.Feedback
+@inherits SugarComponentBase
+
+<div class="relative inline-flex shrink-0">
+    @ChildContent
+    <span @ref="Element"
+          id="@Id"
+          class="@ComputedClass"
+          style="@Style"
+          @attributes="AdditionalAttributes">
+        @if (!IsDot)
+        {
+            @if (BadgeContent != null)
+            {
+                @BadgeContent
+            }
+            else
+            {
+                @Text
+            }
+        }
+    </span>
+</div>
+
+@code {
+    [Parameter]
+    public string? Text { get; set; }
+
+    [Parameter]
+    public RenderFragment? BadgeContent { get; set; }
+
+    [Parameter]
+    public SugarColor Color { get; set; } = SugarColor.Danger;
+
+    [Parameter]
+    public bool IsDot { get; set; }
+
+    [Parameter]
+    public string Placement { get; set; } = "top-right"; // "top-right", "top-left", "bottom-right", "bottom-left"
+
+    protected string ComputedClass => CssBuilder.Default("absolute z-10 flex items-center justify-center font-semibold text-center select-none ring-2 ring-background transition-transform duration-150")
+        .AddClass(GetColorClass(Color))
+        .AddClass("w-2.5 h-2.5 rounded-full", IsDot)
+        .AddClass("px-1.5 py-0.5 text-[10px] min-w-5 h-5 rounded-full", !IsDot)
+        .AddClass("top-0 right-0 -translate-y-1/2 translate-x-1/2", Placement == "top-right")
+        .AddClass("top-0 left-0 -translate-y-1/2 -translate-x-1/2", Placement == "top-left")
+        .AddClass("bottom-0 right-0 translate-y-1/2 translate-x-1/2", Placement == "bottom-right")
+        .AddClass("bottom-0 left-0 translate-y-1/2 -translate-x-1/2", Placement == "bottom-left")
+        .AddClass(Class)
+        .Build();
+
+    private static string GetColorClass(SugarColor color) => color switch
+    {
+        SugarColor.Accent => "bg-accent text-accent-foreground",
+        SugarColor.Success => "bg-success text-success-foreground",
+        SugarColor.Warning => "bg-warning text-warning-foreground",
+        SugarColor.Danger => "bg-danger text-danger-foreground",
+        _ => "bg-default text-default-foreground"
+    };
+}

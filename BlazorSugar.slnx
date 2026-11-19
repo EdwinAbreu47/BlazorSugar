@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/samples/" />
+  <Folder Name="/samples/BlazorSugar.Docs/">
+    <Project Path="samples/BlazorSugar.Docs/BlazorSugar.Docs.Client/BlazorSugar.Docs.Client.csproj" />
+    <Project Path="samples/BlazorSugar.Docs/BlazorSugar.Docs/BlazorSugar.Docs.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/BlazorSugar/BlazorSugar.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BlazorSugar.Tests/BlazorSugar.Tests.csproj" />
+  </Folder>
+</Solution>

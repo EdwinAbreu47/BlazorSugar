@@ -1,0 +1,125 @@
+@namespace BlazorSugar.Components.Forms
+@using System.Linq.Expressions
+@inherits Microsoft.AspNetCore.Components.Forms.InputBase<string>
+
+<div class="relative w-full">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label for="@Id" class="block text-xs font-medium text-foreground mb-1.5 select-none">
+            @Label
+            @if (IsRequired)
+            {
+                <span class="text-danger ml-0.5">*</span>
+            }
+        </label>
+    }
+
+    <div class="relative flex items-center">
+        @if (StartContent != null)
+        {
+            <div class="absolute left-3 flex items-center pointer-events-none text-muted">
+                @StartContent
+            </div>
+        }
+
+        <input @ref="Element"
+               id="@Id"
+               type="@Type"
+               placeholder="@Placeholder"
+               disabled="@Disabled"
+               readonly="@ReadOnly"
+               value="@CurrentValueAsString"
+               @onchange="EventCallback.Factory.CreateBinder<string>(this, __value => CurrentValueAsString = __value, CurrentValueAsString ?? string.Empty)"
+               class="@ComputedClass"
+               aria-invalid="@(HasErrors ? "true" : "false")"
+               @attributes="AdditionalAttributes" />
+
+        @if (EndContent != null)
+        {
+            <div class="absolute right-3 flex items-center text-muted">
+                @EndContent
+            </div>
+        }
+    </div>
+
+    @if (!string.IsNullOrEmpty(Description) && !HasErrors)
+    {
+        <p class="text-[11px] text-muted mt-1 leading-normal">@Description</p>
+    }
+
+    @if (HasErrors)
+    {
+        <p class="text-[11px] text-danger mt-1 font-medium leading-normal">
+            @string.Join(", ", EditContext?.GetValidationMessages(FieldIdentifier) ?? Array.Empty<string>())
+        </p>
+    }
+</div>
+
+@code {
+    public ElementReference Element { get; private set; }
+
+    [Parameter]
+    public string? Id { get; set; } = Guid.NewGuid().ToString("N");
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? Description { get; set; }
+
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    [Parameter]
+    public string Type { get; set; } = "text";
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    [Parameter]
+    public bool IsRequired { get; set; }
+
+    [Parameter]
+    public RenderFragment? StartContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? EndContent { get; set; }
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    private bool HasErrors => EditContext != null && EditContext.GetValidationMessages(FieldIdentifier).Any();
+
+    protected string ComputedClass => BlazorSugar.Common.CssBuilder.Default("w-full bg-field text-field-foreground border border-border shadow-field text-sm transition-all duration-150 placeholder:text-field-placeholder focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent disabled:opacity-50 disabled:cursor-not-allowed")
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass(StartContent != null ? "pl-9" : "pl-3.5")
+        .AddClass(EndContent != null ? "pr-9" : "pr-3.5")
+        .AddClass("py-2.5")
+        .AddClass("border-danger focus:ring-danger focus:border-danger", HasErrors)
+        .AddClass(Class)
+        .Build();
+
+    protected override bool TryParseValueFromString(string? value, out string result, out string validationErrorMessage)
+    {
+        result = value ?? string.Empty;
+        validationErrorMessage = string.Empty;
+        return true;
+    }
+
+    private static string GetRadiusClass(SugarRadius radius) => radius switch
+    {
+        SugarRadius.None => "rounded-none",
+        SugarRadius.Sm => "rounded-sm",
+        SugarRadius.Md => "rounded-md",
+        SugarRadius.Lg => "rounded-lg",
+        SugarRadius.Xl => "rounded-xl",
+        SugarRadius.Full => "rounded-full",
+        _ => "rounded-xl"
+    };
+}

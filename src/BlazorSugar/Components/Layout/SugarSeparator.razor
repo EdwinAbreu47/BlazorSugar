@@ -1,0 +1,39 @@
+@namespace BlazorSugar.Components.Layout
+@inherits SugarComponentBase
+
+@if (Orientation == SugarOrientation.Horizontal)
+{
+    @if (!string.IsNullOrEmpty(Text) || ChildContent != null)
+    {
+        <div @ref="Element" id="@Id" class="@CssBuilder.Default("relative flex items-center my-4").AddClass(Class).Build()" style="@Style" @attributes="AdditionalAttributes">
+            <div class="grow border-t border-separator"></div>
+            <span class="shrink-0 mx-3 text-xs font-medium text-muted uppercase tracking-wider">
+                @if (ChildContent != null)
+                {
+                    @ChildContent
+                }
+                else
+                {
+                    @Text
+                }
+            </span>
+            <div class="grow border-t border-separator"></div>
+        </div>
+    }
+    else
+    {
+        <hr @ref="Element" id="@Id" class="@CssBuilder.Default("border-0 border-t border-separator my-3 w-full").AddClass(Class).Build()" style="@Style" @attributes="AdditionalAttributes" />
+    }
+}
+else
+{
+    <div @ref="Element" id="@Id" class="@CssBuilder.Default("inline-block border-l border-separator mx-2 self-stretch min-h-[1em]").AddClass(Class).Build()" style="@Style" @attributes="AdditionalAttributes"></div>
+}
+
+@code {
+    [Parameter]
+    public SugarOrientation Orientation { get; set; } = SugarOrientation.Horizontal;
+
+    [Parameter]
+    public string? Text { get; set; }
+}

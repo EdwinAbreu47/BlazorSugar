@@ -1,0 +1,31 @@
+@namespace BlazorSugar.Components.Feedback
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     class="@ComputedClass"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (!IsLoaded)
+    {
+        <div class="w-full h-full bg-gradient-to-r from-default/40 via-default/80 to-default/40 bg-[length:200%_100%] animate-shimmer"></div>
+    }
+    else
+    {
+        @ChildContent
+    }
+</div>
+
+@code {
+    [Parameter]
+    public bool IsLoaded { get; set; }
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    protected string ComputedClass => CssBuilder.Default("relative overflow-hidden select-none")
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass("bg-default/40", !IsLoaded)
+        .AddClass(Class)
+        .Build();
+}

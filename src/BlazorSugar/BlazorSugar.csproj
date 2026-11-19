@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackageId>BlazorSugar</PackageId>
+    <Version>0.1.0-preview</Version>
+    <Authors>Edwin Abreu &amp; BlazorSugar Contributors</Authors>
+    <Company>BlazorSugar</Company>
+    <Product>BlazorSugar Component Library</Product>
+    <Description>Modern, accessible, compound Blazor component library inspired by HeroUI and styled with Tailwind CSS v4 and OKLCH design tokens.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>blazor;components;tailwind;heroui;nextui;ui;oklch;design-system;webassembly;wasm;ssr</PackageTags>
+    <RepositoryUrl>https://github.com/BlazorSugar/BlazorSugar</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.10" />
+  </ItemGroup>
+
+  <!-- Recompile Tailwind CSS on build if node/npm is available -->
+  <Target Name="BuildTailwindCss" BeforeTargets="BeforeBuild" Condition="'$(Configuration)' == 'Release' Or '$(BuildTailwind)' == 'true'">
+    <Exec Command="npm run build:css" WorkingDirectory="$(MSBuildProjectDirectory)" ContinueOnError="true" />
+  </Target>
+
+</Project>

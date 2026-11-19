@@ -1,0 +1,48 @@
+@namespace BlazorSugar.Components.Feedback
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     role="status"
+     aria-label="Cargando..."
+     class="@ComputedClass"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    <svg class="animate-spin w-full h-full text-current" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5"></circle>
+        <path class="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    </svg>
+    <span class="sr-only">Cargando...</span>
+</div>
+
+@code {
+    [Parameter]
+    public SugarSize Size { get; set; } = SugarSize.Md;
+
+    [Parameter]
+    public SugarColor Color { get; set; } = SugarColor.Accent;
+
+    protected string ComputedClass => CssBuilder.Default("inline-flex items-center justify-center shrink-0")
+        .AddClass(GetSizeClass(Size))
+        .AddClass(GetColorClass(Color))
+        .AddClass(Class)
+        .Build();
+
+    private static string GetSizeClass(SugarSize size) => size switch
+    {
+        SugarSize.Xs => "w-3.5 h-3.5",
+        SugarSize.Sm => "w-4 h-4",
+        SugarSize.Lg => "w-8 h-8",
+        SugarSize.Xl => "w-10 h-10",
+        _ => "w-6 h-6"
+    };
+
+    private static string GetColorClass(SugarColor color) => color switch
+    {
+        SugarColor.Success => "text-success",
+        SugarColor.Warning => "text-warning",
+        SugarColor.Danger => "text-danger",
+        SugarColor.Default => "text-foreground",
+        _ => "text-accent"
+    };
+}

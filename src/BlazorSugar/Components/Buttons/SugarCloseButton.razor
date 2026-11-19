@@ -1,0 +1,30 @@
+@namespace BlazorSugar.Components.Buttons
+@inherits SugarComponentBase
+
+<button @ref="Element"
+        id="@Id"
+        type="button"
+        aria-label="Cerrar"
+        class="@ComputedClass"
+        style="@Style"
+        @onclick="OnClick"
+        @attributes="AdditionalAttributes">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+    </svg>
+</button>
+
+@code {
+    [Parameter]
+    public SugarSize Size { get; set; } = SugarSize.Md;
+
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    protected string ComputedClass => CssBuilder.Default("inline-flex items-center justify-center rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary transition-colors duration-150 p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent")
+        .AddClass("w-7 h-7", Size == SugarSize.Sm)
+        .AddClass("w-8 h-8", Size == SugarSize.Md)
+        .AddClass("w-9 h-9", Size == SugarSize.Lg)
+        .AddClass(Class)
+        .Build();
+}

@@ -1,0 +1,362 @@
+﻿@page "/"
+@rendermode InteractiveWebAssembly
+@inject ISugarThemeService ThemeService
+
+<PageTitle>BlazorSugar - HeroUI Pro para .NET Blazor con Tailwind CSS v4</PageTitle>
+
+<div class="space-y-12 pb-16">
+    <!-- Hero Banner -->
+    <div class="text-center max-w-3xl mx-auto pt-6 pb-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-accent/10 text-accent border border-accent/20 mb-4 animate-fade-in">
+            <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+            Fase 0 &amp; Fase 1 Implementadas en Vivo
+        </div>
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground sm:leading-tight">
+            HeroUI Pro para <span class="bg-gradient-to-r from-accent via-indigo-400 to-sky-400 bg-clip-text text-transparent">.NET Blazor</span>
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-muted max-w-2xl mx-auto leading-relaxed">
+            Componentes compuestos, accesibles y de altísimo rendimiento estilizados nativamente con
+            <strong class="text-foreground">Tailwind CSS v4</strong> y el sistema de tokens semánticos en espacio de color
+            <strong class="text-foreground">OKLCH</strong>.
+        </p>
+
+        <!-- Theme Selector Pills -->
+        <div class="flex items-center justify-center gap-2 mt-6">
+            <span class="text-xs font-medium text-muted mr-1">Tema activo:</span>
+            <SugarButton Size="SugarSize.Sm"
+                         Variant="@(ActiveTheme == SugarTheme.Light ? SugarVariant.Primary : SugarVariant.Outline)"
+                         OnClick="@(() => SelectTheme(SugarTheme.Light))">
+                Claro
+            </SugarButton>
+            <SugarButton Size="SugarSize.Sm"
+                         Variant="@(ActiveTheme == SugarTheme.Dark ? SugarVariant.Primary : SugarVariant.Outline)"
+                         OnClick="@(() => SelectTheme(SugarTheme.Dark))">
+                Oscuro
+            </SugarButton>
+            <SugarButton Size="SugarSize.Sm"
+                         Variant="@(ActiveTheme == SugarTheme.Glass ? SugarVariant.Primary : SugarVariant.Outline)"
+                         OnClick="@(() => SelectTheme(SugarTheme.Glass))">
+                Glass
+            </SugarButton>
+        </div>
+    </div>
+
+    <!-- 1. Botones y Variantes -->
+    <SugarCard Title="1. Botones y Variantes Semánticas"
+               Subtitle="Estilizados con variables semánticas OKLCH, transiciones activas y micro-escalado">
+        <div class="space-y-6">
+            <div>
+                <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Variantes principales</p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <SugarButton Variant="SugarVariant.Primary">Primary Action</SugarButton>
+                    <SugarButton Variant="SugarVariant.Secondary">Secondary</SugarButton>
+                    <SugarButton Variant="SugarVariant.Tertiary">Tertiary</SugarButton>
+                    <SugarButton Variant="SugarVariant.Outline">Outline</SugarButton>
+                    <SugarButton Variant="SugarVariant.Ghost">Ghost</SugarButton>
+                    <SugarButton Variant="SugarVariant.Danger">Danger Destructive</SugarButton>
+                    <SugarButton Variant="SugarVariant.DangerSoft">Danger Soft</SugarButton>
+                </div>
+            </div>
+
+            <SugarSeparator />
+
+            <div>
+                <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Tamaños, Estados de Carga y Grupos</p>
+                <div class="flex flex-wrap items-center gap-4">
+                    <SugarButton Size="SugarSize.Sm" Variant="SugarVariant.Primary">Small</SugarButton>
+                    <SugarButton Size="SugarSize.Md" Variant="SugarVariant.Primary">Medium</SugarButton>
+                    <SugarButton Size="SugarSize.Lg" Variant="SugarVariant.Primary">Large</SugarButton>
+                    <SugarButton IsLoading="true" Variant="SugarVariant.Primary">Cargando...</SugarButton>
+                    <SugarButton IsDisabled="true" Variant="SugarVariant.Secondary">Deshabilitado</SugarButton>
+
+                    <SugarButtonGroup>
+                        <SugarButton Variant="SugarVariant.Outline">Ayer</SugarButton>
+                        <SugarButton Variant="SugarVariant.Primary">Hoy</SugarButton>
+                        <SugarButton Variant="SugarVariant.Outline">Mañana</SugarButton>
+                    </SugarButtonGroup>
+
+                    <div class="flex items-center gap-2 border border-border p-1.5 rounded-xl bg-surface-secondary">
+                        <span class="text-xs text-muted px-2">CloseButton:</span>
+                        <SugarCloseButton />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </SugarCard>
+
+    <!-- 2. Badges, Chips y Feedback -->
+    <SugarCard Title="2. Badges, Chips y Estados de Retroalimentación"
+               Subtitle="Notificaciones relativas, tags descartables y barras de progreso">
+        <div class="space-y-6">
+            <div>
+                <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Badges y Avatares</p>
+                <div class="flex items-center gap-6">
+                    <SugarBadge Text="5" Color="SugarColor.Danger">
+                        <div class="w-10 h-10 rounded-full bg-accent/20 text-accent font-bold flex items-center justify-center text-sm border border-accent/30">
+                            EA
+                        </div>
+                    </SugarBadge>
+
+                    <SugarBadge IsDot="true" Color="SugarColor.Success">
+                        <div class="w-10 h-10 rounded-xl bg-surface-secondary border border-border flex items-center justify-center text-sm font-semibold">
+                            PRO
+                        </div>
+                    </SugarBadge>
+
+                    <SugarBadge Text="Nuevo" Color="SugarColor.Accent">
+                        <SugarButton Variant="SugarVariant.Outline" Size="SugarSize.Sm">Notificaciones</SugarButton>
+                    </SugarBadge>
+                </div>
+            </div>
+
+            <SugarSeparator />
+
+            <div>
+                <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Chips con Colores Semánticos y Cierre</p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <SugarChip Text="Blazor 10" Variant="SugarVariant.Secondary" />
+                    <SugarChip Text="Tailwind CSS v4" Color="SugarColor.Accent" Variant="SugarVariant.Primary" />
+                    <SugarChip Text="Completado" Color="SugarColor.Success" Variant="SugarVariant.Primary" />
+                    <SugarChip Text="Pendiente" Color="SugarColor.Warning" Variant="SugarVariant.Primary" />
+                    <SugarChip Text="Error Fatal" Color="SugarColor.Danger" Variant="SugarVariant.Primary" />
+                    <SugarChip Text="Removible (Click x)" OnClose="@(() => RemoveChipNotification())" />
+                </div>
+            </div>
+
+            <SugarSeparator />
+
+            <div>
+                <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Alertas Semánticas</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <SugarAlert Title="¡Librería compilada con éxito!"
+                                Description="BlazorSugar está usando Tailwind v4.3.5 en tiempo de ejecución."
+                                Color="SugarColor.Success"
+                                Closable="true" />
+                    <SugarAlert Title="Atención requerida"
+                                Description="Recuerda probar tanto en modo claro como en modo oscuro."
+                                Color="SugarColor.Warning"
+                                Closable="true" />
+                </div>
+            </div>
+
+            <SugarSeparator />
+
+            <div>
+                <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Progreso, Spinners y Skeletons</p>
+                <div class="space-y-4 max-w-lg">
+                    <div class="flex items-center gap-4">
+                        <SugarSpinner Color="SugarColor.Accent" Size="SugarSize.Md" />
+                        <SugarSpinner Color="SugarColor.Success" Size="SugarSize.Sm" />
+                        <SugarSpinner Color="SugarColor.Danger" Size="SugarSize.Lg" />
+                        <span class="text-xs text-muted">Spinners SVG nativos</span>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs text-muted">
+                            <span>Descargando paquetes</span>
+                            <span>72%</span>
+                        </div>
+                        <SugarProgressBar Value="72" Max="100" Color="SugarColor.Accent" />
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs text-muted">
+                            <span>Procesando en segundo plano (Indeterminado)</span>
+                        </div>
+                        <SugarProgressBar IsIndeterminate="true" Color="SugarColor.Success" />
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-border bg-surface space-y-2">
+                        <SugarSkeleton Radius="SugarRadius.Md" Class="h-4 w-3/4" />
+                        <SugarSkeleton Radius="SugarRadius.Md" Class="h-4 w-1/2" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </SugarCard>
+
+    <!-- 3. Formularios e Inputs -->
+    <SugarCard Title="3. Controles de Formularios y Validación"
+               Subtitle="Integración fluida con EditContext, bind-Value y estilos de campo consistentes">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+                <SugarInput Label="Nombre del proyecto"
+                            Placeholder="Ej. MiAplicacionBlazor"
+                            Description="Identificador único para tu paquete NuGet"
+                            IsRequired="true"
+                            @bind-Value="ProjectName">
+                    <StartContent>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                    </StartContent>
+                </SugarInput>
+
+                <SugarTextArea Label="Descripción de la librería"
+                               Placeholder="Escribe aquí las características principales..."
+                               Rows="3"
+                               @bind-Value="ProjectDescription" />
+            </div>
+
+            <div class="space-y-5 p-5 bg-surface-secondary/40 border border-border rounded-xl">
+                <h4 class="text-sm font-semibold text-foreground">Opciones y Switches</h4>
+                <div class="space-y-4">
+                    <SugarSwitch Label="Habilitar Tailwind CSS v4"
+                                 Description="Compilación JIT instantánea sin configuración externa"
+                                 @bind-Value="EnableTailwind"
+                                 Color="SugarColor.Accent" />
+
+                    <SugarSwitch Label="Modo Trimming / Native AOT"
+                                 Description="Optimizado para menor tamaño en WebAssembly"
+                                 @bind-Value="EnableAot"
+                                 Color="SugarColor.Success" />
+
+                    <SugarSeparator />
+
+                    <SugarCheckbox Label="Aceptar términos y licencia MIT"
+                                   Description="Permite distribución libre comercial y personal"
+                                   @bind-Value="AcceptTerms"
+                                   Color="SugarColor.Accent" />
+                </div>
+            </div>
+        </div>
+    </SugarCard>
+
+    <!-- 4. Overlays, Modales, Tooltips y Drawers -->
+    <SugarCard Title="4. Overlays, Modales y Paneles Deslizantes"
+               Subtitle="Diálogos animados, focus management y cierres con backdrop">
+        <div class="flex flex-wrap items-center gap-4">
+            <SugarButton Variant="SugarVariant.Primary" OnClick="@(() => IsModalOpen = true)">
+                Abrir SugarModal
+            </SugarButton>
+
+            <SugarButton Variant="SugarVariant.Secondary" OnClick="@(() => IsDrawerOpen = true)">
+                Abrir SugarDrawer (Panel lateral)
+            </SugarButton>
+
+            <SugarTooltip Text="¡Tooltip flotante HeroUI con Tailwind v4!" Placement="top">
+                <SugarButton Variant="SugarVariant.Outline">
+                    Pasa el cursor aquí (Tooltip)
+                </SugarButton>
+            </SugarTooltip>
+
+            <div class="flex items-center gap-2">
+                <span class="text-xs text-muted">Atajos:</span>
+                <SugarKbd Keys="Ctrl + K" />
+                <SugarKbd Keys="⌘ + S" />
+            </div>
+        </div>
+    </SugarCard>
+
+    <!-- Modal Interactivo -->
+    <SugarModal Title="Confirmación de Despliegue"
+                @bind-IsOpen="IsModalOpen"
+                Size="SugarSize.Md">
+        <ChildContent>
+            <p class="text-sm text-foreground leading-relaxed">
+                Estás a punto de compilar y empaquetar <strong class="text-accent">BlazorSugar</strong> para NuGet.
+                Todos los componentes implementados en Fase 1 han sido validados con éxito.
+            </p>
+            <div class="mt-4 p-3 bg-surface-secondary rounded-lg text-xs space-y-1">
+                <div class="flex justify-between"><span class="text-muted">Target:</span> <strong>.NET 10.0</strong></div>
+                <div class="flex justify-between"><span class="text-muted">CSS Engine:</span> <strong>Tailwind CSS v4.3.5</strong></div>
+                <div class="flex justify-between"><span class="text-muted">Color Space:</span> <strong>OKLCH Tokens</strong></div>
+            </div>
+        </ChildContent>
+        <FooterContent>
+            <SugarButton Variant="SugarVariant.Outline" OnClick="@(() => IsModalOpen = false)">
+                Cancelar
+            </SugarButton>
+            <SugarButton Variant="SugarVariant.Primary" OnClick="@(() => IsModalOpen = false)">
+                Continuar
+            </SugarButton>
+        </FooterContent>
+    </SugarModal>
+
+    <!-- Drawer Interactivo -->
+    <SugarDrawer Title="Panel de Configuración Rápida"
+                 @bind-IsOpen="IsDrawerOpen"
+                 Placement="right">
+        <ChildContent>
+            <div class="space-y-6">
+                <div>
+                    <h5 class="text-sm font-semibold text-foreground mb-2">Tema y Estética</h5>
+                    <p class="text-xs text-muted mb-4">Ajusta la apariencia visual del sistema de diseño.</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <SugarButton Size="SugarSize.Sm"
+                                     Variant="@(ActiveTheme == SugarTheme.Light ? SugarVariant.Primary : SugarVariant.Outline)"
+                                     OnClick="@(() => SelectTheme(SugarTheme.Light))">
+                            Claro
+                        </SugarButton>
+                        <SugarButton Size="SugarSize.Sm"
+                                     Variant="@(ActiveTheme == SugarTheme.Dark ? SugarVariant.Primary : SugarVariant.Outline)"
+                                     OnClick="@(() => SelectTheme(SugarTheme.Dark))">
+                            Oscuro
+                        </SugarButton>
+                        <SugarButton Size="SugarSize.Sm"
+                                     Variant="@(ActiveTheme == SugarTheme.Glass ? SugarVariant.Primary : SugarVariant.Outline)"
+                                     OnClick="@(() => SelectTheme(SugarTheme.Glass))">
+                            Glass
+                        </SugarButton>
+                    </div>
+                </div>
+
+                <SugarSeparator Text="Parámetros" />
+
+                <div class="space-y-3">
+                    <SugarSwitch Label="Animaciones fluidas"
+                                 Description="Transiciones CSS aceleradas por GPU"
+                                 @bind-Value="EnableAnimations" />
+                    <SugarSwitch Label="Modo Compacto"
+                                 Description="Reduce el padding para dashboards densos"
+                                 @bind-Value="EnableCompact" />
+                </div>
+            </div>
+        </ChildContent>
+        <FooterContent>
+            <SugarButton Variant="SugarVariant.Primary" FullWidth="true" OnClick="@(() => IsDrawerOpen = false)">
+                Listo
+            </SugarButton>
+        </FooterContent>
+    </SugarDrawer>
+</div>
+
+@code {
+    private SugarTheme ActiveTheme = SugarTheme.System;
+    private bool IsModalOpen;
+    private bool IsDrawerOpen;
+
+    private string ProjectName = "BlazorSugar";
+    private string ProjectDescription = "Librería de componentes HeroUI Pro nativa para .NET Blazor";
+    private bool EnableTailwind = true;
+    private bool EnableAot = true;
+    private bool AcceptTerms = true;
+    private bool EnableAnimations = true;
+    private bool EnableCompact = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await ThemeService.InitializeAsync();
+            ActiveTheme = ThemeService.CurrentTheme;
+            ThemeService.OnThemeChanged += (theme) =>
+            {
+                ActiveTheme = theme;
+                StateHasChanged();
+            };
+            StateHasChanged();
+        }
+    }
+
+    private async Task SelectTheme(SugarTheme theme)
+    {
+        ActiveTheme = theme;
+        await ThemeService.SetThemeAsync(theme);
+    }
+
+    private void RemoveChipNotification()
+    {
+        // Demonstration callback
+    }
+}

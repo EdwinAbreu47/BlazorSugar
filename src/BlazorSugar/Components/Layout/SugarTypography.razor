@@ -1,0 +1,35 @@
+@namespace BlazorSugar.Components.Layout
+@inherits SugarComponentBase
+
+@switch (Variant.ToLowerInvariant())
+{
+    case "h1":
+        <h1 @ref="Element" id="@Id" class="@CssBuilder.Default("text-3xl sm:text-4xl font-bold tracking-tight text-foreground").AddClass(Class).Build()" style="@Style" @attributes="AdditionalAttributes">@ChildContent</h1>
+        break;
+    case "h2":
+        <h2 @ref="Element" id="@Id" class="@CssBuilder.Default("text-2xl sm:text-3xl font-semibold tracking-tight text-foreground").AddClass(Class).Build()" style="@Style" @attributes="AdditionalAttributes">@ChildContent</h2>
+        break;
+    case "h3":
+        <h3 @ref="Element" id="@Id" class="@CssBuilder.Default("text-xl sm:text-2xl font-semibold tracking-tight text-foreground").AddClass(Class).Build()" style="@Style" @attributes="AdditionalAttributes">@ChildContent</h3>
+        break;
+    case "h4":
+        <h4 @ref="Element" id="@Id" class="@CssBuilder.Default("text-lg sm:text-xl font-medium tracking-tight text-foreground").AddClass(Class).Build()" style="@Style" @attributes="AdditionalAttributes">@ChildContent</h4>
+        break;
+    case "lead":
+        <p @ref="Element" id="@Id" class="@CssBuilder.Default("text-lg text-muted leading-relaxed").AddClass(Class).Build()" style="@Style" @attributes="AdditionalAttributes">@ChildContent</p>
+        break;
+    case "muted":
+        <p @ref="Element" id="@Id" class="@CssBuilder.Default("text-sm text-muted").AddClass(Class).Build()" style="@Style" @attributes="AdditionalAttributes">@ChildContent</p>
+        break;
+    case "code":
+        <code @ref="Element" id="@Id" class="@CssBuilder.Default("relative rounded bg-default px-[0.3rem] py-[0.15rem] font-mono text-xs font-semibold text-foreground").AddClass(Class).Build()" style="@Style" @attributes="AdditionalAttributes">@ChildContent</code>
+        break;
+    default:
+        <p @ref="Element" id="@Id" class="@CssBuilder.Default("text-base text-foreground leading-normal").AddClass(Class).Build()" style="@Style" @attributes="AdditionalAttributes">@ChildContent</p>
+        break;
+}
+
+@code {
+    [Parameter]
+    public string Variant { get; set; } = "body"; // "h1", "h2", "h3", "h4", "body", "lead", "muted", "code"
+}

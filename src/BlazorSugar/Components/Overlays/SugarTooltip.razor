@@ -1,0 +1,42 @@
+@namespace BlazorSugar.Components.Overlays
+@inherits SugarComponentBase
+
+<div class="relative inline-flex group/tooltip"
+     id="@Id">
+    @ChildContent
+
+    <div role="tooltip"
+         class="@ComputedTooltipClass">
+        @if (TooltipContent != null)
+        {
+            @TooltipContent
+        }
+        else
+        {
+            @Text
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string? Text { get; set; }
+
+    [Parameter]
+    public RenderFragment? TooltipContent { get; set; }
+
+    [Parameter]
+    public string Placement { get; set; } = "top"; // "top", "bottom", "left", "right"
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Md;
+
+    protected string ComputedTooltipClass => CssBuilder.Default("absolute z-50 pointer-events-none opacity-0 invisible group-hover/tooltip:opacity-100 group-hover/tooltip:visible group-focus-within/tooltip:opacity-100 group-focus-within/tooltip:visible transition-all duration-150 px-2.5 py-1 text-xs font-medium bg-overlay text-overlay-foreground border border-border shadow-overlay whitespace-nowrap")
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass("bottom-full left-1/2 -translate-x-1/2 mb-1.5", Placement == "top")
+        .AddClass("top-full left-1/2 -translate-x-1/2 mt-1.5", Placement == "bottom")
+        .AddClass("right-full top-1/2 -translate-y-1/2 mr-1.5", Placement == "left")
+        .AddClass("left-full top-1/2 -translate-y-1/2 ml-1.5", Placement == "right")
+        .AddClass(Class)
+        .Build();
+}

@@ -1,0 +1,15 @@
+@namespace BlazorSugar.Components.Layout
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     class="@CssBuilder.Default("relative overflow-auto max-h-[350px] scrollbar-thin").AddClass(Class).Build()"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter]
+    public SugarOrientation Orientation { get; set; } = SugarOrientation.Vertical;
+}

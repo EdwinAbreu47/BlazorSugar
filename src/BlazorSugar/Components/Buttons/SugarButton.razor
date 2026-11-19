@@ -1,0 +1,96 @@
+@namespace BlazorSugar.Components.Buttons
+@inherits SugarComponentBase
+
+<button @ref="Element"
+        id="@Id"
+        type="@Type"
+        disabled="@(IsDisabled || IsLoading)"
+        aria-disabled="@(IsDisabled || IsLoading)"
+        data-loading="@IsLoading"
+        class="@ComputedClass"
+        style="@Style"
+        @onclick="OnClick"
+        @attributes="AdditionalAttributes">
+    @if (IsLoading)
+    {
+        <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-current" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+    }
+    else if (StartContent != null)
+    {
+        <span class="inline-flex shrink-0 items-center mr-2">@StartContent</span>
+    }
+
+    <span class="inline-flex items-center">
+        @if (ChildContent != null)
+        {
+            @ChildContent
+        }
+        else if (!string.IsNullOrEmpty(Text))
+        {
+            @Text
+        }
+    </span>
+
+    @if (!IsLoading && EndContent != null)
+    {
+        <span class="inline-flex shrink-0 items-center ml-2">@EndContent</span>
+    }
+</button>
+
+@code {
+    [Parameter]
+    public string? Text { get; set; }
+
+    [Parameter]
+    public SugarVariant Variant { get; set; } = SugarVariant.Primary;
+
+    [Parameter]
+    public SugarSize Size { get; set; } = SugarSize.Md;
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    [Parameter]
+    public bool IsLoading { get; set; }
+
+    [Parameter]
+    public bool IsDisabled { get; set; }
+
+    [Parameter]
+    public bool FullWidth { get; set; }
+
+    [Parameter]
+    public string Type { get; set; } = "button";
+
+    [Parameter]
+    public RenderFragment? StartContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? EndContent { get; set; }
+
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    protected string ComputedClass => CssBuilder.Default("relative inline-flex items-center justify-center font-medium transition-all duration-150 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100")
+        .AddClass(GetVariantClass(Variant))
+        .AddClass(GetSizePaddingClass(Size))
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass("w-full", FullWidth)
+        .AddClass(Class)
+        .Build();
+
+    private static string GetVariantClass(SugarVariant variant) => variant switch
+    {
+        SugarVariant.Primary => "bg-accent text-accent-foreground hover:brightness-110 shadow-sm",
+        SugarVariant.Secondary => "bg-default text-default-foreground hover:bg-surface-secondary shadow-sm",
+        SugarVariant.Tertiary => "bg-transparent text-foreground hover:bg-surface-secondary",
+        SugarVariant.Outline => "border border-border bg-surface text-foreground hover:bg-surface-secondary shadow-sm",
+        SugarVariant.Ghost => "bg-transparent text-foreground hover:bg-surface-secondary",
+        SugarVariant.Danger => "bg-danger text-danger-foreground hover:brightness-110 shadow-sm",
+        SugarVariant.DangerSoft => "bg-danger/10 text-danger hover:bg-danger/20",
+        _ => "bg-accent text-accent-foreground hover:brightness-110"
+    };
+}

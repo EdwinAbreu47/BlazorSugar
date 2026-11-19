@@ -1,0 +1,27 @@
+@namespace BlazorSugar.Components.Buttons
+@inherits SugarComponentBase
+
+<div @ref="Element"
+     id="@Id"
+     role="group"
+     class="@ComputedClass"
+     style="@Style"
+     @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter]
+    public SugarOrientation Orientation { get; set; } = SugarOrientation.Horizontal;
+
+    [Parameter]
+    public SugarRadius Radius { get; set; } = SugarRadius.Xl;
+
+    protected string ComputedClass => CssBuilder.Default("inline-flex items-center isolate shadow-sm [&>button]:shadow-none [&>button]:rounded-none")
+        .AddClass(GetRadiusClass(Radius))
+        .AddClass("overflow-hidden")
+        .AddClass("flex-row [&>button:not(:first-child)]:-ml-[1px] [&>button:first-child]:rounded-l-xl [&>button:last-child]:rounded-r-xl", Orientation == SugarOrientation.Horizontal)
+        .AddClass("flex-col [&>button:not(:first-child)]:-mt-[1px] [&>button:first-child]:rounded-t-xl [&>button:last-child]:rounded-b-xl", Orientation == SugarOrientation.Vertical)
+        .AddClass(Class)
+        .Build();
+}
