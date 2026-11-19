@@ -58,12 +58,12 @@
     [Parameter]
     public SugarColor Color { get; set; } = SugarColor.Accent;
 
-    protected string TrackClass => BlazorSugar.Common.CssBuilder.Default("inline-flex items-center w-11 h-6 p-0.5 shrink-0 rounded-full transition-colors duration-200 ease-in-out peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2")
-        .AddClass(CurrentValue ? GetColorClass(Color) : "bg-surface-tertiary border border-border/80")
+    protected string TrackClass => BlazorSugar.Common.CssBuilder.Default("relative inline-flex items-center h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 ease-in-out peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2")
+        .AddClass(CurrentValue ? $"{GetColorClass(Color)} border-transparent" : "bg-surface-tertiary border-border/80")
         .AddClass("opacity-50 cursor-not-allowed", Disabled)
         .Build();
 
-    protected string ThumbClass => BlazorSugar.Common.CssBuilder.Default("pointer-events-none block w-5 h-5 shrink-0 bg-white rounded-full shadow-sm transition-transform duration-200 ease-in-out")
+    protected string ThumbClass => BlazorSugar.Common.CssBuilder.Default("pointer-events-none block h-5 w-5 shrink-0 rounded-full bg-white shadow-md ring-0 transition-transform duration-200 ease-in-out")
         .AddClass(CurrentValue ? "translate-x-5" : "translate-x-0")
         .Build();
 

@@ -1,629 +1,419 @@
 ﻿@page "/"
-@inject ISugarThemeService ThemeService
+@inject ISugarToastService ToastService
+@inject NavigationManager Nav
 
-<PageTitle>Introduction - BlazorSugar</PageTitle>
+<PageTitle>BlazorSugar - Componentes UI Modernos para .NET 10 Blazor</PageTitle>
 
-<div class="space-y-10 max-w-5xl">
-    <!-- Header Section (Identical to reference screenshot) -->
-    <div id="intro" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-6">
-        <div>
-            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-                Introduction
-            </h1>
-            <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
-                Premium composable components for .NET Blazor — built for teams who want to ship beautiful, production-ready apps fast.
-            </p>
+<div class="relative overflow-hidden space-y-24 pb-20">
+    <!-- Ambient Glow Backgrounds -->
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[550px] bg-gradient-to-b from-accent/20 via-sky-500/10 to-transparent blur-3xl pointer-events-none -z-10"></div>
+    <div class="absolute top-96 right-0 w-[500px] h-[500px] bg-indigo-500/10 blur-3xl pointer-events-none -z-10"></div>
+
+    <!-- ========================================== -->
+    <!-- 1. HERO SECTION                            -->
+    <!-- ========================================== -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 text-center space-y-8">
+        <!-- Version & Update Pill -->
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-surface-secondary/80 border border-border shadow-xs backdrop-blur-md">
+            <span class="w-2 h-2 rounded-full bg-accent animate-ping"></span>
+            <span class="text-accent font-bold">BlazorSugar v0.2.0-preview</span>
+            <span class="text-muted hidden sm:inline">&bull;</span>
+            <span class="text-muted hidden sm:inline">Nativo para .NET 10 &amp; Tailwind CSS v4</span>
         </div>
 
-        <div class="flex items-center gap-2 self-start sm:self-center">
-            <!-- Copy Prompt / CLI button -->
-            <button type="button"
-                    @onclick="CopyInstallCli"
-                    class="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-surface-secondary hover:bg-surface-tertiary border border-border text-foreground transition-all cursor-pointer shadow-2xs">
-                <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                </svg>
-                <span>@(_copied ? "Copiado!" : "Copy prompt")</span>
-            </button>
+        <!-- Huge Main Headline -->
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-foreground leading-[1.08] max-w-4xl mx-auto">
+            Diseña interfaces Blazor<br />
+            <span class="bg-gradient-to-r from-accent via-sky-400 to-indigo-400 bg-clip-text text-transparent">
+                increíblemente rápidas y elegantes.
+            </span>
+        </h1>
 
-            <!-- Navigation Arrows -->
-            <div class="flex items-center gap-1 border border-border rounded-xl p-0.5 bg-surface-secondary/40">
-                <button type="button" class="p-1 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary transition-colors cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-                </button>
-                <button type="button" class="p-1 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary transition-colors cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Central Hero Dashboard Preview Card (Faithful to Reference Image) -->
-    <div id="dashboard-preview" class="relative rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md p-6 sm:p-8 shadow-surface overflow-hidden">
-        <!-- Subtle Background Glow -->
-        <div class="absolute -top-24 -right-24 w-96 h-96 bg-accent/15 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
-            <!-- Left Branding & Pitch -->
-            <div class="lg:col-span-5 flex flex-col justify-between space-y-6">
-                <div>
-                    <div class="flex items-center gap-3 mb-4">
-                        <img src="logo.png" alt="BlazorSugar Logo" class="w-10 h-10 object-contain drop-shadow-md" />
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-2xl font-extrabold tracking-tighter bg-gradient-to-r from-accent to-sky-400 bg-clip-text text-transparent">sugar</span>
-                            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-accent text-accent-foreground">Pro</span>
-                        </div>
-                    </div>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
-                        Ship faster with beautiful components
-                    </h2>
-                    <p class="text-xs sm:text-sm text-muted mt-2 leading-relaxed">
-                        Sistema modular en Blazor con paridad estética moderna, soporte nativo de Tailwind CSS v4 y tokens en espacio OKLCH.
-                    </p>
-                </div>
-
-                <!-- Mini Toolbar Mockup -->
-                <div class="inline-flex items-center gap-2 p-1.5 rounded-xl bg-surface-secondary/80 border border-border self-start">
-                    <div class="p-1.5 rounded-lg bg-surface text-accent shadow-xs">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                    </div>
-                    <div class="p-1.5 rounded-lg text-muted hover:text-foreground">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                    </div>
-                    <div class="p-1.5 rounded-lg text-muted hover:text-foreground">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Live UI Dashboard Simulation -->
-            <div class="lg:col-span-7 space-y-4">
-                <!-- 3 Top KPI Cards -->
-                <div class="grid grid-cols-3 gap-3">
-                    <div class="p-3.5 rounded-xl border border-border bg-surface-secondary/40 shadow-xs">
-                        <p class="text-[11px] text-muted">Total Orders</p>
-                        <div class="flex items-baseline justify-between mt-1">
-                            <h4 class="text-lg font-bold text-foreground">2,441</h4>
-                            <span class="text-[10px] text-success font-semibold flex items-center">↑ 3.2%</span>
-                        </div>
-                        <!-- Mini Cyan Sparkline -->
-                        <div class="h-6 w-full mt-2">
-                            <svg class="w-full h-full text-accent" viewBox="0 0 100 25" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M0 20 Q25 5, 50 15 T100 5" />
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="p-3.5 rounded-xl border border-border bg-surface-secondary/40 shadow-xs">
-                        <p class="text-[11px] text-muted">Users</p>
-                        <div class="flex items-baseline justify-between mt-1">
-                            <h4 class="text-lg font-bold text-foreground">538</h4>
-                            <span class="text-[10px] text-danger font-semibold flex items-center">↓ 1.4%</span>
-                        </div>
-                        <!-- Mini Red Sparkline -->
-                        <div class="h-6 w-full mt-2">
-                            <svg class="w-full h-full text-danger" viewBox="0 0 100 25" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M0 5 Q25 20, 50 10 T100 22" />
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="p-3.5 rounded-xl border border-border bg-surface-secondary/40 shadow-xs">
-                        <p class="text-[11px] text-muted">Sessions</p>
-                        <div class="flex items-baseline justify-between mt-1">
-                            <h4 class="text-lg font-bold text-foreground">1,328</h4>
-                            <span class="text-[10px] text-success font-semibold flex items-center">↑ 7.8%</span>
-                        </div>
-                        <!-- Mini Green Sparkline -->
-                        <div class="h-6 w-full mt-2">
-                            <svg class="w-full h-full text-success" viewBox="0 0 100 25" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M0 18 Q25 10, 50 16 T100 4" />
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Sales Performance & Bar Chart Graphic -->
-                <div class="p-4 rounded-xl border border-border bg-surface-secondary/30 shadow-xs">
-                    <div class="flex items-center justify-between text-xs text-muted mb-3">
-                        <span class="font-semibold text-foreground">Sales Performance</span>
-                        <span>Last 2 weeks</span>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-2 mb-4">
-                        <div>
-                            <span class="text-base font-bold text-foreground">$28,441</span>
-                            <span class="text-[10px] text-success ml-1">↑ 1.3%</span>
-                            <p class="text-[10px] text-muted">Weekly Sales</p>
-                        </div>
-                        <div>
-                            <span class="text-base font-bold text-foreground">$4,083</span>
-                            <span class="text-[10px] text-success ml-1">↑ 1.5%</span>
-                            <p class="text-[10px] text-muted">Daily Sales</p>
-                        </div>
-                        <div>
-                            <span class="text-base font-bold text-foreground">278</span>
-                            <span class="text-[10px] text-success ml-1">↑ 3.5%</span>
-                            <p class="text-[10px] text-muted">Total Sales</p>
-                        </div>
-                    </div>
-
-                    <!-- Blue Bar Chart Visualization -->
-                    <div class="h-24 w-full flex items-end gap-1.5 sm:gap-2 pt-2 border-t border-border/50">
-                        @foreach (var bar in MockBarHeights)
-                        {
-                            <div class="flex-1 bg-accent/80 hover:bg-accent rounded-t transition-all" style="height: @(bar)%"></div>
-                        }
-                    </div>
-                </div>
-
-                <!-- Mini Employees Table Preview -->
-                <div class="rounded-xl border border-border bg-surface-secondary/40 overflow-hidden shadow-xs">
-                    <div class="px-4 py-2.5 border-b border-border flex items-center justify-between text-xs">
-                        <span class="font-semibold text-foreground">All Employees</span>
-                        <div class="flex items-center gap-1.5">
-                            <span class="px-2 py-0.5 rounded border border-border bg-surface text-[10px] text-muted">Filter</span>
-                            <span class="px-2 py-0.5 rounded border border-border bg-surface text-[10px] text-muted">Sort</span>
-                        </div>
-                    </div>
-
-                    <div class="divide-y divide-border text-xs">
-                        <div class="px-4 py-2 flex items-center justify-between">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-6 h-6 rounded-full bg-accent/20 text-accent font-bold text-[10px] flex items-center justify-center">KM</div>
-                                <span class="font-medium text-foreground">Kate Moore</span>
-                            </div>
-                            <SugarChip Text="Active" Color="SugarColor.Success" Variant="SugarVariant.Primary" Size="SugarSize.Sm" />
-                        </div>
-                        <div class="px-4 py-2 flex items-center justify-between">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-6 h-6 rounded-full bg-success/20 text-success font-bold text-[10px] flex items-center justify-center">JS</div>
-                                <span class="font-medium text-foreground">John Smith</span>
-                            </div>
-                            <SugarChip Text="Lead" Color="SugarColor.Accent" Variant="SugarVariant.Primary" Size="SugarSize.Sm" />
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- What's Included Section (Identical to reference text format) -->
-    <div id="whats-included" class="space-y-4 pt-4 border-b border-border/60 pb-8">
-        <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            What's Included
-        </h3>
-        <p class="text-sm text-muted leading-relaxed">
-            BlazorSugar amplía el desarrollo de .NET Blazor con componentes de producción, totalmente componibles y estilizados con los mismos patrones del diseño moderno.
+        <!-- Subtitle -->
+        <p class="text-base sm:text-lg text-muted max-w-2xl mx-auto leading-relaxed">
+            Más de 65 componentes UI compuestos, accesibles y optimizados para <strong>.NET 10 Blazor</strong>. Diseñados con <strong>Tailwind CSS v4</strong> nativo, tokens OKLCH, cero dependencias pesadas de JavaScript y soporte canónico para agentes de IA.
         </p>
 
-        <ul class="space-y-2.5 text-sm text-foreground">
-            <li class="flex items-start gap-2.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-accent mt-2 shrink-0"></span>
-                <span><strong>Componentes Blazor nativos</strong> con múltiples variantes — Command Palette, DataGrid, Calendario, Select, Tabs, Modal, Drawer, Chips, Badges, Botones y Formularios.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-accent mt-2 shrink-0"></span>
-                <span><strong>Tailwind CSS v4 Nativo</strong> — Compilación JIT instantánea con utilidades mapeadas a tokens semánticos en espacio OKLCH. Cero librerías JS pesadas de estilos.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-accent mt-2 shrink-0"></span>
-                <span><strong>Integración de formularios .NET</strong> — Total compatibilidad con <code>EditForm</code>, <code>InputBase&lt;T&gt;</code>, <code>@@bind-Value</code>, <code>DateOnly</code> y DataAnnotations.</span>
-            </li>
-        </ul>
-    </div>
+        <!-- CTA Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <a href="docs/intro"
+               class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold bg-accent text-accent-foreground hover:brightness-110 shadow-lg shadow-accent/25 transition-all cursor-pointer">
+                <span>Comenzar Ahora</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                </svg>
+            </a>
 
-    <!-- 1. Botones y Variantes -->
-    <div id="buttons" class="space-y-4">
-        <h3 class="text-xl font-bold tracking-tight text-foreground">1. Buttons &amp; Variants</h3>
-        <SugarCard Title="Botones Semánticos y Acciones" Subtitle="Variantes primarias, secundarias, outlines, botones de cierre y grupos">
-            <div class="space-y-6">
-                <div class="flex flex-wrap items-center gap-3">
-                    <SugarButton Variant="SugarVariant.Primary">Primary</SugarButton>
-                    <SugarButton Variant="SugarVariant.Secondary">Secondary</SugarButton>
-                    <SugarButton Variant="SugarVariant.Tertiary">Tertiary</SugarButton>
-                    <SugarButton Variant="SugarVariant.Outline">Outline</SugarButton>
-                    <SugarButton Variant="SugarVariant.Ghost">Ghost</SugarButton>
-                    <SugarButton Variant="SugarVariant.Danger">Danger</SugarButton>
-                    <SugarButton Variant="SugarVariant.DangerSoft">Danger Soft</SugarButton>
-                </div>
+            <a href="docs/button"
+               class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold bg-surface-secondary hover:bg-surface-tertiary border border-border text-foreground transition-all shadow-xs cursor-pointer">
+                <span>Explorar 65+ Componentes</span>
+            </a>
 
-                <SugarSeparator />
+            <a href="https://github.com/BlazorSugar/BlazorSugar"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-medium text-muted hover:text-foreground hover:bg-surface-secondary transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+                </svg>
+                <span>GitHub</span>
+            </a>
+        </div>
 
-                <div class="flex flex-wrap items-center gap-4">
-                    <SugarButton Size="SugarSize.Sm">Small</SugarButton>
-                    <SugarButton Size="SugarSize.Md">Medium</SugarButton>
-                    <SugarButton Size="SugarSize.Lg">Large</SugarButton>
-                    <SugarButton IsLoading="true">Loading</SugarButton>
-                    <SugarButton IsDisabled="true" Variant="SugarVariant.Secondary">Disabled</SugarButton>
-
-                    <SugarButtonGroup>
-                        <SugarButton Variant="SugarVariant.Outline">Day</SugarButton>
-                        <SugarButton Variant="SugarVariant.Primary">Week</SugarButton>
-                        <SugarButton Variant="SugarVariant.Outline">Month</SugarButton>
-                    </SugarButtonGroup>
-
-                    <SugarCloseButton />
-                </div>
-            </div>
-        </SugarCard>
-    </div>
-
-    <!-- 2. Badges & Feedback -->
-    <div id="feedback" class="space-y-4">
-        <h3 class="text-xl font-bold tracking-tight text-foreground">2. Badges &amp; Feedback</h3>
-        <SugarCard Title="Chips, Badges y Estados de Retroalimentación" Subtitle="Insignias de conteo, alertas descartables y progreso">
-            <div class="space-y-6">
-                <div class="flex items-center gap-6">
-                    <SugarBadge Text="8" Color="SugarColor.Danger">
-                        <div class="w-10 h-10 rounded-full bg-accent/20 text-accent font-bold flex items-center justify-center text-sm border border-accent/30">
-                            EA
-                        </div>
-                    </SugarBadge>
-
-                    <SugarBadge IsDot="true" Color="SugarColor.Success">
-                        <div class="w-10 h-10 rounded-xl bg-surface-secondary border border-border flex items-center justify-center text-xs font-semibold">
-                            PRO
-                        </div>
-                    </SugarBadge>
-
-                    <SugarBadge Text="New" Color="SugarColor.Accent">
-                        <SugarButton Variant="SugarVariant.Outline" Size="SugarSize.Sm">Notifications</SugarButton>
-                    </SugarBadge>
-                </div>
-
-                <SugarSeparator />
-
-                <div class="flex flex-wrap items-center gap-3">
-                    <SugarChip Text="Blazor 10" Variant="SugarVariant.Secondary" />
-                    <SugarChip Text="Tailwind v4" Color="SugarColor.Accent" Variant="SugarVariant.Primary" />
-                    <SugarChip Text="Active" Color="SugarColor.Success" Variant="SugarVariant.Primary" />
-                    <SugarChip Text="Pending" Color="SugarColor.Warning" Variant="SugarVariant.Primary" />
-                    <SugarChip Text="Error" Color="SugarColor.Danger" Variant="SugarVariant.Primary" />
-                    <SugarChip Text="Dismissible" OnClose="@(() => { })" />
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <SugarAlert Title="Despliegue completado" Description="Componentes renderizados con diseño y tokens en alta fidelidad." Color="SugarColor.Success" Closable="true" />
-                    <SugarAlert Title="Aviso importante" Description="Verifica la documentación en modo claro, oscuro y glass." Color="SugarColor.Warning" Closable="true" />
-                </div>
-
-                <div class="space-y-3 max-w-md">
-                    <div class="flex justify-between text-xs text-muted">
-                        <span>Compilación WebAssembly</span>
-                        <span>84%</span>
-                    </div>
-                    <SugarProgressBar Value="84" Max="100" Color="SugarColor.Accent" />
-                    <SugarProgressBar IsIndeterminate="true" Color="SugarColor.Success" />
-                </div>
-            </div>
-        </SugarCard>
-    </div>
-
-    <!-- 3. Forms & Inputs -->
-    <div id="forms" class="space-y-4">
-        <h3 class="text-xl font-bold tracking-tight text-foreground">3. Forms &amp; Inputs</h3>
-        <SugarCard Title="Campos de Entrada y Validación" Subtitle="Integración con EditForm, DataAnnotations y bind-Value">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="space-y-4">
-                    <SugarInput Label="Nombre del Módulo"
-                                Placeholder="Ej. BlazorSugar.DataGrid"
-                                Description="Identificador único del componente"
-                                IsRequired="true"
-                                @bind-Value="ProjectName">
-                        <StartContent>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-                        </StartContent>
-                    </SugarInput>
-
-                    <SugarTextArea Label="Descripción"
-                                   Placeholder="Detalles del componente..."
-                                   Rows="3"
-                                   @bind-Value="ProjectDescription" />
-                </div>
-
-                <div class="space-y-5 p-5 bg-surface-secondary/40 border border-border rounded-xl">
-                    <h4 class="text-sm font-semibold text-foreground">Switches &amp; Toggles</h4>
-                    <div class="space-y-4">
-                        <SugarSwitch Label="Tailwind CSS v4 Engine" Description="Compilación JIT instantánea sin sobrecostos" @bind-Value="EnableTailwind" Color="SugarColor.Accent" />
-                        <SugarSwitch Label="Modo AOT WebAssembly" Description="Trimming habilitado para mínima huella de descarga" @bind-Value="EnableAot" Color="SugarColor.Success" />
-                        <SugarSeparator />
-                        <SugarCheckbox Label="Acepto los términos de la licencia MIT" Description="Permite uso comercial libre y redistribución" @bind-Value="AcceptTerms" Color="SugarColor.Accent" />
-                    </div>
-                </div>
-            </div>
-        </SugarCard>
-    </div>
-
-    <!-- 4. Pickers & Tabs -->
-    <div id="pickers" class="space-y-4">
-        <h3 class="text-xl font-bold tracking-tight text-foreground">4. Pickers &amp; Tabs</h3>
-        <SugarCard Title="Pestañas, Select con Búsqueda y ComboBox" Subtitle="Colecciones interactivas y selección tipada">
-            <div class="space-y-6">
-                <SugarTabs @bind-ActiveKey="CurrentTab" Variant="solid">
-                    <SugarTab Key="overview" Title="Visión General">
-                        <div class="p-4 rounded-xl border border-border bg-surface-secondary/40 text-xs text-muted leading-relaxed">
-                            BlazorSugar incluye soporte para componentes desacoplados, reactividad de estado y enlace de parámetros sin boilerplate.
-                        </div>
-                    </SugarTab>
-                    <SugarTab Key="tokens" Title="Tokens OKLCH">
-                        <div class="p-4 rounded-xl border border-border bg-surface-secondary/40 text-xs text-muted leading-relaxed">
-                            Gama de color uniforme sin hardcodear grises ni colores por modo claro u oscuro.
-                        </div>
-                    </SugarTab>
-                    <SugarTab Key="api" Title="Contrato de API">
-                        <div class="p-4 rounded-xl border border-border bg-surface-secondary/40 text-xs text-muted leading-relaxed">
-                            Compatibilidad total con .NET 10, .NET 9, WebAssembly, Server y Static SSR.
-                        </div>
-                    </SugarTab>
-                </SugarTabs>
-
-                <SugarSeparator />
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <SugarSelect TValue="string"
-                                 Label="Plataforma de Ejecución"
-                                 Options="@EnvironmentOptions"
-                                 Searchable="true"
-                                 @bind-Value="SelectedEnvironment" />
-
-                    <SugarComboBox TItem="FrameworkModel"
-                                   Label="Tecnologías Integradas"
-                                   Items="@Frameworks"
-                                   ItemText="@(f => f.Name)"
-                                   @bind-SelectedItem="SelectedFramework">
-                        <ItemTemplate Context="f">
-                            <div class="flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-accent"></span>
-                                <span class="font-medium text-foreground">@f.Name</span>
-                                <span class="text-xs text-muted ml-auto">@f.Category</span>
-                            </div>
-                        </ItemTemplate>
-                    </SugarComboBox>
-                </div>
-            </div>
-        </SugarCard>
-    </div>
-
-    <!-- 5. Date & Time -->
-    <div id="datetime" class="space-y-4">
-        <h3 class="text-xl font-bold tracking-tight text-foreground">5. Date &amp; Time (.NET DateOnly)</h3>
-        <SugarCard Title="Calendario e Intervalo de Fechas" Subtitle="Selectores de fecha nativos sin dependencias externas pesadas">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
-                <div>
-                    <SugarDatePicker Label="Fecha de Entrega" @bind-Value="DeliveryDate" />
-                    <p class="text-[11px] text-muted mt-2">
-                        Fecha: <strong class="text-foreground">@(DeliveryDate?.ToString("dd/MM/yyyy") ?? "—")</strong>
-                    </p>
-                </div>
-
-                <div>
-                    <SugarDateRangePicker Label="Intervalo del Sprint" @bind-StartDate="RangeStart" @bind-EndDate="RangeEnd" />
-                    <p class="text-[11px] text-muted mt-2">
-                        Rango: <strong class="text-foreground">@(RangeStart?.ToString("dd/MM/yyyy") ?? "—") → @(RangeEnd?.ToString("dd/MM/yyyy") ?? "—")</strong>
-                    </p>
-                </div>
-
-                <div class="flex justify-center">
-                    <SugarCalendar @bind-SelectedDate="InlineCalendarDate" />
-                </div>
-            </div>
-        </SugarCard>
-    </div>
-
-    <!-- 6. DataGrid Enterprise -->
-    <div id="datagrid" class="space-y-4">
-        <h3 class="text-xl font-bold tracking-tight text-foreground">6. DataGrid Enterprise</h3>
-        <SugarCard Title="Tabla Tipada con Ordenamiento y Paginación" Subtitle="Búsqueda instantánea, selección con checkbox y filas interactivas">
-            <SugarDataGrid TItem="TeamMember"
-                           Items="@TeamMembers"
-                           Selectable="true"
-                           Paging="true"
-                           PageSize="4"
-                           @bind-SelectedItems="SelectedTeam">
-                <Columns>
-                    <SugarColumn TItem="TeamMember" Property="@(m => m.Name)" Title="Colaborador">
-                        <CellTemplate Context="m">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-full bg-accent/20 text-accent font-bold flex items-center justify-center text-xs border border-accent/30">
-                                    @m.Initials
-                                </div>
-                                <div>
-                                    <p class="font-semibold text-foreground leading-tight">@m.Name</p>
-                                    <p class="text-[11px] text-muted">@m.Email</p>
-                                </div>
-                            </div>
-                        </CellTemplate>
-                    </SugarColumn>
-
-                    <SugarColumn TItem="TeamMember" Property="@(m => m.Role)" Title="Puesto" />
-
-                    <SugarColumn TItem="TeamMember" Property="@(m => m.Status)" Title="Estado" Align="center">
-                        <CellTemplate Context="m">
-                            @if (m.Status == "Activo")
-                            {
-                                <SugarChip Text="Activo" Color="SugarColor.Success" Variant="SugarVariant.Primary" Size="SugarSize.Sm" />
-                            }
-                            else
-                            {
-                                <SugarChip Text="Pausado" Color="SugarColor.Warning" Variant="SugarVariant.Primary" Size="SugarSize.Sm" />
-                            }
-                        </CellTemplate>
-                    </SugarColumn>
-
-                    <SugarColumn TItem="TeamMember" Property="@(m => m.JoinedDate)" Title="Alta" Align="right">
-                        <CellTemplate Context="m">
-                            <span class="text-muted font-mono text-xs">@m.JoinedDate.ToString("dd/MM/yyyy")</span>
-                        </CellTemplate>
-                    </SugarColumn>
-                </Columns>
-            </SugarDataGrid>
-        </SugarCard>
-    </div>
-
-    <!-- 7. Overlays & Navigation -->
-    <div id="overlays" class="space-y-4">
-        <h3 class="text-xl font-bold tracking-tight text-foreground">7. Overlays &amp; Navigation</h3>
-        <SugarCard Title="Modales, Paneles Deslizantes y Paleta Cmd+K" Subtitle="Diálogos con trampa de foco y animaciones fluidas">
-            <div class="flex flex-wrap items-center gap-4">
-                <SugarButton Variant="SugarVariant.Primary" OnClick="@(() => IsModalOpen = true)">
-                    Abrir Modal
-                </SugarButton>
-
-                <SugarButton Variant="SugarVariant.Secondary" OnClick="@(() => IsDrawerOpen = true)">
-                    Abrir Drawer Lateral
-                </SugarButton>
-
-                <SugarButton Variant="SugarVariant.Outline" OnClick="@(() => IsCommandOpen = true)">
-                    Abrir Command Palette (Cmd+K)
-                </SugarButton>
-
-                <SugarTooltip Text="Tooltip flotante de alta precisión" Placement="top">
-                    <SugarButton Variant="SugarVariant.Ghost">
-                        Hover Tooltip
-                    </SugarButton>
-                </SugarTooltip>
-
-                <div class="flex items-center gap-2">
-                    <span class="text-xs text-muted">Atajos:</span>
-                    <SugarKbd Keys="Ctrl + K" />
-                    <SugarKbd Keys="⌘ + P" />
-                </div>
-            </div>
-        </SugarCard>
-    </div>
-
-    <!-- Quick Start Installation -->
-    <div id="quick-start" class="space-y-4 pt-6 border-t border-border">
-        <h3 class="text-xl font-bold tracking-tight text-foreground">Instalación y Configuración</h3>
-        <div class="p-4 rounded-xl bg-surface-secondary/70 border border-border font-mono text-xs overflow-x-auto text-foreground flex items-center justify-between">
-            <code>dotnet add package BlazorSugar --version 0.1.0-preview</code>
-            <button type="button" @onclick="CopyInstallCli" class="text-muted hover:text-accent font-sans text-xs cursor-pointer ml-4 shrink-0">
-                @(_copied ? "¡Copiado!" : "Copiar")
+        <!-- CLI Install Pill with One-Click Copy -->
+        <div class="pt-2 flex justify-center">
+            <button type="button"
+                    @onclick="CopyCliCommand"
+                    class="inline-flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-mono text-muted bg-surface/80 hover:bg-surface border border-border hover:border-accent/50 shadow-xs transition-all cursor-pointer group">
+                <span class="text-accent font-bold">$</span>
+                <span class="text-foreground">dotnet add package BlazorSugar --version 0.1.0-preview</span>
+                <span class="p-1 rounded-md bg-surface-secondary text-muted group-hover:text-accent transition-colors">
+                    @if (_cliCopied)
+                    {
+                        <svg class="w-3.5 h-3.5 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                    }
+                    else
+                    {
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    }
+                </span>
             </button>
         </div>
-    </div>
+    </section>
 
-    <!-- Interactive Modal -->
-    <SugarModal Title="Despliegue de BlazorSugar" @bind-IsOpen="IsModalOpen" Size="SugarSize.Md">
-        <ChildContent>
-            <p class="text-sm text-foreground leading-relaxed">
-                Estás visualizando la documentación oficial de <strong>BlazorSugar</strong>. Todos los componentes cuentan con renderizado nativo y estilos Tailwind CSS v4.
+    <!-- ========================================== -->
+    <!-- 2. METRICS & STATS RIBBON                  -->
+    <!-- ========================================== -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 rounded-3xl bg-surface/60 border border-border/80 backdrop-blur-md shadow-surface">
+            <div class="text-center space-y-1">
+                <div class="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">65+</div>
+                <div class="text-xs text-muted font-medium">Componentes UI Listos</div>
+            </div>
+            <div class="text-center space-y-1">
+                <div class="text-3xl sm:text-4xl font-extrabold text-accent tracking-tight">0</div>
+                <div class="text-xs text-muted font-medium">Dependencias JS Pesadas</div>
+            </div>
+            <div class="text-center space-y-1">
+                <div class="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">100%</div>
+                <div class="text-xs text-muted font-medium">Nativo .NET 10 (Server/WASM)</div>
+            </div>
+            <div class="text-center space-y-1">
+                <div class="text-3xl sm:text-4xl font-extrabold text-success tracking-tight">31 / 31</div>
+                <div class="text-xs text-muted font-medium">Pruebas bUnit Aprobadas</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3. LIVE INTERACTIVE BENTO GRID SHOWCASE    -->
+    <!-- ========================================== -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+        <div class="text-center space-y-2">
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+                Componentes Reales. Interactividad Instantánea.
+            </h2>
+            <p class="text-xs sm:text-sm text-muted max-w-xl mx-auto">
+                Interactúa con los controles reales de BlazorSugar directamente desde esta vista previa interactiva.
             </p>
-        </ChildContent>
-        <FooterContent>
-            <SugarButton Variant="SugarVariant.Outline" OnClick="@(() => IsModalOpen = false)">Cerrar</SugarButton>
-            <SugarButton Variant="SugarVariant.Primary" OnClick="@(() => IsModalOpen = false)">Entendido</SugarButton>
-        </FooterContent>
-    </SugarModal>
+        </div>
 
-    <!-- Interactive Drawer -->
-    <SugarDrawer Title="Configuración de Tema" @bind-IsOpen="IsDrawerOpen" Placement="right">
-        <ChildContent>
-            <div class="space-y-4">
-                <p class="text-xs text-muted">Elige el tema de diseño activo:</p>
-                <div class="grid grid-cols-3 gap-2">
-                    <SugarButton Size="SugarSize.Sm" Variant="@(ActiveTheme == SugarTheme.Light ? SugarVariant.Primary : SugarVariant.Outline)" OnClick="@(() => SelectTheme(SugarTheme.Light))">Claro</SugarButton>
-                    <SugarButton Size="SugarSize.Sm" Variant="@(ActiveTheme == SugarTheme.Dark ? SugarVariant.Primary : SugarVariant.Outline)" OnClick="@(() => SelectTheme(SugarTheme.Dark))">Oscuro</SugarButton>
-                    <SugarButton Size="SugarSize.Sm" Variant="@(ActiveTheme == SugarTheme.Glass ? SugarVariant.Primary : SugarVariant.Outline)" OnClick="@(() => SelectTheme(SugarTheme.Glass))">Glass</SugarButton>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+            <!-- Bento 1: Live Analytics & Sparkline (Span 7) -->
+            <div class="md:col-span-7 p-6 rounded-3xl bg-surface/80 border border-border/80 shadow-surface flex flex-col justify-between space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-muted block">Analytics &bull; KPI Card</span>
+                        <h3 class="text-lg font-bold text-foreground">Rendimiento de Transacciones</h3>
+                    </div>
+                    <SugarBadge Text="EN VIVO" Color="SugarColor.Success" Animation="SugarBadgeAnimation.Ping">
+                        <div class="w-8 h-8 rounded-xl bg-surface-secondary border border-border flex items-center justify-center">
+                            <svg class="w-4 h-4 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                        </div>
+                    </SugarBadge>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-surface-secondary/50 border border-border">
+                        <span class="text-xs text-muted">Ingresos del Periodo</span>
+                        <div class="text-2xl font-extrabold text-foreground mt-1">$@_revenueMetric.ToString("N0")</div>
+                        <div class="flex items-center gap-2 mt-2">
+                            <SugarTrendChip Value="14.8" IsPositive="true" Size="SugarSize.Xs" />
+                            <span class="text-[10px] text-muted">vs semana anterior</span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-surface-secondary/50 border border-border">
+                        <span class="text-xs text-muted">Usuarios Activos</span>
+                        <div class="text-2xl font-extrabold text-foreground mt-1">@_activeUsers.ToString("N0")</div>
+                        <div class="flex items-center gap-2 mt-2">
+                            <SugarTrendChip Value="3.2" IsPositive="true" Size="SugarSize.Xs" />
+                            <span class="text-[10px] text-muted">tiempo real</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive SVG Sparkline Simulation -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs text-muted">
+                        <span>Tendencia en 14 días</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" @onclick="() => _revenueMetric += 1250" class="px-2 py-0.5 rounded text-[10px] bg-accent/10 text-accent hover:bg-accent/20 cursor-pointer font-mono font-bold">+ Simular Venta</button>
+                        </div>
+                    </div>
+                    <div class="h-16 w-full rounded-xl bg-surface-secondary/30 p-2 border border-border/60">
+                        <svg class="w-full h-full text-accent" viewBox="0 0 200 40" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M0 32 Q25 8, 50 24 T100 12 T150 28 T200 6" />
+                        </svg>
+                    </div>
                 </div>
             </div>
-        </ChildContent>
-        <FooterContent>
-            <SugarButton Variant="SugarVariant.Primary" FullWidth="true" OnClick="@(() => IsDrawerOpen = false)">Listo</SugarButton>
-        </FooterContent>
-    </SugarDrawer>
 
-    <!-- Interactive Command Palette -->
-    <SugarCommand @bind-IsOpen="IsCommandOpen" Commands="@CommandList" />
+            <!-- Bento 2: Overlays & Modals (Span 5) -->
+            <div class="md:col-span-5 p-6 rounded-3xl bg-surface/80 border border-border/80 shadow-surface flex flex-col justify-between space-y-6">
+                <div>
+                    <span class="text-[11px] font-mono uppercase tracking-wider text-muted block">Overlays &bull; Popover &amp; Modal</span>
+                    <h3 class="text-lg font-bold text-foreground">Superposiciones con Animación Fluida</h3>
+                    <p class="text-xs text-muted mt-1 leading-relaxed">
+                        Entradas con escalado suave y salidas limpias en modales, popovers y paneles deslizantes en 4 bordes.
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <!-- Live Popover with arrow -->
+                        <SugarPopover Placement="top" Title="Clúster Producción" ShowArrow="true" Width="260px">
+                            <TriggerContent>
+                                <SugarButton Variant="SugarVariant.Primary" Size="SugarSize.Sm">
+                                    Abrir Popover
+                                </SugarButton>
+                            </TriggerContent>
+                            <ChildContent>
+                                <p class="text-xs text-muted">Popover con flecha direccional y captura automática de clic fuera.</p>
+                            </ChildContent>
+                        </SugarPopover>
+
+                        <!-- Live Modal trigger -->
+                        <SugarButton Variant="SugarVariant.Secondary" Size="SugarSize.Sm" OnClick="() => _isHeroModalOpen = true">
+                            Abrir Modal
+                        </SugarButton>
+                    </div>
+
+                    <!-- Live Toast Dispatcher -->
+                    <div class="pt-3 border-t border-border/60 flex items-center justify-between">
+                        <span class="text-xs text-muted">Notificaciones Toast:</span>
+                        <SugarButton Variant="SugarVariant.Ghost" Size="SugarSize.Xs" OnClick="TriggerQuickToast">
+                            Lanzar Toast
+                        </SugarButton>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bento 3: Forms & Selection (Span 5) -->
+            <div class="md:col-span-5 p-6 rounded-3xl bg-surface/80 border border-border/80 shadow-surface space-y-5">
+                <div>
+                    <span class="text-[11px] font-mono uppercase tracking-wider text-muted block">Forms &bull; Controles de Selección</span>
+                    <h3 class="text-lg font-bold text-foreground">Radio &amp; CheckBox Modernos</h3>
+                </div>
+
+                <!-- Radio in card mode -->
+                <SugarRadioGroup @bind-Value="_pricingTier" Orientation="SugarOrientation.Horizontal" Color="SugarColor.Success">
+                    <SugarRadio Value="@("std")" IsCard="true">
+                        <div>
+                            <span class="font-bold text-xs text-foreground block">Estándar</span>
+                            <span class="text-[11px] text-muted">$19/mes</span>
+                        </div>
+                    </SugarRadio>
+                    <SugarRadio Value="@("pro")" IsCard="true">
+                        <div>
+                            <span class="font-bold text-xs text-foreground block">Pro Edition</span>
+                            <span class="text-[11px] text-success font-semibold">$39/mes</span>
+                        </div>
+                    </SugarRadio>
+                </SugarRadioGroup>
+
+                <!-- Checkbox and Switch -->
+                <div class="pt-3 border-t border-border/60 space-y-3">
+                    <SugarCheckbox @bind-Value="_autoScaling" Label="Escalado automático de réplicas" />
+                    <SugarSwitch @bind-Value="_monitoring" Label="Telemetría en tiempo real" />
+                </div>
+            </div>
+
+            <!-- Bento 4: Map & Geospatial (Span 7) -->
+            <div class="md:col-span-7 p-6 rounded-3xl bg-surface/80 border border-border/80 shadow-surface flex flex-col justify-between space-y-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-muted block">Geospatial &bull; MapLibre GL</span>
+                        <h3 class="text-lg font-bold text-foreground">Mapas Vectoriales con CARTO</h3>
+                    </div>
+                    <a href="docs/map" class="text-xs text-accent font-semibold hover:underline">Ver componente &rarr;</a>
+                </div>
+
+                <!-- Visual Mini Map Simulation -->
+                <div class="relative h-44 rounded-2xl bg-surface-secondary/70 border border-border/80 overflow-hidden flex items-center justify-center select-none group">
+                    <div class="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px] opacity-25"></div>
+                    
+                    <!-- Simulated Vector Route -->
+                    <svg class="w-full h-full absolute inset-0 text-accent/60" viewBox="0 0 400 160" fill="none">
+                        <path d="M40 120 C120 40, 200 140, 360 40" stroke="currentColor" stroke-width="3" stroke-dasharray="6 6" />
+                        <circle cx="40" cy="120" r="6" fill="#38bdf8" />
+                        <circle cx="360" cy="40" r="6" fill="#10b981" />
+                    </svg>
+
+                    <!-- Overlay Map Stats Badge -->
+                    <div class="absolute bottom-3 left-3 bg-surface/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-border text-[11px] font-mono shadow-xs flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-success"></span>
+                        <span>CARTO Dark Matter &bull; 42.3601° N, 71.0589° W</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 4. WHY BLAZORSUGAR (CAPABILITIES)          -->
+    <!-- ========================================== -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+        <div class="text-center space-y-2">
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+                Diseñado para la Era Moderna de .NET
+            </h2>
+            <p class="text-xs sm:text-sm text-muted max-w-xl mx-auto">
+                Sin capas intermedias ni emuladores. Componentes creados desde cero para aprovechar al máximo las capacidades de Blazor y Tailwind v4.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 rounded-3xl bg-surface/70 border border-border/80 shadow-surface space-y-3">
+                <div class="w-10 h-10 rounded-2xl bg-accent/15 border border-accent/30 flex items-center justify-center text-accent font-bold">
+                    ⚡
+                </div>
+                <h3 class="font-bold text-base text-foreground">Cero Dependencias Pesadas</h3>
+                <p class="text-xs text-muted leading-relaxed">
+                    A diferencia de librerías que envuelven frameworks de JavaScript, BlazorSugar ejecuta código C# puro sobre el motor de renderizado de Blazor.
+                </p>
+            </div>
+
+            <div class="p-6 rounded-3xl bg-surface/70 border border-border/80 shadow-surface space-y-3">
+                <div class="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 font-bold">
+                    🎨
+                </div>
+                <h3 class="font-bold text-base text-foreground">Tailwind CSS v4 &amp; OKLCH</h3>
+                <p class="text-xs text-muted leading-relaxed">
+                    Construido con la última generación de Tailwind v4 y variables CSS en espacio OKLCH, garantizando contraste uniforme en modo oscuro, claro y glass.
+                </p>
+            </div>
+
+            <div class="p-6 rounded-3xl bg-surface/70 border border-border/80 shadow-surface space-y-3">
+                <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-bold">
+                    🤖
+                </div>
+                <h3 class="font-bold text-base text-foreground">AI-Ready con llms.txt</h3>
+                <p class="text-xs text-muted leading-relaxed">
+                    Compatible con el estándar abierto <code>/llms.txt</code>. Pasa la URL a tu agente de IA favorito para generar código sin errores de sintaxis.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 5. QUICK CODE SHOWCASE                     -->
+    <!-- ========================================== -->
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 space-y-4">
+        <div class="text-center space-y-2">
+            <h2 class="text-2xl font-bold tracking-tight text-foreground">Sintaxis Limpia e Idiomática</h2>
+            <p class="text-xs text-muted">Así de sencillo es implementar una tabla interactiva con popover y confirmación modal:</p>
+        </div>
+
+        <SugarCodeBlock Title="Ejemplo de Uso en Blazor (.NET 10)" Language="razor" Code="@_sampleCode" />
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 6. LANDING FOOTER                          -->
+    <!-- ========================================== -->
+    <footer class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+        <div class="flex items-center gap-2.5">
+            <img src="logo.png" alt="BlazorSugar Logo" class="w-6 h-6 object-contain" />
+            <span class="font-bold text-foreground">BlazorSugar</span>
+            <span>&bull; Licencia MIT</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <a href="docs/intro" class="hover:text-foreground transition-colors">Documentación</a>
+            <a href="docs/button" class="hover:text-foreground transition-colors">Componentes</a>
+            <a href="docs/llms" class="hover:text-foreground transition-colors">llms.txt</a>
+            <a href="https://github.com/BlazorSugar/BlazorSugar" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">GitHub</a>
+        </div>
+    </footer>
 </div>
 
+<!-- Live Modal for Hero Demo -->
+<SugarModal @bind-IsOpen="_isHeroModalOpen"
+            Title="Despliegue a Producción"
+            Subtitle="v0.2.0-preview &bull; US-East Cluster"
+            Size="SugarSize.Md">
+    <ChildContent>
+        <p class="text-sm text-muted leading-relaxed">
+            ¿Confirmas la actualización de los nodos de cómputo? Todos los componentes activos se actualizarán sin tiempo de inactividad.
+        </p>
+    </ChildContent>
+    <FooterContent>
+        <SugarButton Variant="SugarVariant.Ghost" OnClick="() => _isHeroModalOpen = false">Cancelar</SugarButton>
+        <SugarButton Variant="SugarVariant.Primary" OnClick="ConfirmHeroDeploy">Confirmar Despliegue</SugarButton>
+    </FooterContent>
+</SugarModal>
+
 @code {
-    private SugarTheme ActiveTheme = SugarTheme.System;
-    private bool IsModalOpen;
-    private bool IsDrawerOpen;
-    private bool IsCommandOpen;
-    private bool _copied;
+    private double _revenueMetric = 28441;
+    private int _activeUsers = 1328;
+    private bool _cliCopied = false;
+    private bool _isHeroModalOpen = false;
+    private string _pricingTier = "pro";
+    private bool _autoScaling = true;
+    private bool _monitoring = true;
 
-    private string ProjectName = "BlazorSugar";
-    private string ProjectDescription = "Sistema de componentes modernos para .NET Blazor";
-    private bool EnableTailwind = true;
-    private bool EnableAot = true;
-    private bool AcceptTerms = true;
-
-    private readonly int[] MockBarHeights = { 35, 60, 45, 80, 55, 95, 70, 85, 40, 90, 65, 80, 45, 100 };
-
-    private string CurrentTab = "overview";
-    private string SelectedEnvironment = "wasm";
-    private Dictionary<string, string> EnvironmentOptions = new()
+    private void CopyCliCommand()
     {
-        { "wasm", "WebAssembly Client (Wasm)" },
-        { "server", "Interactive Server (SignalR)" },
-        { "ssr", "Static Server-Side Rendering (SSR)" },
-        { "hybrid", "Blazor Hybrid (.NET MAUI)" }
-    };
-
-    private FrameworkModel? SelectedFramework;
-    private List<FrameworkModel> Frameworks = new()
-    {
-        new("Blazor WebAssembly", "Web Frontend"),
-        new("ASP.NET Core Minimal APIs", "Backend Services"),
-        new("Entity Framework Core", "Data Access"),
-        new(".NET MAUI", "Cross-Platform")
-    };
-
-    private DateOnly? DeliveryDate = DateOnly.FromDateTime(DateTime.Today.AddDays(7));
-    private DateOnly? RangeStart = DateOnly.FromDateTime(DateTime.Today);
-    private DateOnly? RangeEnd = DateOnly.FromDateTime(DateTime.Today.AddDays(14));
-    private DateOnly? InlineCalendarDate = DateOnly.FromDateTime(DateTime.Today);
-
-    private HashSet<TeamMember> SelectedTeam = new();
-    private List<TeamMember> TeamMembers = new()
-    {
-        new("Edwin Abreu", "ea@blazorsugar.dev", "EA", "Lead Architect", "Activo", new DateOnly(2025, 1, 15)),
-        new("Sofia Mendoza", "sofia@blazorsugar.dev", "SM", "UI Designer", "Activo", new DateOnly(2025, 3, 1)),
-        new("Carlos Reyes", "carlos@blazorsugar.dev", "CR", "Backend Engineer", "Pausado", new DateOnly(2025, 4, 10)),
-        new("Lucia Gomez", "lucia@blazorsugar.dev", "LG", "QA Specialist", "Activo", new DateOnly(2025, 6, 20))
-    };
-
-    private List<SugarCommandItem> CommandList = new();
-
-    protected override void OnInitialized()
-    {
-        SelectedFramework = Frameworks.First();
-        CommandList = new List<SugarCommandItem>
-        {
-            new() { Title = "Cambiar a Modo Claro", Shortcut = "⌘1", OnExecute = EventCallback.Factory.Create(this, () => SelectTheme(SugarTheme.Light)) },
-            new() { Title = "Cambiar a Modo Oscuro", Shortcut = "⌘2", OnExecute = EventCallback.Factory.Create(this, () => SelectTheme(SugarTheme.Dark)) },
-            new() { Title = "Cambiar a Tema Glass", Shortcut = "⌘3", OnExecute = EventCallback.Factory.Create(this, () => SelectTheme(SugarTheme.Glass)) },
-            new() { Title = "Abrir Configuración", Shortcut = "⌘P", OnExecute = EventCallback.Factory.Create(this, () => IsDrawerOpen = true) }
-        };
+        _cliCopied = true;
+        ToastService.Success("Comando Copiado", "Pégalo en tu terminal: dotnet add package BlazorSugar", SugarPlacement.TopRight, 3000);
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    private void TriggerQuickToast()
     {
-        if (firstRender)
-        {
-            await ThemeService.InitializeAsync();
-            ActiveTheme = ThemeService.CurrentTheme;
-            ThemeService.OnThemeChanged += (t) => { ActiveTheme = t; StateHasChanged(); };
-            StateHasChanged();
-        }
+        ToastService.Info("Notificación en Vivo", "BlazorSugar v0.2.0 incluye overlays animados y popover.", SugarPlacement.BottomRight, 3500);
     }
 
-    private async Task SelectTheme(SugarTheme theme)
+    private void ConfirmHeroDeploy()
     {
-        ActiveTheme = theme;
-        await ThemeService.SetThemeAsync(theme);
+        _isHeroModalOpen = false;
+        ToastService.Success("Despliegue Exitoso", "El clúster fue actualizado a v0.2.0-preview.", SugarPlacement.TopRight, 4000);
     }
 
-    private async Task CopyInstallCli()
-    {
-        _copied = true;
-        await Task.Delay(2000);
-        _copied = false;
-    }
-
-    public record FrameworkModel(string Name, string Category);
-    public record TeamMember(string Name, string Email, string Initials, string Role, string Status, DateOnly JoinedDate);
+    private const string _sampleCode = @"<SugarTable TItem=""Node"" Items=""@_nodes"">
+    <HeaderContent>
+        <SugarTableHeader>
+            <SugarTableColumn>Instancia</SugarTableColumn>
+            <SugarTableColumn>Estado</SugarTableColumn>
+            <SugarTableColumn>Acciones</SugarTableColumn>
+        </SugarTableHeader>
+    </HeaderContent>
+    <RowTemplate Context=""node"">
+        <SugarTableRow>
+            <SugarTableCell>@node.Name</SugarTableCell>
+            <SugarTableCell>
+                <SugarBadge Color=""SugarColor.Success"" Text=""ONLINE"" Animation=""SugarBadgeAnimation.Ping"" />
+            </SugarTableCell>
+            <SugarTableCell>
+                <SugarPopover Title=""Acciones Rápidas"" ShowArrow=""true"">
+                    <TriggerContent>
+                        <SugarButton Size=""SugarSize.Xs"">Opciones</SugarButton>
+                    </TriggerContent>
+                    <ChildContent>
+                        <SugarButton Size=""SugarSize.Xs"" Variant=""SugarVariant.DangerSoft"">Reiniciar</SugarButton>
+                    </ChildContent>
+                </SugarPopover>
+            </SugarTableCell>
+        </SugarTableRow>
+    </RowTemplate>
+</SugarTable>";
 }

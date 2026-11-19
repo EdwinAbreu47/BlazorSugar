@@ -1,4 +1,5 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
 @inject ISugarThemeService ThemeService
 @inject NavigationManager Nav
 
@@ -6,7 +7,7 @@
     <!-- Top Navbar -->
     <header class="sticky top-0 z-50 w-full border-b border-border/80 bg-surface/90 backdrop-blur-md transition-colors">
         <div class="max-w-[1680px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <!-- Left: Brand Logo & Platform Pill -->
+            <!-- Left: Brand Logo & Desktop Nav Links -->
             <div class="flex items-center gap-6">
                 <a href="" class="flex items-center gap-2.5 group select-none">
                     <img src="logo.png" alt="BlazorSugar Logo" class="w-8 h-8 object-contain drop-shadow-xs transition-transform group-hover:scale-105" />
@@ -17,6 +18,25 @@
                         </span>
                     </span>
                 </a>
+
+                <!-- Desktop Primary Links -->
+                <nav class="hidden lg:flex items-center gap-1 text-xs font-medium text-muted">
+                    <NavLink href="docs/intro" class="px-3 py-1.5 rounded-lg hover:text-foreground hover:bg-surface-secondary/60 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                        Documentación
+                    </NavLink>
+                    <NavLink href="docs/button" class="px-3 py-1.5 rounded-lg hover:text-foreground hover:bg-surface-secondary/60 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                        Componentes
+                    </NavLink>
+                    <NavLink href="docs/popover" class="px-3 py-1.5 rounded-lg hover:text-foreground hover:bg-surface-secondary/60 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                        Overlays
+                    </NavLink>
+                    <NavLink href="docs/table" class="px-3 py-1.5 rounded-lg hover:text-foreground hover:bg-surface-secondary/60 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                        Tablas
+                    </NavLink>
+                    <NavLink href="docs/llms" class="px-3 py-1.5 rounded-lg hover:text-foreground hover:bg-surface-secondary/60 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                        llms.txt
+                    </NavLink>
+                </nav>
             </div>
 
             <!-- Right: Search, Version, Theme Toggle, GitHub & CTA Button -->
@@ -90,21 +110,30 @@
         </div>
     </header>
 
-    <!-- Main Container: 3 Columns -->
-    <div class="max-w-[1680px] w-full mx-auto flex grow">
-        <!-- 1. Left Sidebar Navigation -->
-        <aside class="hidden lg:flex w-64 shrink-0 flex-col sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-border p-4 space-y-6 text-xs scrollbar-thin">
-            <!-- Category: Introducción -->
-            <div class="space-y-1">
-                <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Getting Started</p>
-                <NavLink href="" Match="NavLinkMatch.All" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>Introduction</span>
-                </NavLink>
-                <NavLink href="docs/llms" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>llms.txt (AI Models)</span>
-                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">AI</span>
-                </NavLink>
-            </div>
+    @if (IsHomePage)
+    {
+        <!-- Full-Width Landing Page Mode -->
+        <main class="w-full grow">
+            @Body
+        </main>
+    }
+    else
+    {
+        <!-- Main Container: 3 Columns for Docs -->
+        <div class="max-w-[1680px] w-full mx-auto flex grow">
+            <!-- 1. Left Sidebar Navigation -->
+            <aside class="hidden lg:flex w-64 shrink-0 flex-col sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-border p-4 space-y-6 text-xs scrollbar-thin">
+                <!-- Category: Introducción -->
+                <div class="space-y-1">
+                    <p class="px-2 text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Getting Started</p>
+                    <NavLink href="docs/intro" Match="NavLinkMatch.All" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                        <span>Introducción</span>
+                    </NavLink>
+                    <NavLink href="docs/llms" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
+                        <span>llms.txt (AI Models)</span>
+                        <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">AI</span>
+                    </NavLink>
+                </div>
 
             <!-- Category: Feedback -->
             <div class="space-y-1">
@@ -266,6 +295,7 @@
             </nav>
         </aside>
     </div>
+    }
 
     <!-- Floating Help/Feedback Action Pill at bottom right -->
     <div class="fixed bottom-6 right-6 z-40">
@@ -365,6 +395,25 @@
         Nav.NavigateTo(route);
     }
 
+    private bool IsHomePage
+    {
+        get
+        {
+            var relative = Nav.ToBaseRelativePath(Nav.Uri).Trim('/');
+            return string.IsNullOrEmpty(relative);
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        StateHasChanged();
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -385,5 +434,11 @@
     private async Task ToggleTheme()
     {
         await ThemeService.ToggleDarkLightAsync();
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        ThemeService.OnThemeChanged -= OnThemeChanged;
     }
 }

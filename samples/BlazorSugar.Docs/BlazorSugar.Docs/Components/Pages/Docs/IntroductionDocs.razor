@@ -1,0 +1,131 @@
+@page "/docs/intro"
+@page "/docs"
+@page "/docs/introduction"
+
+<PageTitle>Introducción &amp; Getting Started - BlazorSugar</PageTitle>
+
+<div class="space-y-12 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Getting Started &bull; .NET 10 Blazor
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Introducción a BlazorSugar
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-3xl leading-relaxed">
+            BlazorSugar es una biblioteca de componentes nativa para .NET 10 inspirada en los sistemas de diseño más avanzados del mundo. Construida sobre <strong>Tailwind CSS v4</strong> y tokens de color en espacio <strong>OKLCH</strong>, ofrece más de 65 componentes listos para producción con cero dependencias pesadas de JavaScript.
+        </p>
+    </div>
+
+    <!-- What's Included Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="p-5 rounded-2xl bg-surface/70 border border-border/80 shadow-surface space-y-2.5">
+            <div class="w-9 h-9 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center text-accent">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                </svg>
+            </div>
+            <h3 class="font-bold text-sm text-foreground">65+ Componentes Nativos</h3>
+            <p class="text-xs text-muted leading-relaxed">
+                Tablas compuestas, DataGrid virtualizado, Kanban Drag &amp; Drop, MapLibre GL, Popover, Modal, Drawer, Command ⌘K, Charts SVG, Radio y Checkboxes en modo tarjeta.
+            </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-surface/70 border border-border/80 shadow-surface space-y-2.5">
+            <div class="w-9 h-9 rounded-xl bg-success/15 border border-success/30 flex items-center justify-center text-success">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+            </div>
+            <h3 class="font-bold text-sm text-foreground">Rendimiento C# Puro</h3>
+            <p class="text-xs text-muted leading-relaxed">
+                Optimizado siguiendo las directrices oficiales de Blazor Performance para .NET 10. Sin virtual DOM externo ni sobrecarga de wrappers de React/Vue.
+            </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-surface/70 border border-border/80 shadow-surface space-y-2.5">
+            <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <h3 class="font-bold text-sm text-foreground">AI-First con llms.txt</h3>
+            <p class="text-xs text-muted leading-relaxed">
+                Incluye especificación canónica <code>/llms.txt</code> para que asistentes como Gemini, Claude, Cursor o ChatGPT generen código Razor exacto a la primera.
+            </p>
+        </div>
+    </div>
+
+    <!-- Quick Start Installation -->
+    <div class="space-y-6">
+        <h2 class="text-2xl font-bold tracking-tight text-foreground">Instalación Rápida</h2>
+
+        <div class="space-y-4">
+            <h4 class="text-sm font-semibold text-foreground">1. Agrega el paquete NuGet</h4>
+            <SugarCodeBlock Language="bash" Code="dotnet add package BlazorSugar --version 0.1.0-preview" />
+        </div>
+
+        <div class="space-y-4">
+            <h4 class="text-sm font-semibold text-foreground">2. Registra los servicios en Program.cs</h4>
+            <SugarCodeBlock Language="csharp" Code="@_programCode" />
+        </div>
+
+        <div class="space-y-4">
+            <h4 class="text-sm font-semibold text-foreground">3. Enlaza los estilos y scripts en App.razor</h4>
+            <SugarCodeBlock Language="html" Code="@_appCode" />
+        </div>
+
+        <div class="space-y-4">
+            <h4 class="text-sm font-semibold text-foreground">4. Importa los namespaces en _Imports.razor</h4>
+            <SugarCodeBlock Language="razor" Code="@_importsCode" />
+        </div>
+    </div>
+
+    <!-- Next Steps Navigation Cards -->
+    <div class="pt-6 border-t border-border/60 space-y-4">
+        <h2 class="text-xl font-bold tracking-tight text-foreground">Explora por Categorías</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <a href="docs/button" class="p-4 rounded-xl border border-border bg-surface-secondary/40 hover:bg-surface-secondary text-foreground hover:border-accent/40 transition-all">
+                <span class="font-bold text-xs block mb-1">Botones &bull; Forms</span>
+                <span class="text-[11px] text-muted">Inputs, Switch, Radio</span>
+            </a>
+            <a href="docs/popover" class="p-4 rounded-xl border border-border bg-surface-secondary/40 hover:bg-surface-secondary text-foreground hover:border-accent/40 transition-all">
+                <span class="font-bold text-xs block mb-1">Overlays</span>
+                <span class="text-[11px] text-muted">Popover, Modal, Drawer</span>
+            </a>
+            <a href="docs/table" class="p-4 rounded-xl border border-border bg-surface-secondary/40 hover:bg-surface-secondary text-foreground hover:border-accent/40 transition-all">
+                <span class="font-bold text-xs block mb-1">Tablas &bull; Data</span>
+                <span class="text-[11px] text-muted">DataGrid, Kanban, Map</span>
+            </a>
+            <a href="docs/badge" class="p-4 rounded-xl border border-border bg-surface-secondary/40 hover:bg-surface-secondary text-foreground hover:border-accent/40 transition-all">
+                <span class="font-bold text-xs block mb-1">Feedback</span>
+                <span class="text-[11px] text-muted">Badge, Toast, Alertas</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+@code {
+    private const string _programCode = @"using BlazorSugar.Extensions;
+
+builder.Services.AddBlazorSugar();";
+
+    private const string _appCode = @"<head>
+    <link rel=" + "\"stylesheet\" href=\"_content/BlazorSugar/blazorsugar.css\" />\n" +
+@"    <script type=""module"" src=""_content/BlazorSugar/blazorsugar.js""></script>
+    <HeadOutlet @rendermode=""InteractiveServer"" />
+</head>";
+
+    private const string _importsCode = @"@using BlazorSugar.Common
+@using BlazorSugar.Components.Buttons
+@using BlazorSugar.Components.Layout
+@using BlazorSugar.Components.Feedback
+@using BlazorSugar.Components.Forms
+@using BlazorSugar.Components.Overlays
+@using BlazorSugar.Components.Collections
+@using BlazorSugar.Components.Data
+@using BlazorSugar.Components.Charts
+@using BlazorSugar.Components.Navigation
+@using BlazorSugar.Services";
+}
