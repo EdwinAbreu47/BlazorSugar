@@ -176,7 +176,8 @@
                     <span>Button &amp; ButtonGroup</span>
                 </NavLink>
                 <NavLink href="docs/input" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
-                    <span>Input, Switch &amp; Checkbox</span>
+                    <span>Input, Search &amp; Password</span>
+                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-accent/20 text-accent">Nuevo</span>
                 </NavLink>
                 <NavLink href="docs/forms-advanced" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-secondary/50 transition-colors" ActiveClass="text-accent font-semibold bg-accent/10">
                     <span>Slider, Stepper, OTP &amp; Editor</span>
@@ -362,7 +363,9 @@
         new("btn", "Button & ButtonGroup", "Forms", "⌘B"),
         new("llms", "llms.txt (Contexto para Modelos de IA)", "Getting Started", "⌘L"),
         new("pop", "Popover (Superposición Flotante con Flecha)", "Navigation", "⌘O"),
-        new("rad", "Radio & CheckBox (Selección y Cards)", "Forms", "⌘X")
+        new("rad", "Radio & CheckBox (Selección y Cards)", "Forms", "⌘X"),
+        new("pwd", "Password Input (Fuerza & Visibilidad)", "Forms", "⌘P"),
+        new("srch", "SearchBar (Debounce & Limpiar)", "Forms", "⌘S")
     };
 
     private void NavigateToSearchResult(SugarCommandItem item)
@@ -370,6 +373,7 @@
         _showCommand = false;
         var route = item.Id switch
         {
+            "pwd" or "srch" => "docs/input",
             "pop" => "docs/popover",
             "rad" => "docs/radio-checkbox",
             "llms" => "docs/llms",

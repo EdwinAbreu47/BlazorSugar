@@ -625,5 +625,60 @@ public class ComponentTests : BunitContext
         Assert.Contains("d=\"M20 12H4\"", cut.Markup);
     }
 
+    [Fact]
+    public void SugarPasswordInput_TogglesVisibilityAndCalculatesStrength()
+    {
+        var password = "SugarSecure!2026";
+        var cut = Render<SugarPasswordInput>(parameters => parameters
+            .Add(p => p.Value, password)
+            .Add(p => p.ValueExpression, () => password)
+            .Add(p => p.ShowStrengthMeter, true)
+            .Add(p => p.ShowToggleVisibility, true)
+            .Add(p => p.Label, "Contraseña Maestra")
+        );
+
+        Assert.Contains("Contraseña Maestra", cut.Markup);
+        var input = cut.Find("input");
+        Assert.Equal("password", input.GetAttribute("type"));
+
+        // Toggle visibility button
+        var toggleBtn = cut.Find("button[aria-label='Ver contraseña']");
+        toggleBtn.Click();
+
+        input = cut.Find("input");
+        Assert.Equal("text", input.GetAttribute("type"));
+
+        // Strength meter check (length >= 12, upper, lower, digits, symbols = score 4 = Excelente)
+        Assert.Contains("Excelente", cut.Markup);
+    }
+
+    [Fact]
+    public void SugarSearchBar_RendersShortcutAndClearsText()
+    {
+        var query = "blazor";
+        var cleared = false;
+        var searchReceived = "";
+
+        var cut = Render<SugarSearchBar>(parameters => parameters
+            .Add(p => p.Value, query)
+            .Add(p => p.ValueExpression, () => query)
+            .Add(p => p.ShortcutText, "⌘K")
+            .Add(p => p.ShowClearButton, true)
+            .Add(p => p.OnClear, () => { cleared = true; })
+            .Add(p => p.OnSearch, EventCallback.Factory.Create<string>(this, q => searchReceived = q))
+        );
+
+        Assert.Contains("⌘K", cut.Markup);
+        var input = cut.Find("input");
+        Assert.Equal("blazor", input.GetAttribute("value"));
+
+        // Click clear button
+        var clearBtn = cut.Find("button[aria-label='Limpiar búsqueda']");
+        clearBtn.Click();
+
+        Assert.True(cleared);
+        Assert.Equal(string.Empty, searchReceived);
+    }
+
     public record TestItem(string Name, string Status);
 }

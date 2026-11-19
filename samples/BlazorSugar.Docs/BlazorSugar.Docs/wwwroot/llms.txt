@@ -106,6 +106,8 @@ builder.Services.AddBlazorSugar();
 - `SugarButtonGroup`: Segmented or grouped button bar.
 - `SugarCloseButton`: Accessible dismiss cross button.
 - `SugarInput`: Text input with floating/fixed labels, helper text, clear button, and validation states.
+- `SugarPasswordInput`: Secure password input with eye visibility toggle button, 4-tier strength calculation meter (`ShowStrengthMeter="true"`), and automatic CapsLock warning detection (`ShowCapsLockWarning="true"`).
+- `SugarSearchBar`: Real-time search bar with built-in magnifying glass, configurable debounce (`DebounceMs="300"`), keyboard shortcut badge (`ShortcutText="⌘K"`), loading spinner (`IsLoading="true"`), and instant clear button (`OnClear`).
 - `SugarTextArea`: Auto-expanding multi-line text input.
 - `SugarSwitch`: Accessible toggle switch with perfectly centered thumb, label, and description.
 - `SugarCheckbox`: Custom checkbox with check/indeterminate SVG indicators, full circular radius, and card mode (`IsCard="true"`).
