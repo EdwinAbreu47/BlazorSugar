@@ -23,7 +23,7 @@
 ## 🚀 Instalación
 
 ```bash
-dotnet add package BlazorSugar --version 0.1.0-preview
+dotnet add package BlazorSugar --version 1.0.0
 ```
 
 ### 1. Registra los servicios en `Program.cs`

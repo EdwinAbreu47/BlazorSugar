@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <PackageId>BlazorSugar</PackageId>
-    <Version>0.1.0-preview</Version>
+    <Version>1.0.0</Version>
     <Authors>Edwin Abreu &amp; BlazorSugar Contributors</Authors>
     <Company>BlazorSugar</Company>
     <Product>BlazorSugar Component Library</Product>
@@ -30,7 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.10" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
   </ItemGroup>
 
   <!-- Recompile Tailwind CSS on build if node/npm is available -->
