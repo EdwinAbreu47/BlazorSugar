@@ -1,0 +1,88 @@
+@page "/docs/carousel"
+
+<PageTitle>SugarCarousel - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Data &amp; Media Presentation
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Carousel
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Carrusel interactivo de diapositivas (<code>SugarCarousel</code>) con navegación por puntos, flechas anteriores/siguientes, tira inferior de miniaturas (<code>ShowThumbnails</code>), métricas destacadas y efectos de iluminación ambiental.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+                <p class="text-xs text-muted">Navega entre diapositivas mediante las flechas, puntos indicadores o tarjetas de miniatura.</p>
+            </div>
+            <SugarSwitch @bind-Value="_showThumbnails" Label="Mostrar Tira de Miniaturas" />
+        </div>
+
+        <SugarCarousel Slides="@_slides"
+                       ShowThumbnails="@_showThumbnails"
+                       @bind-ActiveIndex="_activeIndex" />
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private bool _showThumbnails = true;
+    private int _activeIndex = 0;
+
+    private List<SugarCarousel.CarouselSlide> _slides = new()
+    {
+        new(
+            "Arquitectura Nativa para .NET 10 Blazor",
+            "Componentes compilados sin dependencias externas pesadas de JavaScript, optimizados para InteractiveServer e InteractiveWebAssembly.",
+            "Arquitectura",
+            "⚡",
+            "0.4 ms",
+            "Tiempo medio de renderizado"),
+        new(
+            "Sistema de Diseño en Espacio OKLCH",
+            "Contraste perceptual uniforme que adapta automáticamente superficies, bordes y acentos tanto en modo claro como en modo oscuro.",
+            "Diseño",
+            "🎨",
+            "100%",
+            "Accesibilidad WCAG AAA"),
+        new(
+            "Suite Completa de 65+ Componentes",
+            "Desde tablas componibles, DataGrids, gráficos estadísticos SVG y mapas de telemetría hasta primitivas para agentes de Inteligencia Artificial.",
+            "Catálogo",
+            "🚀",
+            "65+",
+            "Componentes listos para producción"),
+        new(
+            "Integración Instantánea con Tailwind CSS v4",
+            "Aprovecha el nuevo motor CSS-first con directivas @theme y variables dinámicas sin configuración manual compleja.",
+            "Tailwind v4",
+            "✨",
+            "Zero-Config",
+            "Empaquetado en NuGet")
+    };
+
+    private const string _codeExample = @"<SugarCarousel Slides=""@slides""
+               ShowThumbnails=""true""
+               @bind-ActiveIndex=""@currentSlide"" />
+
+@code {
+    private int currentSlide = 0;
+    private List<SugarCarousel.CarouselSlide> slides = new()
+    {
+        new(""Título de Diapositiva"", ""Descripción detallada"", ""Badge"", ""🚀"", ""99.9%"", ""Uptime"")
+    };
+}";
+}

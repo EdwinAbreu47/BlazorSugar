@@ -1,0 +1,168 @@
+@page "/docs/button"
+
+<PageTitle>SugarButton - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Forms &amp; Actions
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Button
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Botón accesible con variantes semánticas OKLCH, estados de carga nativos, micro-escalado interactivo y soporte de grupos.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+        <p class="text-xs text-muted">Haz clic en los botones para interactuar y observar el contador y estado reactivo en tiempo real.</p>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/60 backdrop-blur-md shadow-surface space-y-6">
+            <!-- Counter feedback -->
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-surface-secondary/60 border border-border">
+                <span class="text-xs text-muted">Clics totales registrados:</span>
+                <span class="text-sm font-bold text-accent font-mono">@_clickCount</span>
+                <button type="button" @onclick="() => _clickCount = 0" class="ml-auto text-xs text-muted hover:text-foreground underline cursor-pointer">
+                    Reiniciar
+                </button>
+            </div>
+
+            <!-- Variants Demo -->
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">Variantes Semánticas</span>
+                <div class="flex flex-wrap items-center gap-3">
+                    <SugarButton Variant="SugarVariant.Primary" OnClick="Increment">Primary Action</SugarButton>
+                    <SugarButton Variant="SugarVariant.Secondary" OnClick="Increment">Secondary</SugarButton>
+                    <SugarButton Variant="SugarVariant.Tertiary" OnClick="Increment">Tertiary</SugarButton>
+                    <SugarButton Variant="SugarVariant.Outline" OnClick="Increment">Outline</SugarButton>
+                    <SugarButton Variant="SugarVariant.Ghost" OnClick="Increment">Ghost</SugarButton>
+                    <SugarButton Variant="SugarVariant.Danger" OnClick="Increment">Danger Destructive</SugarButton>
+                    <SugarButton Variant="SugarVariant.DangerSoft" OnClick="Increment">Danger Soft</SugarButton>
+                </div>
+            </div>
+
+            <!-- Sizes & States -->
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">Tamaños y Estados Dinámicos</span>
+                <div class="flex flex-wrap items-center gap-3">
+                    <SugarButton Size="SugarSize.Sm" OnClick="Increment">Small</SugarButton>
+                    <SugarButton Size="SugarSize.Md" OnClick="Increment">Medium</SugarButton>
+                    <SugarButton Size="SugarSize.Lg" OnClick="Increment">Large</SugarButton>
+                    <SugarButton Loading="@_isLoading" OnClick="ToggleLoading">
+                        @(_isLoading ? "Procesando..." : "Alternar Carga")
+                    </SugarButton>
+                    <SugarButton Disabled="true">Deshabilitado</SugarButton>
+                </div>
+            </div>
+
+            <!-- Button Group -->
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">SugarButtonGroup Segmentado</span>
+                <SugarButtonGroup>
+                    <SugarButton Variant="@(_activeSegment == "day" ? SugarVariant.Primary : SugarVariant.Secondary)"
+                                 OnClick='() => _activeSegment = "day"'>
+                        Día
+                    </SugarButton>
+                    <SugarButton Variant="@(_activeSegment == "week" ? SugarVariant.Primary : SugarVariant.Secondary)"
+                                 OnClick='() => _activeSegment = "week"'>
+                        Semana
+                    </SugarButton>
+                    <SugarButton Variant="@(_activeSegment == "month" ? SugarVariant.Primary : SugarVariant.Secondary)"
+                                 OnClick='() => _activeSegment = "month"'>
+                        Mes
+                    </SugarButton>
+                </SugarButtonGroup>
+                <span class="text-xs text-muted block mt-2">Segmento activo: <strong class="text-foreground">@_activeSegment</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+
+    <!-- API Parameters -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Propiedades y Parámetros (API)</h3>
+        <div class="overflow-x-auto rounded-xl border border-border/80">
+            <table class="w-full text-xs text-left">
+                <thead class="bg-surface-secondary/70 text-muted uppercase text-[10px] tracking-wider border-b border-border">
+                    <tr>
+                        <th class="p-3">Parámetro</th>
+                        <th class="p-3">Tipo</th>
+                        <th class="p-3">Por Defecto</th>
+                        <th class="p-3">Descripción</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border/60 bg-surface/50 font-mono">
+                    <tr>
+                        <td class="p-3 text-accent font-semibold">Variant</td>
+                        <td class="p-3 text-muted">SugarVariant</td>
+                        <td class="p-3 text-muted">Primary</td>
+                        <td class="p-3 text-foreground font-sans">Variante visual (Primary, Secondary, Tertiary, Outline, Ghost, Danger, DangerSoft).</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 text-accent font-semibold">Size</td>
+                        <td class="p-3 text-muted">SugarSize</td>
+                        <td class="p-3 text-muted">Md</td>
+                        <td class="p-3 text-foreground font-sans">Escala del botón (Xs, Sm, Md, Lg, Xl).</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 text-accent font-semibold">Loading</td>
+                        <td class="p-3 text-muted">bool</td>
+                        <td class="p-3 text-muted">false</td>
+                        <td class="p-3 text-foreground font-sans">Muestra el spinner SVG integrado y deshabilita clics.</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 text-accent font-semibold">Disabled</td>
+                        <td class="p-3 text-muted">bool</td>
+                        <td class="p-3 text-muted">false</td>
+                        <td class="p-3 text-foreground font-sans">Deshabilita interacciones y aplica opacidad accesible.</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 text-accent font-semibold">OnClick</td>
+                        <td class="p-3 text-muted">EventCallback</td>
+                        <td class="p-3 text-muted">-</td>
+                        <td class="p-3 text-foreground font-sans">Evento asíncrono ejecutado al pulsar el botón.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int _clickCount = 0;
+    private bool _isLoading = false;
+    private string _activeSegment = "week";
+
+    private void Increment() => _clickCount++;
+
+    private async Task ToggleLoading()
+    {
+        _isLoading = true;
+        await Task.Delay(1500);
+        _isLoading = false;
+        _clickCount++;
+    }
+
+    private const string _codeExample = @"<SugarButton Variant=""SugarVariant.Primary"" OnClick=""HandleClick"">
+    Guardar Cambios
+</SugarButton>
+
+<SugarButton Variant=""SugarVariant.Danger"" Loading=""@isSaving"">
+    Eliminar Registro
+</SugarButton>
+
+<SugarButtonGroup>
+    <SugarButton Variant=""SugarVariant.Secondary"">Día</SugarButton>
+    <SugarButton Variant=""SugarVariant.Primary"">Semana</SugarButton>
+    <SugarButton Variant=""SugarVariant.Secondary"">Mes</SugarButton>
+</SugarButtonGroup>";
+}

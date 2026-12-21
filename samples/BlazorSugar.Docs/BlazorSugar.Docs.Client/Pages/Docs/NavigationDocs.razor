@@ -1,0 +1,119 @@
+@page "/docs/navigation"
+
+<PageTitle>Stepper, Segment, Breadcrumbs &amp; Pagination - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Navigation &amp; Wayfinding
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Stepper, Segment, Breadcrumbs &amp; Pagination
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Componentes de orientación y flujo: asistentes multi-paso (<code>SugarStepper</code>), controles segmentados (<code>SugarSegment</code>), rutas jerárquicas (<code>SugarBreadcrumbs</code>) y paginadores (<code>SugarPagination</code>).
+        </p>
+    </div>
+
+    <!-- 1. Multi-Step Wizard (SugarStepper) -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">1. SugarStepper (Asistente Multi-Paso)</h3>
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <SugarStepper @bind-CurrentStep="_step" Steps="@_steps" />
+
+            <div class="p-4 rounded-xl bg-surface-secondary/60 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs text-muted">Paso actual (@(_step + 1) de @_steps.Count):</span>
+                    <h4 class="text-sm font-bold text-foreground">@_steps[_step].Title — @_steps[_step].Subtitle</h4>
+                </div>
+                <div class="flex items-center gap-2">
+                    <SugarButton Size="SugarSize.Xs"
+                                 Variant="SugarVariant.Secondary"
+                                 Disabled="@(_step <= 0)"
+                                 OnClick="() => _step = Math.Max(0, _step - 1)">
+                        Anterior
+                    </SugarButton>
+                    <SugarButton Size="SugarSize.Xs"
+                                 Variant="SugarVariant.Primary"
+                                 Disabled="@(_step >= _steps.Count - 1)"
+                                 OnClick="() => _step = Math.Min(_steps.Count - 1, _step + 1)">
+                        Siguiente Paso
+                    </SugarButton>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Segment, Breadcrumbs & Pagination -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">2. SugarSegment, SugarBreadcrumbs &amp; SugarPagination</h3>
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <!-- Segment -->
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-2.5">Control Segmentado (SugarSegment)</span>
+                <div class="flex flex-wrap items-center gap-4">
+                    <SugarSegment @bind-Value="_activeView" Options="@_segmentOptions" />
+                    <span class="text-xs text-muted">Vista seleccionada: <strong class="text-accent font-mono">@_activeView</strong></span>
+                </div>
+            </div>
+
+            <!-- Breadcrumbs -->
+            <div class="pt-4 border-t border-border/50">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-2.5">Ruta de Navegación (SugarBreadcrumbs)</span>
+                <SugarBreadcrumbs Items="@_breadcrumbs" />
+            </div>
+
+            <!-- Pagination -->
+            <div class="pt-4 border-t border-border/50">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-2.5">Paginación (SugarPagination)</span>
+                <div class="flex flex-wrap items-center gap-4">
+                    <SugarPagination @bind-CurrentPage="_page" TotalPages="7" ShowEdges="true" />
+                    <span class="text-xs text-muted">Página activa: <strong class="text-foreground font-mono">@_page / 7</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private int _step = 1;
+    private string? _activeView = "kanban";
+    private int _page = 3;
+
+    private List<SugarStepper.StepperItem> _steps = new()
+    {
+        new("Cuenta", "Credenciales básicas"),
+        new("Organización", "Configuración de equipo"),
+        new("Facturación", "Método de pago"),
+        new("Lanzamiento", "Verificación final")
+    };
+
+    private List<SugarSegment.SegmentOption> _segmentOptions = new()
+    {
+        new("table", "Vista Tabla"),
+        new("kanban", "Tablero Kanban"),
+        new("agenda", "Calendario")
+    };
+
+    private List<SugarBreadcrumbs.BreadcrumbNode> _breadcrumbs = new()
+    {
+        new("Inicio", ""),
+        new("Documentación", "docs/navigation"),
+        new("Componentes de Navegación")
+    };
+
+    private const string _codeExample = @"<SugarStepper @bind-CurrentStep=""@currentStep"" Steps=""@steps"" />
+
+<SugarSegment @bind-Value=""@viewMode"" Options=""@segmentOptions"" />
+
+<SugarBreadcrumbs Items=""@breadcrumbs"" />
+
+<SugarPagination @bind-CurrentPage=""@page"" TotalPages=""10"" ShowEdges=""true"" />";
+}

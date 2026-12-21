@@ -1,0 +1,122 @@
+@page "/docs/forms-advanced"
+
+<PageTitle>Advanced Forms &amp; Editors - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Forms Pro &amp; Editors
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Slider, Stepper, OTP, DropZone &amp; Rich Text
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Controles avanzados de entrada: deslizadores de rango, contadores numéricos, verificación OTP de 6 dígitos, selector de color hexadecimal, tarjetas de radio, zona de carga de archivos y editor de texto enriquecido.
+        </p>
+    </div>
+
+    <!-- 1. Slider, Number Stepper & Color Picker -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">1. Slider, Number Stepper &amp; Color Picker</h3>
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="space-y-5">
+                <SugarSlider @bind-Value="_volume"
+                             Label="Volumen de Salida"
+                             Unit="%"
+                             Min="0"
+                             Max="100" />
+
+                <SugarSlider @bind-Value="_cpuLimit"
+                             Label="Límite de CPU Asignado"
+                             Unit=" Cores"
+                             Min="1"
+                             Max="32"
+                             Step="1"
+                             Color="SugarColor.Success" />
+            </div>
+
+            <div class="space-y-5">
+                <SugarNumberStepper @bind-Value="_replicas"
+                                    Label="Réplicas del Contenedor (SugarNumberStepper)"
+                                    Min="1"
+                                    Max="20" />
+
+                <SugarColorPicker @bind-Value="_brandColor"
+                                  Label="Color de Marca (SugarColorPicker)" />
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Input OTP & Radio Button Cards -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">2. Input OTP &amp; Radio Button Group</h3>
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/50">
+                <SugarInputOtp @bind-Value="_otpCode"
+                               Length="6"
+                               Label="Código de Verificación de Seguridad (2FA)"
+                               HelperText="Ingresa los 6 dígitos enviados a tu dispositivo" />
+
+                <div class="p-3 rounded-xl bg-surface-secondary/70 border border-border text-xs">
+                    <span class="text-muted block">Código capturado:</span>
+                    <span class="font-mono font-bold text-accent text-sm">@_otpCode</span>
+                </div>
+            </div>
+
+            <SugarRadioButtonGroup @bind-Value="_selectedPlan"
+                                   Label="Selecciona el Plan de Infraestructura (SugarRadioButtonGroup)"
+                                   Options="@_plans" />
+        </div>
+    </div>
+
+    <!-- 3. DropZone & Rich Text Editor -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">3. DropZone &amp; Rich Text Editor</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface">
+                <SugarDropZone Label="Archivos Adjuntos del Proyecto (SugarDropZone)" />
+            </div>
+
+            <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-2">
+                <label class="text-xs font-medium text-foreground block">Notas de Lanzamiento (SugarRichTextEditor)</label>
+                <SugarRichTextEditor @bind-Value="_richContent" Rows="6" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private double _volume = 72;
+    private double _cpuLimit = 8;
+    private int _replicas = 3;
+    private string _brandColor = "#3B82F6";
+    private string _otpCode = "482910";
+    private string? _selectedPlan = "pro";
+    private string _richContent = "## Notas de Versión v0.1.0\n- Soporte completo para **Tailwind CSS v4**.\n- Nuevos componentes interactivos para `.NET 10 Blazor`.";
+
+    private List<SugarRadioButtonGroup.RadioCardOption> _plans = new()
+    {
+        new("starter", "Starter", "Ideal para prototipos personales y proyectos pequeños."),
+        new("pro", "Pro Business", "Escalado automático, soporte 24/7 y analítica avanzada."),
+        new("enterprise", "Enterprise", "Despliegue dedicado, SLA 99.99% y auditoría SOC2.")
+    };
+
+    private const string _codeExample = @"<SugarSlider @bind-Value=""@volume"" Label=""Volumen"" Unit=""%"" />
+
+<SugarNumberStepper @bind-Value=""@replicas"" Label=""Réplicas"" Min=""1"" Max=""20"" />
+
+<SugarInputOtp @bind-Value=""@otpCode"" Length=""6"" Label=""Código 2FA"" />
+
+<SugarColorPicker @bind-Value=""@accentColor"" Label=""Color de Tema"" />
+
+<SugarDropZone Label=""Subir Documentos"" />
+
+<SugarRichTextEditor @bind-Value=""@markdownContent"" />";
+}

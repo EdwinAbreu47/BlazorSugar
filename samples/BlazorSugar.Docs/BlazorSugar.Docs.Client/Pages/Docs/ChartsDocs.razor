@@ -1,0 +1,152 @@
+@page "/docs/charts"
+
+<PageTitle>Charts &amp; Visualizaciones - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Analytics &amp; Data Visualization
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Charts &amp; Visualizaciones Estadísticas
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Suite completa de gráficos estadísticos nativos SVG para Blazor (.NET 10). Ligeros, sin dependencias externas pesadas de JavaScript, con gradientes OKLCH y tooltips interactivos reactivos.
+        </p>
+    </div>
+
+    <!-- 1. Area Chart -->
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-foreground">1. SugarAreaChart (Rendimiento y Tendencias)</h3>
+            <SugarButton Size="SugarSize.Xs" Variant="SugarVariant.Secondary" OnClick="RandomizeSales">
+                Regenerar Datos
+            </SugarButton>
+        </div>
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface">
+            <SugarAreaChart Title="Ingresos Mensuales 2026"
+                            Subtitle="Volumen de ventas brutas expresado en USD"
+                            DataPoints="@_salesData"
+                            Height="200"
+                            ValueFormatter='v => $"${v:N0}"' />
+        </div>
+        <SugarCodeBlock Language="razor" Code="@_areaCodeExample" />
+    </div>
+
+    <!-- 2. Bar Chart -->
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-foreground">2. SugarBarChart (Comparativas por Periodo)</h3>
+        </div>
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface">
+            <SugarBarChart Title="Distribución de Tráfico Semanal"
+                           Subtitle="Visitas únicas por día de la semana"
+                           DataPoints="@_trafficData"
+                           Height="190"
+                           ValueFormatter='v => $"{v:N0} visitas"' />
+        </div>
+        <SugarCodeBlock Language="razor" Code="@_barCodeExample" />
+    </div>
+
+    <!-- 3. Donut & Pie Chart -->
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-foreground">3. SugarPieChart / Donut (Participación de Mercado)</h3>
+            <div class="flex items-center gap-2">
+                <SugarSwitch @bind-Value="_isDonut" Label="Modo Donut" />
+            </div>
+        </div>
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface flex flex-col items-center sm:items-stretch">
+            <SugarPieChart Title="Fuentes de Tráfico"
+                           Subtitle="Desglose porcentual por canal de adquisición"
+                           DataPoints="@_channelData"
+                           Donut="@_isDonut"
+                           Size="170" />
+        </div>
+        <SugarCodeBlock Language="razor" Code="@_pieCodeExample" />
+    </div>
+
+    <!-- 4. Multi-Series Line Chart -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">4. SugarLineChart (Multi-serie con Leyenda Interactiva)</h3>
+        <p class="text-xs text-muted">Haz clic en los nombres de las series en la leyenda superior derecha para ocultar o mostrar cada serie dinámicamente.</p>
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface">
+            <SugarLineChart Title="Comparativa Anual"
+                            Subtitle="Año 2025 vs Año 2026 proyectado"
+                            Categories="@_months"
+                            Series="@_multiSeries"
+                            Height="210"
+                            ValueFormatter='v => $"${v:N0}k"' />
+        </div>
+        <SugarCodeBlock Language="razor" Code="@_lineCodeExample" />
+    </div>
+</div>
+
+@code {
+    private bool _isDonut = true;
+
+    private List<ChartDataPoint> _salesData = new()
+    {
+        new("Ene", 12400),
+        new("Feb", 16800),
+        new("Mar", 14500),
+        new("Abr", 22100),
+        new("May", 19800),
+        new("Jun", 28441),
+        new("Jul", 31200),
+        new("Ago", 29500)
+    };
+
+    private List<ChartDataPoint> _trafficData = new()
+    {
+        new("Lun", 3400),
+        new("Mar", 4800),
+        new("Mié", 5200),
+        new("Jue", 4900),
+        new("Vie", 6100),
+        new("Sáb", 2900),
+        new("Dom", 2100)
+    };
+
+    private List<ChartDataPoint> _channelData = new()
+    {
+        new("Orgánico", 4500),
+        new("Directo", 2800),
+        new("Social", 1900),
+        new("Referidos", 1200),
+        new("Campañas", 800)
+    };
+
+    private List<string> _months = new() { "Q1", "Q2", "Q3", "Q4" };
+    private List<ChartSeries> _multiSeries = new()
+    {
+        new("2025 Real", new double[] { 140, 185, 210, 245 }, "bg-emerald-500"),
+        new("2026 Meta", new double[] { 160, 220, 280, 340 }, "bg-accent")
+    };
+
+    private void RandomizeSales()
+    {
+        var rand = new Random();
+        _salesData = _salesData.Select(p => new ChartDataPoint(p.Label, rand.Next(10000, 35000))).ToList();
+    }
+
+    private const string _areaCodeExample = @"<SugarAreaChart Title=""Ingresos Mensuales""
+                DataPoints=""@salesData""
+                Height=""200""
+                ValueFormatter='v => $""${v:N0}""' />";
+
+    private const string _barCodeExample = @"<SugarBarChart Title=""Tráfico Semanal""
+               DataPoints=""@trafficData""
+               Height=""190"" />";
+
+    private const string _pieCodeExample = @"<SugarPieChart Title=""Fuentes de Tráfico""
+               DataPoints=""@channelData""
+               Donut=""true""
+               Size=""170"" />";
+
+    private const string _lineCodeExample = @"<SugarLineChart Title=""Comparativa Anual""
+                Categories=""@months""
+                Series=""@multiSeries""
+                Height=""210"" />";
+}

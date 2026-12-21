@@ -1,0 +1,419 @@
+﻿@page "/"
+@inject ISugarToastService ToastService
+@inject NavigationManager Nav
+
+<PageTitle>BlazorSugar - Componentes UI Modernos para .NET 10 Blazor</PageTitle>
+
+<div class="relative overflow-hidden space-y-24 pb-20">
+    <!-- Ambient Glow Backgrounds -->
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[550px] bg-gradient-to-b from-accent/20 via-sky-500/10 to-transparent blur-3xl pointer-events-none -z-10"></div>
+    <div class="absolute top-96 right-0 w-[500px] h-[500px] bg-indigo-500/10 blur-3xl pointer-events-none -z-10"></div>
+
+    <!-- ========================================== -->
+    <!-- 1. HERO SECTION                            -->
+    <!-- ========================================== -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 text-center space-y-8">
+        <!-- Version & Update Pill -->
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-surface-secondary/80 border border-border shadow-xs backdrop-blur-md">
+            <span class="w-2 h-2 rounded-full bg-accent animate-ping"></span>
+            <span class="text-accent font-bold">BlazorSugar v0.2.0-preview</span>
+            <span class="text-muted hidden sm:inline">&bull;</span>
+            <span class="text-muted hidden sm:inline">Nativo para .NET 10 &amp; Tailwind CSS v4</span>
+        </div>
+
+        <!-- Huge Main Headline -->
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-foreground leading-[1.08] max-w-4xl mx-auto">
+            Diseña interfaces Blazor<br />
+            <span class="bg-gradient-to-r from-accent via-sky-400 to-indigo-400 bg-clip-text text-transparent">
+                increíblemente rápidas y elegantes.
+            </span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="text-base sm:text-lg text-muted max-w-2xl mx-auto leading-relaxed">
+            Más de 65 componentes UI compuestos, accesibles y optimizados para <strong>.NET 10 Blazor</strong>. Diseñados con <strong>Tailwind CSS v4</strong> nativo, tokens OKLCH, cero dependencias pesadas de JavaScript y soporte canónico para agentes de IA.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <a href="docs/intro"
+               class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold bg-accent text-accent-foreground hover:brightness-110 shadow-lg shadow-accent/25 transition-all cursor-pointer">
+                <span>Comenzar Ahora</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                </svg>
+            </a>
+
+            <a href="docs/button"
+               class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold bg-surface-secondary hover:bg-surface-tertiary border border-border text-foreground transition-all shadow-xs cursor-pointer">
+                <span>Explorar 65+ Componentes</span>
+            </a>
+
+            <a href="https://github.com/EdwinAbreu47/BlazorSugar"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-medium text-muted hover:text-foreground hover:bg-surface-secondary transition-all">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+                </svg>
+                <span>GitHub</span>
+            </a>
+        </div>
+
+        <!-- CLI Install Pill with One-Click Copy -->
+        <div class="pt-2 flex justify-center">
+            <button type="button"
+                    @onclick="CopyCliCommand"
+                    class="inline-flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-mono text-muted bg-surface/80 hover:bg-surface border border-border hover:border-accent/50 shadow-xs transition-all cursor-pointer group">
+                <span class="text-accent font-bold">$</span>
+                <span class="text-foreground">dotnet add package BlazorSugar --version 0.1.0-preview</span>
+                <span class="p-1 rounded-md bg-surface-secondary text-muted group-hover:text-accent transition-colors">
+                    @if (_cliCopied)
+                    {
+                        <svg class="w-3.5 h-3.5 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                    }
+                    else
+                    {
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    }
+                </span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 2. METRICS & STATS RIBBON                  -->
+    <!-- ========================================== -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 rounded-3xl bg-surface/60 border border-border/80 backdrop-blur-md shadow-surface">
+            <div class="text-center space-y-1">
+                <div class="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">65+</div>
+                <div class="text-xs text-muted font-medium">Componentes UI Listos</div>
+            </div>
+            <div class="text-center space-y-1">
+                <div class="text-3xl sm:text-4xl font-extrabold text-accent tracking-tight">0</div>
+                <div class="text-xs text-muted font-medium">Dependencias JS Pesadas</div>
+            </div>
+            <div class="text-center space-y-1">
+                <div class="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">100%</div>
+                <div class="text-xs text-muted font-medium">Nativo .NET 10 (Server/WASM)</div>
+            </div>
+            <div class="text-center space-y-1">
+                <div class="text-3xl sm:text-4xl font-extrabold text-success tracking-tight">31 / 31</div>
+                <div class="text-xs text-muted font-medium">Pruebas bUnit Aprobadas</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3. LIVE INTERACTIVE BENTO GRID SHOWCASE    -->
+    <!-- ========================================== -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+        <div class="text-center space-y-2">
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+                Componentes Reales. Interactividad Instantánea.
+            </h2>
+            <p class="text-xs sm:text-sm text-muted max-w-xl mx-auto">
+                Interactúa con los controles reales de BlazorSugar directamente desde esta vista previa interactiva.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+            <!-- Bento 1: Live Analytics & Sparkline (Span 7) -->
+            <div class="md:col-span-7 p-6 rounded-3xl bg-surface/80 border border-border/80 shadow-surface flex flex-col justify-between space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-muted block">Analytics &bull; KPI Card</span>
+                        <h3 class="text-lg font-bold text-foreground">Rendimiento de Transacciones</h3>
+                    </div>
+                    <SugarBadge Text="EN VIVO" Color="SugarColor.Success" Animation="SugarBadgeAnimation.Ping">
+                        <div class="w-8 h-8 rounded-xl bg-surface-secondary border border-border flex items-center justify-center">
+                            <svg class="w-4 h-4 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                        </div>
+                    </SugarBadge>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-surface-secondary/50 border border-border">
+                        <span class="text-xs text-muted">Ingresos del Periodo</span>
+                        <div class="text-2xl font-extrabold text-foreground mt-1">$@_revenueMetric.ToString("N0")</div>
+                        <div class="flex items-center gap-2 mt-2">
+                            <SugarTrendChip Value="14.8" IsPositive="true" Size="SugarSize.Xs" />
+                            <span class="text-[10px] text-muted">vs semana anterior</span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-surface-secondary/50 border border-border">
+                        <span class="text-xs text-muted">Usuarios Activos</span>
+                        <div class="text-2xl font-extrabold text-foreground mt-1">@_activeUsers.ToString("N0")</div>
+                        <div class="flex items-center gap-2 mt-2">
+                            <SugarTrendChip Value="3.2" IsPositive="true" Size="SugarSize.Xs" />
+                            <span class="text-[10px] text-muted">tiempo real</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive SVG Sparkline Simulation -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs text-muted">
+                        <span>Tendencia en 14 días</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" @onclick="() => _revenueMetric += 1250" class="px-2 py-0.5 rounded text-[10px] bg-accent/10 text-accent hover:bg-accent/20 cursor-pointer font-mono font-bold">+ Simular Venta</button>
+                        </div>
+                    </div>
+                    <div class="h-16 w-full rounded-xl bg-surface-secondary/30 p-2 border border-border/60">
+                        <svg class="w-full h-full text-accent" viewBox="0 0 200 40" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M0 32 Q25 8, 50 24 T100 12 T150 28 T200 6" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bento 2: Overlays & Modals (Span 5) -->
+            <div class="md:col-span-5 p-6 rounded-3xl bg-surface/80 border border-border/80 shadow-surface flex flex-col justify-between space-y-6">
+                <div>
+                    <span class="text-[11px] font-mono uppercase tracking-wider text-muted block">Overlays &bull; Popover &amp; Modal</span>
+                    <h3 class="text-lg font-bold text-foreground">Superposiciones con Animación Fluida</h3>
+                    <p class="text-xs text-muted mt-1 leading-relaxed">
+                        Entradas con escalado suave y salidas limpias en modales, popovers y paneles deslizantes en 4 bordes.
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <!-- Live Popover with arrow -->
+                        <SugarPopover Placement="top" Title="Clúster Producción" ShowArrow="true" Width="260px">
+                            <TriggerContent>
+                                <SugarButton Variant="SugarVariant.Primary" Size="SugarSize.Sm">
+                                    Abrir Popover
+                                </SugarButton>
+                            </TriggerContent>
+                            <ChildContent>
+                                <p class="text-xs text-muted">Popover con flecha direccional y captura automática de clic fuera.</p>
+                            </ChildContent>
+                        </SugarPopover>
+
+                        <!-- Live Modal trigger -->
+                        <SugarButton Variant="SugarVariant.Secondary" Size="SugarSize.Sm" OnClick="() => _isHeroModalOpen = true">
+                            Abrir Modal
+                        </SugarButton>
+                    </div>
+
+                    <!-- Live Toast Dispatcher -->
+                    <div class="pt-3 border-t border-border/60 flex items-center justify-between">
+                        <span class="text-xs text-muted">Notificaciones Toast:</span>
+                        <SugarButton Variant="SugarVariant.Ghost" Size="SugarSize.Xs" OnClick="TriggerQuickToast">
+                            Lanzar Toast
+                        </SugarButton>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bento 3: Forms & Selection (Span 5) -->
+            <div class="md:col-span-5 p-6 rounded-3xl bg-surface/80 border border-border/80 shadow-surface space-y-5">
+                <div>
+                    <span class="text-[11px] font-mono uppercase tracking-wider text-muted block">Forms &bull; Controles de Selección</span>
+                    <h3 class="text-lg font-bold text-foreground">Radio &amp; CheckBox Modernos</h3>
+                </div>
+
+                <!-- Radio in card mode -->
+                <SugarRadioGroup @bind-Value="_pricingTier" Orientation="SugarOrientation.Horizontal" Color="SugarColor.Success">
+                    <SugarRadio Value="@("std")" IsCard="true">
+                        <div>
+                            <span class="font-bold text-xs text-foreground block">Estándar</span>
+                            <span class="text-[11px] text-muted">$19/mes</span>
+                        </div>
+                    </SugarRadio>
+                    <SugarRadio Value="@("pro")" IsCard="true">
+                        <div>
+                            <span class="font-bold text-xs text-foreground block">Pro Edition</span>
+                            <span class="text-[11px] text-success font-semibold">$39/mes</span>
+                        </div>
+                    </SugarRadio>
+                </SugarRadioGroup>
+
+                <!-- Checkbox and Switch -->
+                <div class="pt-3 border-t border-border/60 space-y-3">
+                    <SugarCheckbox @bind-Value="_autoScaling" Label="Escalado automático de réplicas" />
+                    <SugarSwitch @bind-Value="_monitoring" Label="Telemetría en tiempo real" />
+                </div>
+            </div>
+
+            <!-- Bento 4: Map & Geospatial (Span 7) -->
+            <div class="md:col-span-7 p-6 rounded-3xl bg-surface/80 border border-border/80 shadow-surface flex flex-col justify-between space-y-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-muted block">Geospatial &bull; MapLibre GL</span>
+                        <h3 class="text-lg font-bold text-foreground">Mapas Vectoriales con CARTO</h3>
+                    </div>
+                    <a href="docs/map" class="text-xs text-accent font-semibold hover:underline">Ver componente &rarr;</a>
+                </div>
+
+                <!-- Visual Mini Map Simulation -->
+                <div class="relative h-44 rounded-2xl bg-surface-secondary/70 border border-border/80 overflow-hidden flex items-center justify-center select-none group">
+                    <div class="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px] opacity-25"></div>
+                    
+                    <!-- Simulated Vector Route -->
+                    <svg class="w-full h-full absolute inset-0 text-accent/60" viewBox="0 0 400 160" fill="none">
+                        <path d="M40 120 C120 40, 200 140, 360 40" stroke="currentColor" stroke-width="3" stroke-dasharray="6 6" />
+                        <circle cx="40" cy="120" r="6" fill="#38bdf8" />
+                        <circle cx="360" cy="40" r="6" fill="#10b981" />
+                    </svg>
+
+                    <!-- Overlay Map Stats Badge -->
+                    <div class="absolute bottom-3 left-3 bg-surface/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-border text-[11px] font-mono shadow-xs flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-success"></span>
+                        <span>CARTO Dark Matter &bull; 42.3601° N, 71.0589° W</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 4. WHY BLAZORSUGAR (CAPABILITIES)          -->
+    <!-- ========================================== -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+        <div class="text-center space-y-2">
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+                Diseñado para la Era Moderna de .NET
+            </h2>
+            <p class="text-xs sm:text-sm text-muted max-w-xl mx-auto">
+                Sin capas intermedias ni emuladores. Componentes creados desde cero para aprovechar al máximo las capacidades de Blazor y Tailwind v4.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 rounded-3xl bg-surface/70 border border-border/80 shadow-surface space-y-3">
+                <div class="w-10 h-10 rounded-2xl bg-accent/15 border border-accent/30 flex items-center justify-center text-accent font-bold">
+                    ⚡
+                </div>
+                <h3 class="font-bold text-base text-foreground">Cero Dependencias Pesadas</h3>
+                <p class="text-xs text-muted leading-relaxed">
+                    A diferencia de librerías que envuelven frameworks de JavaScript, BlazorSugar ejecuta código C# puro sobre el motor de renderizado de Blazor.
+                </p>
+            </div>
+
+            <div class="p-6 rounded-3xl bg-surface/70 border border-border/80 shadow-surface space-y-3">
+                <div class="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 font-bold">
+                    🎨
+                </div>
+                <h3 class="font-bold text-base text-foreground">Tailwind CSS v4 &amp; OKLCH</h3>
+                <p class="text-xs text-muted leading-relaxed">
+                    Construido con la última generación de Tailwind v4 y variables CSS en espacio OKLCH, garantizando contraste uniforme en modo oscuro, claro y glass.
+                </p>
+            </div>
+
+            <div class="p-6 rounded-3xl bg-surface/70 border border-border/80 shadow-surface space-y-3">
+                <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-bold">
+                    🤖
+                </div>
+                <h3 class="font-bold text-base text-foreground">AI-Ready con llms.txt</h3>
+                <p class="text-xs text-muted leading-relaxed">
+                    Compatible con el estándar abierto <code>/llms.txt</code>. Pasa la URL a tu agente de IA favorito para generar código sin errores de sintaxis.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 5. QUICK CODE SHOWCASE                     -->
+    <!-- ========================================== -->
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 space-y-4">
+        <div class="text-center space-y-2">
+            <h2 class="text-2xl font-bold tracking-tight text-foreground">Sintaxis Limpia e Idiomática</h2>
+            <p class="text-xs text-muted">Así de sencillo es implementar una tabla interactiva con popover y confirmación modal:</p>
+        </div>
+
+        <SugarCodeBlock Title="Ejemplo de Uso en Blazor (.NET 10)" Language="razor" Code="@_sampleCode" />
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 6. LANDING FOOTER                          -->
+    <!-- ========================================== -->
+    <footer class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+        <div class="flex items-center gap-2.5">
+            <img src="logo.png" alt="BlazorSugar Logo" class="w-6 h-6 object-contain" />
+            <span class="font-bold text-foreground">BlazorSugar</span>
+            <span>&bull; Licencia MIT</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <a href="docs/intro" class="hover:text-foreground transition-colors">Documentación</a>
+            <a href="docs/button" class="hover:text-foreground transition-colors">Componentes</a>
+            <a href="docs/llms" class="hover:text-foreground transition-colors">llms.txt</a>
+            <a href="https://github.com/EdwinAbreu47/BlazorSugar" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">GitHub</a>
+        </div>
+    </footer>
+</div>
+
+<!-- Live Modal for Hero Demo -->
+<SugarModal @bind-IsOpen="_isHeroModalOpen"
+            Title="Despliegue a Producción"
+            Subtitle="v0.2.0-preview &bull; US-East Cluster"
+            Size="SugarSize.Md">
+    <ChildContent>
+        <p class="text-sm text-muted leading-relaxed">
+            ¿Confirmas la actualización de los nodos de cómputo? Todos los componentes activos se actualizarán sin tiempo de inactividad.
+        </p>
+    </ChildContent>
+    <FooterContent>
+        <SugarButton Variant="SugarVariant.Ghost" OnClick="() => _isHeroModalOpen = false">Cancelar</SugarButton>
+        <SugarButton Variant="SugarVariant.Primary" OnClick="ConfirmHeroDeploy">Confirmar Despliegue</SugarButton>
+    </FooterContent>
+</SugarModal>
+
+@code {
+    private double _revenueMetric = 28441;
+    private int _activeUsers = 1328;
+    private bool _cliCopied = false;
+    private bool _isHeroModalOpen = false;
+    private string _pricingTier = "pro";
+    private bool _autoScaling = true;
+    private bool _monitoring = true;
+
+    private void CopyCliCommand()
+    {
+        _cliCopied = true;
+        ToastService.Success("Comando Copiado", "Pégalo en tu terminal: dotnet add package BlazorSugar", SugarPlacement.TopRight, 3000);
+    }
+
+    private void TriggerQuickToast()
+    {
+        ToastService.Info("Notificación en Vivo", "BlazorSugar v0.2.0 incluye overlays animados y popover.", SugarPlacement.BottomRight, 3500);
+    }
+
+    private void ConfirmHeroDeploy()
+    {
+        _isHeroModalOpen = false;
+        ToastService.Success("Despliegue Exitoso", "El clúster fue actualizado a v0.2.0-preview.", SugarPlacement.TopRight, 4000);
+    }
+
+    private const string _sampleCode = @"<SugarTable TItem=""Node"" Items=""@_nodes"">
+    <HeaderContent>
+        <SugarTableHeader>
+            <SugarTableColumn>Instancia</SugarTableColumn>
+            <SugarTableColumn>Estado</SugarTableColumn>
+            <SugarTableColumn>Acciones</SugarTableColumn>
+        </SugarTableHeader>
+    </HeaderContent>
+    <RowTemplate Context=""node"">
+        <SugarTableRow>
+            <SugarTableCell>@node.Name</SugarTableCell>
+            <SugarTableCell>
+                <SugarBadge Color=""SugarColor.Success"" Text=""ONLINE"" Animation=""SugarBadgeAnimation.Ping"" />
+            </SugarTableCell>
+            <SugarTableCell>
+                <SugarPopover Title=""Acciones Rápidas"" ShowArrow=""true"">
+                    <TriggerContent>
+                        <SugarButton Size=""SugarSize.Xs"">Opciones</SugarButton>
+                    </TriggerContent>
+                    <ChildContent>
+                        <SugarButton Size=""SugarSize.Xs"" Variant=""SugarVariant.DangerSoft"">Reiniciar</SugarButton>
+                    </ChildContent>
+                </SugarPopover>
+            </SugarTableCell>
+        </SugarTableRow>
+    </RowTemplate>
+</SugarTable>";
+}

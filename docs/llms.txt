@@ -1,0 +1,271 @@
+# BlazorSugar
+
+> Modern, native .NET 10 Blazor component library styled with Tailwind CSS v4 and OKLCH color tokens. Designed with compound component patterns, accessible keyboard navigation, zero heavy JavaScript dependencies, and built-in support for both Blazor InteractiveServer and InteractiveWebAssembly.
+
+## Overview
+
+BlazorSugar provides over 65 enterprise-ready UI components for building modern web applications in .NET 10. Every component is designed around composability, strict performance guidelines, WCAG AAA accessible contrast, and smooth CSS-based entrance/exit animations.
+
+- Website & Docs: https://blazorsugar.dev
+- Repository: https://github.com/EdwinAbreu47/BlazorSugar
+- Package: `BlazorSugar` on NuGet
+- License: MIT
+
+## Quick Start & Installation
+
+### 1. Install the NuGet Package
+
+```bash
+dotnet add package BlazorSugar --version 0.1.0-preview
+```
+
+### 2. Register Services in `Program.cs`
+
+```csharp
+using BlazorSugar.Extensions;
+
+builder.Services.AddBlazorSugar();
+```
+
+`AddBlazorSugar()` registers:
+- `ISugarThemeService` (Dark, Light, System, Glass themes)
+- `ISugarToastService` (Global multi-position floating notifications)
+
+### 3. Include Assets in `App.razor`
+
+```html
+<head>
+    <!-- Tailwind CSS v4 & OKLCH Design Tokens -->
+    <link rel="stylesheet" href="_content/BlazorSugar/blazorsugar.css" />
+    <!-- Lightweight native JS runtime -->
+    <script type="module" src="_content/BlazorSugar/blazorsugar.js"></script>
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+<body class="bg-background text-foreground antialiased">
+    <Routes @rendermode="InteractiveServer" />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+```
+
+### 4. Import Namespaces in `_Imports.razor`
+
+```razor
+@using BlazorSugar.Common
+@using BlazorSugar.Components.Buttons
+@using BlazorSugar.Components.Layout
+@using BlazorSugar.Components.Feedback
+@using BlazorSugar.Components.Forms
+@using BlazorSugar.Components.Overlays
+@using BlazorSugar.Components.Collections
+@using BlazorSugar.Components.DateTime
+@using BlazorSugar.Components.Data
+@using BlazorSugar.Components.Charts
+@using BlazorSugar.Components.Navigation
+@using BlazorSugar.Services
+@using BlazorSugar.Extensions
+```
+
+### 5. Add Toast Container in `MainLayout.razor`
+
+```razor
+@inherits LayoutComponentBase
+
+<div class="min-h-screen bg-background text-foreground">
+    @Body
+    <SugarToastContainer />
+</div>
+```
+
+---
+
+## Core Component Catalog
+
+### 1. Feedback & Indicators
+- `SugarBadge`: Relative overlay indicator supporting 4 corner placements (`top-right`, `top-left`, `bottom-right`, `bottom-left`), animations (`Ping`, `Pulse`, `Bounce`, `None`), dot mode, and semantic colors.
+- `SugarAlert`: Dismissible notice banners with smooth entry and exit animations (`sugar-alert-enter`, `sugar-alert-exit`), `@bind-IsOpen`, and semantic themes (`Success`, `Warning`, `Danger`, `Accent`).
+- `SugarToastContainer`: Global floating notification container displaying toasts from `ISugarToastService` at 6 screen positions: `TopRight`, `TopLeft`, `TopCenter`, `BottomRight`, `BottomLeft`, `BottomCenter`.
+- `SugarSpinner`: High-performance SVG spinners with size variants.
+- `SugarSkeleton`: Shimmer pulse loading placeholders.
+- `SugarProgressBar`: Reactive progress bars with label and percentage.
+- `SugarProgressCircle`: SVG circular progress rings with dash-array animation.
+- `SugarRating`: Interactive 5-star rating control with half-star precision.
+- `SugarTrendChip`: Delta badge showing positive/negative percentage changes.
+- `SugarEmojiReaction`: Interactive emoji reaction buttons with counters.
+- `SugarNumberValue`: Formatted KPI metric displays with currency/units.
+- `SugarPressableFeedback`: Tactile scale and ripple feedback wrapper.
+
+### 2. Overlays & Dialogs
+- `SugarPopover`: Floating overlay anchored to trigger with 8 placements (`top`, `bottom`, `left`, `right`, `top-start`, `top-end`, `bottom-start`, `bottom-end`), directional arrow pointer (`ShowArrow="true"`), click/hover triggers, backdrops (`transparent`, `blur`, `opaque`), header/footer slots, and escape key dismiss.
+- `SugarModal`: Centered modal dialog with animated backdrop fade (`sugar-backdrop-enter/exit`) and modal scale (`sugar-modal-enter/exit`), `Size` (`Sm`, `Md`, `Lg`, `Xl`), `IsDismissable`, `HeaderContent`, `ChildContent`, `FooterContent`.
+- `SugarDrawer`: Off-canvas sliding panel with bidirectional animations in 4 edge positions: `right`, `left`, `bottom`, `top`.
+- `SugarCommand`: Spotlight ⌘K command palette with real-time fuzzy filtering, category grouping, arrow key navigation, shortcut badges, and execution callbacks.
+- `SugarDropdown`: Floating popover menu with trigger slots and items.
+
+### 3. Forms & Inputs
+- `SugarButton`: Core action button with variants (`Primary`, `Secondary`, `Tertiary`, `Outline`, `Ghost`, `Danger`, `DangerSoft`), sizes (`Xs`..`Xl`), loading state, and icons.
+- `SugarButtonGroup`: Segmented or grouped button bar.
+- `SugarCloseButton`: Accessible dismiss cross button.
+- `SugarInput`: Text input with floating/fixed labels, helper text, clear button, and validation states.
+- `SugarPasswordInput`: Secure password input with eye visibility toggle button, 4-tier strength calculation meter (`ShowStrengthMeter="true"`), and automatic CapsLock warning detection (`ShowCapsLockWarning="true"`).
+- `SugarSearchBar`: Real-time search bar with built-in magnifying glass, configurable debounce (`DebounceMs="300"`), keyboard shortcut badge (`ShortcutText="⌘K"`), loading spinner (`IsLoading="true"`), and instant clear button (`OnClear`).
+- `SugarTextArea`: Auto-expanding multi-line text input.
+- `SugarSwitch`: Accessible toggle switch with perfectly centered thumb, label, and description.
+- `SugarCheckbox`: Custom checkbox with check/indeterminate SVG indicators, full circular radius, and card mode (`IsCard="true"`).
+- `SugarCheckboxGroup<TValue>`: Multi-selection checkbox list bound to `List<TValue>`.
+- `SugarRadio<TValue>`: Circular radio button with animated inner dot, custom sizes/colors, and card mode (`IsCard="true"`).
+- `SugarRadioGroup<TValue>`: Radio group container supporting horizontal/vertical orientations and `@bind-Value`.
+- `SugarSlider`: Continuous range slider with value indicator and unit label.
+- `SugarNumberStepper`: Increment/decrement number stepper with clamp limits.
+- `SugarInputOtp`: Multi-segment PIN / OTP input with auto-focus advancing.
+- `SugarColorPicker`: Hex and RGB color picker with palette presets.
+- `SugarRadioButtonGroup`: Grouped single-choice radio options.
+- `SugarDropZone`: File upload dropzone with drag-over effects.
+- `SugarRichTextEditor`: Minimalist rich text editor with markdown formatting toolbar.
+
+### 4. Collections & Data Presentation
+- `SugarTable`: Composable compound table (`SugarTableHeader`, `SugarTableColumn`, `SugarTableBody`, `SugarTableRow`, `SugarTableCell`, `SugarActionBar`).
+- `SugarDataGrid<TItem>`: Enterprise data grid featuring column sorting, fuzzy search filtering, client-side pagination, item selection, and `Virtualize` row support.
+- `SugarKanban`: Multi-column agile board with native HTML5 drag-and-drop reordering and column transfer.
+- `SugarFileTree`: Hierarchical folder/file tree browser with expandable nodes.
+- `SugarCarousel`: Interactive carousel slider with previous/next navigation and indicators.
+- `SugarAgenda`: Daily/weekly calendar schedule viewer with time slots and colored event pills.
+- `SugarAvatar` & `SugarAvatarGroup`: User profile images and initials with stacking rings.
+
+### 5. Geospatial Map
+- `SugarMap`: MapLibre GL vector map integration with CARTO basemaps (`Dark Matter`, `Positron`, `Voyager`), interactive markers, GPS telemetry polyline routes, geofence polygons, and GPU-accelerated heatmaps.
+
+### 6. Navigation & Layout
+- `SugarSidebar`: Collapsible application sidebar with sections and active item indicators.
+- `SugarNavbar`: Top application header with brand slots, navigation items, and action pills.
+- `SugarTabs` & `SugarTab`: Composable tabbed views with underline/pill active indicators.
+- `SugarCard`: Surface container with header, subtitle, body, and footer slots.
+- `SugarAccordion`: Smooth CSS Grid (`0fr` to `1fr`) collapsible panels.
+- `SugarTimeline`: Vertical process timeline with coaxially aligned dot indicators.
+- `SugarResizable`: Split-pane resizable layout with draggable divider handle.
+- `SugarCodeBlock`: Syntax-highlighted code container with one-click copy button.
+- `SugarStepper`: Multi-step workflow indicator.
+- `SugarSegment`: Segmented control pill switcher.
+- `SugarBreadcrumbs`: Hierarchical path navigation.
+- `SugarPagination`: Page switcher with first/last/page jump controls.
+
+### 7. Statistical Charts
+- `SugarAreaChart`: SVG smooth gradient area chart.
+- `SugarBarChart`: SVG vertical/horizontal bar chart.
+- `SugarLineChart`: Multi-series SVG line chart with dot markers.
+- `SugarPieChart`: Donut / pie chart with proportional slices.
+- `SugarSparkline`: Compact inline trend sparkline (line and bar variants).
+- `SugarKpi`: Metric card combining headline figures, trend badges, and sparklines.
+
+### 8. AI Chat Primitives
+- `SugarPromptInput`: AI prompt bar with auto-grow, attachment button, and send action.
+- `SugarChatMessage`: Conversational message bubble with thinking trace and markdown blocks.
+
+---
+
+## Canonical Usage Examples
+
+### 1. Modal with Smooth Open/Close Animation
+
+```razor
+<SugarButton Variant="SugarVariant.Primary" OnClick="() => _isOpen = true">
+    Abrir Confirmación
+</SugarButton>
+
+<SugarModal @bind-IsOpen="_isOpen"
+            Title="Desplegar a Producción"
+            Subtitle="v0.2.0-preview"
+            Size="SugarSize.Md">
+    <ChildContent>
+        <p class="text-sm text-muted">¿Confirmas el despliegue del paquete en el clúster principal?</p>
+    </ChildContent>
+    <FooterContent>
+        <SugarButton Variant="SugarVariant.Ghost" OnClick="() => _isOpen = false">
+            Cancelar
+        </SugarButton>
+        <SugarButton Variant="SugarVariant.Primary" OnClick="Confirm">
+            Confirmar
+        </SugarButton>
+    </FooterContent>
+</SugarModal>
+
+@code {
+    private bool _isOpen = false;
+    private void Confirm() => _isOpen = false;
+}
+```
+
+### 2. Multi-Position Toast Notifications
+
+```razor
+@inject ISugarToastService ToastService
+
+<SugarButton OnClick="ShowToasts">
+    Disparar Notificaciones
+</SugarButton>
+
+@code {
+    private void ShowToasts()
+    {
+        // 6 available placements: TopRight, TopLeft, TopCenter, BottomRight, BottomLeft, BottomCenter
+        ToastService.Success("Operación Exitosa", "Registro actualizado.", SugarPlacement.TopRight);
+        ToastService.Warning("Alerta", "Memoria por encima del 80%.", SugarPlacement.TopLeft);
+        ToastService.Danger("Fallo de red", "Sin conexión al clúster.", SugarPlacement.BottomRight);
+        ToastService.Info("Nueva versión", "BlazorSugar v0.2.0 disponible.", SugarPlacement.BottomCenter);
+    }
+}
+```
+
+### 3. Animated SugarBadge with Radar Ping
+
+```razor
+<!-- Pinging badge over button -->
+<SugarBadge Text="3"
+            Color="SugarColor.Danger"
+            Placement="top-right"
+            Animation="SugarBadgeAnimation.Ping">
+    <SugarButton Variant="SugarVariant.Secondary">
+        Bandeja de Entrada
+    </SugarButton>
+</SugarBadge>
+
+<!-- Pulsing badge over circular avatar -->
+<SugarBadge Text="PRO"
+            Color="SugarColor.Accent"
+            Placement="top-left"
+            Animation="SugarBadgeAnimation.Pulse">
+    <SugarAvatar Name="Edwin Abreu" />
+</SugarBadge>
+```
+
+### 4. Composable SugarTable with Action Bar
+
+```razor
+<SugarTable TItem="ServerNode" Items="@_nodes">
+    <HeaderContent>
+        <SugarTableHeader>
+            <SugarTableColumn>Nodo</SugarTableColumn>
+            <SugarTableColumn>Región</SugarTableColumn>
+            <SugarTableColumn>Estado</SugarTableColumn>
+        </SugarTableHeader>
+    </HeaderContent>
+    <RowTemplate Context="node">
+        <SugarTableRow>
+            <SugarTableCell><span class="font-bold">@node.Name</span></SugarTableCell>
+            <SugarTableCell>@node.Region</SugarTableCell>
+            <SugarTableCell>
+                <SugarBadge Color="@(node.IsOnline ? SugarColor.Success : SugarColor.Danger)"
+                            Text="@(node.IsOnline ? "ONLINE" : "OFFLINE")" />
+            </SugarTableCell>
+        </SugarTableRow>
+    </RowTemplate>
+</SugarTable>
+```
+
+---
+
+## Performance & Design Principles
+
+1. **Pure .NET 10 Primitives**: Minimal memory footprint, no virtual DOM thrashing, and zero heavy external JavaScript frameworks.
+2. **Cascading Values**: When using `CascadingValue`, always pass `IsFixed="true"` if the value does not mutate, avoiding unnecessary child re-renders.
+3. **Tailwind CSS v4 & OKLCH**: All visual design tokens (colors, radii, shadows) are defined with modern CSS custom properties and OKLCH color spaces for perceptual uniformity.
+4. **Accessible Keyboard & ARIA**: Overlays, command palettes, inputs, and drawers implement full ARIA dialog, role, and focus handling.

@@ -1,0 +1,147 @@
+@page "/docs/sidebar"
+
+<PageTitle>SugarSidebar &amp; AppLayout - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Navigation &amp; App Chrome
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Sidebar &amp; AppLayout
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Barra de navegación lateral colapsable a modo riel compacto (<code>Collapsed</code>), con agrupación por secciones (<code>SugarSidebarSection</code>), contadores badge, pie de perfil de usuario y contenedor de aplicación.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+                <p class="text-xs text-muted">Colapsa o expande la barra lateral y selecciona distintas vistas para probar el estado reactivo.</p>
+            </div>
+            <SugarSwitch @bind-Value="_isCollapsed" Label="Modo Riel Compacto (Collapsed)" />
+        </div>
+
+        <!-- Mini App Preview Shell -->
+        <div class="h-[460px] rounded-2xl border border-border/80 bg-surface/60 overflow-hidden shadow-surface flex">
+            <SugarSidebar @bind-Collapsed="_isCollapsed"
+                          @bind-ActiveKey="_activeMenu"
+                          ShowCollapseButton="true">
+                <HeaderContent>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-accent text-accent-foreground font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs">
+                            S
+                        </div>
+                        @if (!_isCollapsed)
+                        {
+                            <div class="flex flex-col truncate">
+                                <span class="text-xs font-extrabold text-foreground tracking-tight">Sugar Cloud</span>
+                                <span class="text-[10px] text-muted">Enterprise Workspace</span>
+                            </div>
+                        }
+                    </div>
+                </HeaderContent>
+
+                <ChildContent>
+                    <SugarSidebarSection Title="Plataforma">
+                        <SugarSidebarItem Key="dashboard" Title="Panel General" Badge="Live">
+                            <Icon>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                            </Icon>
+                        </SugarSidebarItem>
+
+                        <SugarSidebarItem Key="analytics" Title="Analítica Real-Time" Badge="12">
+                            <Icon>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                            </Icon>
+                        </SugarSidebarItem>
+
+                        <SugarSidebarItem Key="deployments" Title="Despliegues">
+                            <Icon>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            </Icon>
+                        </SugarSidebarItem>
+                    </SugarSidebarSection>
+
+                    <SugarSidebarSection Title="Administración">
+                        <SugarSidebarItem Key="team" Title="Equipo &amp; Roles" Badge="6">
+                            <Icon>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            </Icon>
+                        </SugarSidebarItem>
+
+                        <SugarSidebarItem Key="settings" Title="Ajustes de Cuenta">
+                            <Icon>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            </Icon>
+                        </SugarSidebarItem>
+                    </SugarSidebarSection>
+                </ChildContent>
+
+                <FooterContent>
+                    <div class="flex items-center gap-2.5">
+                        <SugarAvatar Initials="EA" Size="SugarSize.Sm" Color="SugarColor.Primary" Status="SugarColor.Success" />
+                        @if (!_isCollapsed)
+                        {
+                            <div class="flex flex-col truncate">
+                                <span class="text-xs font-bold text-foreground truncate">Edwin Abreu</span>
+                                <span class="text-[10px] text-muted truncate">Admin • Plan Pro</span>
+                            </div>
+                        }
+                    </div>
+                </FooterContent>
+            </SugarSidebar>
+
+            <!-- Simulated Workspace Content Area -->
+            <div class="flex-1 p-6 bg-background/50 flex flex-col justify-between overflow-y-auto">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between border-b border-border/60 pb-3">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-accent">Vista Activa</span>
+                            <h4 class="text-lg font-extrabold text-foreground capitalize">@_activeMenu</h4>
+                        </div>
+                        <SugarChip Color="SugarColor.Success" Size="SugarSize.Sm">Sincronizado</SugarChip>
+                    </div>
+                    <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                        El contenedor principal se ajusta fluidamente cuando <code>SugarSidebar</code> alterna entre su ancho completo (<code>256px</code>) y su modo riel compacto de iconos (<code>68px</code>).
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-surface border border-border/80 flex items-center justify-between text-xs">
+                    <span class="text-muted">Estado actual del Sidebar:</span>
+                    <span class="font-mono font-bold text-accent">@(_isCollapsed ? "Collapsed (68px)" : "Expanded (256px)") • Sección: @_activeMenu</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private bool _isCollapsed = false;
+    private string _activeMenu = "dashboard";
+
+    private const string _codeExample = @"<SugarSidebar @bind-Collapsed=""@isCollapsed"" @bind-ActiveKey=""@activeMenu"">
+    <HeaderContent>
+        <span class=""font-bold"">Sugar Cloud</span>
+    </HeaderContent>
+    <ChildContent>
+        <SugarSidebarSection Title=""Plataforma"">
+            <SugarSidebarItem Key=""dashboard"" Title=""Panel General"" Badge=""Live"" />
+            <SugarSidebarItem Key=""analytics"" Title=""Analítica"" Badge=""12"" />
+        </SugarSidebarSection>
+    </ChildContent>
+    <FooterContent>
+        <SugarAvatar Initials=""EA"" Status=""SugarColor.Success"" />
+    </FooterContent>
+</SugarSidebar>";
+}

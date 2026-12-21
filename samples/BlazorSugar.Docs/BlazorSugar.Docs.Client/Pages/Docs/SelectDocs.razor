@@ -1,0 +1,101 @@
+@page "/docs/select"
+
+<PageTitle>SugarSelect &amp; Pickers - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Collections &amp; Pickers
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Select, ComboBox &amp; Autocomplete
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Selectores modales y desplegables con filtrado por tipeo, navegación por teclado y soporte de tipos genéricos estrictos.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <!-- Feedback -->
+            <div class="p-3 rounded-xl bg-surface-secondary/60 border border-border flex items-center justify-between">
+                <span class="text-xs text-muted">Selección actual:</span>
+                <span class="text-xs font-mono font-bold text-accent">@(_selectedCountry ?? "Ninguno")</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- SugarSelect -->
+                <div>
+                    <SugarSelect TValue="string"
+                                 @bind-Value="_selectedCountry"
+                                 Label="País de Residencia"
+                                 Options="@_countries"
+                                 Placeholder="Selecciona un país" />
+                </div>
+
+                <!-- SugarComboBox -->
+                <div>
+                    <SugarComboBox TItem="FrameworkItem"
+                                   Items="@_frameworks"
+                                   Label="Tecnología Principal (con búsqueda)"
+                                   Placeholder="Busca un framework..."
+                                   TextSelector="f => f.Name"
+                                   ValueSelector="f => f.Id"
+                                   @bind-Value="_selectedFramework" />
+                    @if (!string.IsNullOrEmpty(_selectedFramework))
+                    {
+                        <span class="text-xs text-muted block mt-1.5">ID Seleccionado: <strong class="text-foreground font-mono">@_selectedFramework</strong></span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    public record FrameworkItem(string Id, string Name);
+
+    private string? _selectedCountry = "es";
+    private string? _selectedFramework = "blazor";
+
+    private Dictionary<string, string> _countries = new()
+    {
+        { "es", "España" },
+        { "mx", "México" },
+        { "co", "Colombia" },
+        { "ar", "Argentina" },
+        { "us", "Estados Unidos" },
+        { "do", "República Dominicana" }
+    };
+
+    private List<FrameworkItem> _frameworks = new()
+    {
+        new("blazor", ".NET 10 Blazor"),
+        new("react", "React 19"),
+        new("vue", "Vue 3"),
+        new("svelte", "Svelte 5"),
+        new("angular", "Angular 18")
+    };
+
+    private const string _codeExample = @"<SugarSelect TValue=""string""
+             @bind-Value=""@selectedCountry""
+             Label=""País""
+             Options=""@countries"" />
+
+<SugarComboBox TItem=""FrameworkItem""
+               Items=""@frameworks""
+               Label=""Framework""
+               TextSelector=""f => f.Name""
+               ValueSelector=""f => f.Id""
+               @bind-Value=""@selectedFramework"" />";
+}

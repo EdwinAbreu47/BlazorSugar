@@ -1,0 +1,265 @@
+@page "/docs/input"
+
+<PageTitle>SugarInput, SearchBar &amp; PasswordInput - BlazorSugar</PageTitle>
+
+<div class="space-y-12 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Forms &bull; Controles de Entrada
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Input, SearchBar &amp; Password
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-3xl leading-relaxed">
+            Campos de formulario de alta fidelidad para Blazor .NET 10. Incluye búsqueda en tiempo real con debounce integrado, entrada de contraseña con medidor de fortaleza y revelador visual, y controles estándar con enlace bidireccional reactivo.
+        </p>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 1. SEARCHBAR EN VIVO                                      -->
+    <!-- ========================================================= -->
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="text-lg font-bold text-foreground">SugarSearchBar (Búsqueda Reactiva)</h3>
+                <p class="text-xs text-muted">Búsqueda con debounce configurable (300ms), atajo de teclado, spinner de carga y botón de limpieza instantánea.</p>
+            </div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/25">
+                Nuevo Componente
+            </span>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                <div class="md:col-span-2">
+                    <SugarSearchBar @bind-Value="_searchQuery"
+                                    Placeholder="Buscar módulos, componentes o usuarios..."
+                                    ShortcutText="⌘K"
+                                    IsLoading="_isSearching"
+                                    DebounceMs="250"
+                                    OnSearch="HandleSearch"
+                                    OnClear="HandleSearchClear" />
+                </div>
+                <div class="flex items-center gap-4 bg-surface-secondary/50 p-2.5 rounded-xl border border-border">
+                    <SugarSwitch @bind-Value="_simulateSearchLoading" Label="Simular Carga" />
+                </div>
+            </div>
+
+            <!-- Live Filtered Results Preview -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs text-muted">
+                    <span>Resultados filtrados en tiempo real (@FilteredItems.Count encontrados):</span>
+                    <span>Término: <strong class="text-accent font-mono">@(_searchQuery == "" ? "(Todos)" : _searchQuery)</strong></span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                    @foreach (var item in FilteredItems)
+                    {
+                        <div class="p-3 rounded-xl bg-surface-secondary/40 border border-border/70 flex items-center justify-between hover:border-accent/40 transition-colors">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-2 h-2 rounded-full bg-accent"></span>
+                                <span class="text-xs font-semibold text-foreground">@item.Name</span>
+                            </div>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface text-muted border border-border/60">
+                                @item.Category
+                            </span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 2. PASSWORD INPUT EN VIVO                                 -->
+    <!-- ========================================================= -->
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="text-lg font-bold text-foreground">SugarPasswordInput (Contraseña &amp; Fortaleza)</h3>
+                <p class="text-xs text-muted">Alternador de visibilidad (ojo), botón de limpiar (×), cálculo automático de fuerza (0-4), detección de Bloq Mayús y validación.</p>
+            </div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/25">
+                Nuevo Componente
+            </span>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- With Strength Meter -->
+                <div class="space-y-4">
+                    <SugarPasswordInput @bind-Value="_passwordValue"
+                                        Label="Nueva Contraseña"
+                                        Placeholder="Crea una contraseña segura"
+                                        ShowStrengthMeter="true"
+                                        ShowLockIcon="true"
+                                        ShowCapsLockWarning="true"
+                                        Description="Prueba escribiendo letras minúsculas, mayúsculas, números y símbolos." />
+                </div>
+
+                <!-- Repeat / Confirm Password -->
+                <div class="space-y-4">
+                    <SugarPasswordInput @bind-Value="_confirmPasswordValue"
+                                        Label="Confirmar Contraseña"
+                                        Placeholder="Repite tu contraseña"
+                                        ShowStrengthMeter="false"
+                                        ShowLockIcon="true"
+                                        Description="@(string.IsNullOrEmpty(_confirmPasswordValue) ? "Vuelve a escribir la contraseña para verificar." : (_passwordValue == _confirmPasswordValue ? "✓ Las contraseñas coinciden" : "✗ Las contraseñas no coinciden"))" />
+
+                    @if (!string.IsNullOrEmpty(_confirmPasswordValue) && _passwordValue == _confirmPasswordValue)
+                    {
+                        <div class="p-2.5 rounded-xl bg-success/10 border border-success/30 flex items-center gap-2 text-success text-xs font-medium animate-in fade-in">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span>¡Contraseñas verificadas correctamente!</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 3. INPUT ESTÁNDAR, SWITCH & CHECKBOX                      -->
+    <!-- ========================================================= -->
+    <div class="space-y-4">
+        <div>
+            <h3 class="text-lg font-bold text-foreground">SugarInput, Switch &amp; CheckBox</h3>
+            <p class="text-xs text-muted">Controles de formulario nativos con radio circular centrado y enlace reactivo.</p>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Standard Input -->
+                <SugarInput @bind-Value="_textValue"
+                            Label="Nombre Completo"
+                            Placeholder="Ej. Alexander Hamilton"
+                            Description="Visible para todos los miembros de tu equipo." />
+
+                <!-- Email Input -->
+                <SugarInput @bind-Value="_emailValue"
+                            Label="Correo Electrónico"
+                            Type="email"
+                            Placeholder="alexander@sugar.io"
+                            Description="Recibirás confirmación de inicio de sesión." />
+            </div>
+
+            <!-- Text Area -->
+            <div>
+                <SugarTextArea @bind-Value="_bioValue"
+                               Label="Biografía / Descripción"
+                               Placeholder="Cuéntanos un poco sobre ti o tu equipo..."
+                               Rows="3" />
+            </div>
+
+            <!-- Toggles and Checks -->
+            <div class="pt-4 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <SugarSwitch @bind-Value="_notifications" Label="Notificaciones por correo" />
+                    <span class="text-xs text-muted block ml-14">Estado: <strong class="text-foreground">@(_notifications ? "Activadas" : "Desactivadas")</strong></span>
+                </div>
+                <div class="space-y-2">
+                    <SugarCheckbox @bind-Value="_agreeTerms" Label="Acepto los términos y condiciones de servicio" />
+                    <span class="text-xs text-muted block ml-7">Estado: <strong class="text-foreground">@(_agreeTerms ? "Aceptado" : "Pendiente")</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 4. EJEMPLOS DE CÓDIGO                                     -->
+    <!-- ========================================================= -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplos de Código en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private string _searchQuery = "";
+    private bool _isSearching = false;
+    private bool _simulateSearchLoading = false;
+
+    private string _passwordValue = "Azucar!2026";
+    private string _confirmPasswordValue = "Azucar!2026";
+
+    private string _textValue = "Alex Vance";
+    private string _emailValue = "alex@acme.com";
+    private string _bioValue = "Liderando arquitectura de software de alta escala y componentes web modernos.";
+    private bool _notifications = true;
+    private bool _agreeTerms = true;
+
+    private record SearchItem(string Name, string Category);
+
+    private readonly List<SearchItem> _catalogItems = new()
+    {
+        new("SugarSearchBar", "Forms"),
+        new("SugarPasswordInput", "Forms"),
+        new("SugarTable", "Data"),
+        new("SugarDataGrid", "Data"),
+        new("SugarModal", "Overlays"),
+        new("SugarPopover", "Overlays"),
+        new("SugarKanban", "Data"),
+        new("SugarMap", "Geospatial"),
+        new("SugarRadioGroup", "Forms"),
+        new("SugarCheckboxGroup", "Forms"),
+        new("SugarToast", "Feedback"),
+        new("SugarCharts", "Analytics")
+    };
+
+    private List<SearchItem> FilteredItems => string.IsNullOrWhiteSpace(_searchQuery)
+        ? _catalogItems
+        : _catalogItems.Where(i => i.Name.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) ||
+                                  i.Category.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase)).ToList();
+
+    private async Task HandleSearch(string query)
+    {
+        if (_simulateSearchLoading)
+        {
+            _isSearching = true;
+            StateHasChanged();
+            await Task.Delay(400);
+            _isSearching = false;
+            StateHasChanged();
+        }
+    }
+
+    private void HandleSearchClear()
+    {
+        _searchQuery = string.Empty;
+    }
+
+    private const string _codeExample = @"<!-- 1. Barra de Búsqueda con Debounce y Atajo de Teclado -->
+<SugarSearchBar @bind-Value=""@searchQuery""
+                Placeholder=""Buscar componentes...""
+                ShortcutText=""⌘K""
+                DebounceMs=""300""
+                OnSearch=""HandleSearch""
+                OnClear=""HandleSearchClear"" />
+
+<!-- 2. Campo de Contraseña con Medidor de Fuerza, Botón de Limpiar y Revelador Visual -->
+<SugarPasswordInput @bind-Value=""@userPassword""
+                    Label=""Contraseña""
+                    ShowStrengthMeter=""true""
+                    ShowClearButton=""true""
+                    ShowLockIcon=""true""
+                    ShowCapsLockWarning=""true"" />
+
+<!-- 3. Campo de Entrada Estándar y Textarea -->
+<SugarInput @bind-Value=""@userName""
+            Label=""Nombre Completo""
+            Placeholder=""Ingresa tu nombre"" />
+
+<SugarTextArea @bind-Value=""@userBio""
+               Label=""Biografía""
+               Rows=""3"" />
+
+<!-- 4. Switch y Checkbox -->
+<SugarSwitch @bind-Value=""@emailNotifications""
+             Label=""Recibir novedades por email"" />
+
+<SugarCheckbox @bind-Value=""@termsAccepted""
+               Label=""Acepto términos y condiciones"" />";
+}

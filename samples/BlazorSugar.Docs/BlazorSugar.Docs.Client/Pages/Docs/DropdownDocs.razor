@@ -1,0 +1,60 @@
+@page "/docs/dropdown"
+
+<PageTitle>SugarDropdown - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Navigation &amp; Menus
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            Dropdown Menu
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-2xl leading-relaxed">
+            Menú contextual desplegable con atajos de teclado visuales, separadores lógicos, items de peligro destructivo y cierre automático al interactuar fuera.
+        </p>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="space-y-4">
+        <h3 class="text-lg font-bold text-foreground">Playground Interactivo en Vivo</h3>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <!-- Feedback -->
+            <div class="p-3 rounded-xl bg-surface-secondary/60 border border-border flex items-center justify-between">
+                <span class="text-xs text-muted">Última acción seleccionada:</span>
+                <span class="text-xs font-mono font-bold text-accent">@(_lastAction ?? "Ninguna")</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4">
+                <SugarDropdown ButtonText="Acciones de Cuenta">
+                    <SugarDropdownItem Text="Editar Perfil" Shortcut="⌘E" OnClick='() => SelectAction("Editar Perfil")' />
+                    <SugarDropdownItem Text="Preferencias de Facturación" Shortcut="⌘B" OnClick='() => SelectAction("Facturación")' />
+                    <SugarDropdownItem Text="Miembros del Equipo" OnClick='() => SelectAction("Miembros")' />
+                    <SugarDropdownItem IsDivider="true" />
+                    <SugarDropdownItem Text="Cerrar Sesión" IsDanger="true" OnClick='() => SelectAction("Cerrar Sesión")' />
+                </SugarDropdown>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Example -->
+    <div class="space-y-3">
+        <h3 class="text-lg font-bold text-foreground">Ejemplo de Uso en Blazor</h3>
+        <SugarCodeBlock Language="razor" Code="@_codeExample" />
+    </div>
+</div>
+
+@code {
+    private string? _lastAction;
+
+    private void SelectAction(string action) => _lastAction = action;
+
+    private const string _codeExample = @"<SugarDropdown ButtonText=""Gestionar Registro"">
+    <SugarDropdownItem Text=""Editar"" Shortcut=""⌘E"" OnClick=""HandleEdit"" />
+    <SugarDropdownItem Text=""Duplicar"" Shortcut=""⌘D"" OnClick=""HandleDuplicate"" />
+    <SugarDropdownItem IsDivider=""true"" />
+    <SugarDropdownItem Text=""Eliminar Definitivamente"" IsDanger=""true"" OnClick=""HandleDelete"" />
+</SugarDropdown>";
+}

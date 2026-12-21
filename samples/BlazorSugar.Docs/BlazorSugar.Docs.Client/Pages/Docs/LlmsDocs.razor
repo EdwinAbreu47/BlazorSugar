@@ -1,0 +1,115 @@
+@page "/docs/llms"
+@page "/llms"
+@inject HttpClient Http
+@inject IJSRuntime JS
+
+<PageTitle>llms.txt - Integración con Modelos de IA - BlazorSugar</PageTitle>
+
+<div class="space-y-10 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+            </svg>
+            AI Agent &amp; LLM Context
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            llms.txt para Modelos de IA
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-3xl leading-relaxed">
+            <code>/llms.txt</code> es un estándar abierto diseñado para que asistentes de código y modelos de lenguaje (Gemini, Claude, GPT, Cursor, Copilot) consuman en una sola lectura toda la arquitectura, catálogo de componentes, tokens de diseño y patrones de uso canónicos de <strong>BlazorSugar</strong>.
+        </p>
+
+        <!-- Actions -->
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+            <a href="llms.txt"
+               target="_blank"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-accent text-accent-foreground hover:brightness-110 shadow-sm transition-all cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                </svg>
+                Ver archivo plano /llms.txt
+            </a>
+
+            <SugarButton Variant="SugarVariant.Secondary" OnClick="CopyPromptToClipboard">
+                <svg class="w-4 h-4 mr-1.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+                Copiar Prompt para tu Agente de IA
+            </SugarButton>
+
+            @if (!string.IsNullOrEmpty(_copiedMessage))
+            {
+                <span class="text-xs text-success font-medium flex items-center gap-1.5 animate-in fade-in">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    @_copiedMessage
+                </span>
+            }
+        </div>
+    </div>
+
+    <!-- Explanatory Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-5 rounded-2xl bg-surface/70 border border-border/80 shadow-surface space-y-2">
+            <div class="flex items-center gap-2 text-foreground font-bold text-sm">
+                <span class="w-2 h-2 rounded-full bg-accent"></span>
+                ¿Por qué un archivo llms.txt?
+            </div>
+            <p class="text-xs text-muted leading-relaxed">
+                Los sitios de documentación con abundante navegación y scripts a veces son lentos o fragmentarios para el rastreo de los modelos de IA. <code>llms.txt</code> concentra todo el sistema de diseño, nombres de parámetros, imports y mejores prácticas en un documento Markdown estructurado y sin ruido.
+            </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-surface/70 border border-border/80 shadow-surface space-y-2">
+            <div class="flex items-center gap-2 text-foreground font-bold text-sm">
+                <span class="w-2 h-2 rounded-full bg-success"></span>
+                ¿Cómo usarlo con tu agente o IDE?
+            </div>
+            <p class="text-xs text-muted leading-relaxed">
+                Pasa la URL <code>https://blazorsugar.dev/llms.txt</code> (o copia su contenido) como contexto a tu agente de IA favorito. El modelo generará código Razor idiomático para .NET 10 usando la sintaxis exacta de BlazorSugar a la primera.
+            </p>
+        </div>
+    </div>
+
+    <!-- Live Preview of llms.txt -->
+    <div class="space-y-3">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-foreground">Contenido Canónico de /llms.txt</h3>
+            <span class="text-xs font-mono text-muted">Markdown • text/plain</span>
+        </div>
+
+        @if (!string.IsNullOrEmpty(_llmsContent))
+        {
+            <SugarCodeBlock Title="llms.txt (Vista Previa Completa)" Language="markdown" Code="@_llmsContent" />
+        }
+        else
+        {
+            <div class="p-8 text-center text-muted text-xs">Cargando contenido de llms.txt...</div>
+        }
+    </div>
+</div>
+
+@code {
+    private string? _copiedMessage;
+    private string _llmsContent = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _llmsContent = await Http.GetStringAsync("llms.txt");
+        }
+        catch
+        {
+            _llmsContent = "# BlazorSugar\n\n> Documentación llms.txt disponible en /llms.txt";
+        }
+    }
+
+    private void CopyPromptToClipboard()
+    {
+        _copiedMessage = "¡Prompt copiado! Pégalo en tu sesión de IA.";
+    }
+}

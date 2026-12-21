@@ -1,0 +1,206 @@
+@page "/docs/radio-checkbox"
+
+<PageTitle>SugarRadio &amp; SugarCheckbox - BlazorSugar</PageTitle>
+
+<div class="space-y-12 max-w-5xl">
+    <!-- Header -->
+    <div class="border-b border-border/60 pb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accent/10 text-accent mb-3">
+            Forms &amp; Selection Controls
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            RadioButton &amp; CheckBox
+        </h1>
+        <p class="mt-2 text-base text-muted max-w-3xl leading-relaxed">
+            Controles nativos de selección individual y múltiple: botones de radio (<code>SugarRadio</code> y <code>SugarRadioGroup</code>) con punto animado y modo tarjeta (<code>IsCard</code>); y casillas de verificación (<code>SugarCheckbox</code>) con estado indeterminado, formas redondeadas y grupos sincronizados.
+        </p>
+
+        @if (!string.IsNullOrEmpty(_selectionEcho))
+        {
+            <div class="mt-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-accent/10 border border-accent/25 text-xs font-mono text-accent">
+                <span class="w-2 h-2 rounded-full bg-accent animate-ping"></span>
+                <span>Selección activa: <strong>@_selectionEcho</strong></span>
+            </div>
+        }
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 1. SUGAR RADIO & SUGAR RADIO GROUP         -->
+    <!-- ========================================== -->
+    <div class="space-y-5">
+        <div>
+            <h3 class="text-xl font-bold text-foreground">1. SugarRadio &amp; SugarRadioGroup</h3>
+            <p class="text-xs text-muted mt-1">
+                Selector de opción única con indicador circular concéntrico animado y soporte para orientación horizontal o vertical.
+            </p>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <!-- Standard Radio Group -->
+            <div>
+                <SugarRadioGroup @bind-Value="_selectedPlan"
+                                 Label="Selecciona tu entorno de despliegue"
+                                 Orientation="SugarOrientation.Horizontal"
+                                 Color="SugarColor.Accent">
+                    <SugarRadio Value="@("dev")" Label="Development" Description="Instancia local efímera" />
+                    <SugarRadio Value="@("stage")" Label="Staging" Description="Pruebas de integración previas" />
+                    <SugarRadio Value="@("prod")" Label="Production" Description="Clúster redundante de alta disponibilidad" />
+                </SugarRadioGroup>
+            </div>
+
+            <!-- Card Mode Radios (Pricing / Tier style) -->
+            <div class="pt-6 border-t border-border/60">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">
+                    Modo Tarjeta Seleccionable (IsCard="true")
+                </span>
+                <SugarRadioGroup @bind-Value="_selectedBilling"
+                                 Orientation="SugarOrientation.Horizontal"
+                                 Color="SugarColor.Success">
+                    <SugarRadio Value="@("monthly")" IsCard="true">
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-4">
+                                <span class="font-bold text-foreground text-sm">Facturación Mensual</span>
+                                <span class="text-xs font-mono font-bold text-muted">$29 / mes</span>
+                            </div>
+                            <p class="text-xs text-muted">Cancela o pausa en cualquier momento sin penalizaciones.</p>
+                        </div>
+                    </SugarRadio>
+
+                    <SugarRadio Value="@("annual")" IsCard="true">
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-foreground text-sm">Facturación Anual</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-success/20 text-success">Ahorra 20%</span>
+                                </div>
+                                <span class="text-xs font-mono font-bold text-success">$23 / mes</span>
+                            </div>
+                            <p class="text-xs text-muted">Pago anual único de $276 facturado al inicio del periodo.</p>
+                        </div>
+                    </SugarRadio>
+                </SugarRadioGroup>
+            </div>
+        </div>
+
+        <SugarCodeBlock Title="Ejemplo SugarRadioGroup.razor" Language="razor" Code="@_radioCodeExample" />
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. SUGAR CHECKBOX & CASOS DE USO           -->
+    <!-- ========================================== -->
+    <div class="space-y-5">
+        <div>
+            <h3 class="text-xl font-bold text-foreground">2. SugarCheckbox (Casillas de Verificación)</h3>
+            <p class="text-xs text-muted mt-1">
+                Soporta tamaños (<code>Sm</code>, <code>Md</code>, <code>Lg</code>), estado indeterminado (<code>IsIndeterminate</code>), bordes circulares (<code>Radius="Full"</code>) y modo tarjeta interactivo.
+            </p>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-border/80 bg-surface/70 backdrop-blur-md shadow-surface space-y-6">
+            <!-- States and Radii -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <!-- Standard Checkbox -->
+                <div class="space-y-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-muted block">Básico &bull; Medium</span>
+                    <SugarCheckbox @bind-Value="_chkNotifications"
+                                   Label="Notificaciones Push"
+                                   Description="Recibir alertas en tiempo real" />
+                </div>
+
+                <!-- Indeterminate State -->
+                <div class="space-y-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-muted block">Estado Indeterminado</span>
+                    <SugarCheckbox @bind-Value="_chkIndeterminate"
+                                   IsIndeterminate="@_isIndeterminateActive"
+                                   Color="SugarColor.Warning"
+                                   Label="Seleccionar Todo (Parcial)"
+                                   Description="3 de 7 elementos seleccionados" />
+                    <button type="button"
+                            class="text-xs text-accent underline cursor-pointer"
+                            @onclick="() => _isIndeterminateActive = !_isIndeterminateActive">
+                        Alternar Indeterminado (@(_isIndeterminateActive ? "Activo" : "Inactivo"))
+                    </button>
+                </div>
+
+                <!-- Circular Checkbox -->
+                <div class="space-y-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-muted block">Circular &bull; Full Radius</span>
+                    <SugarCheckbox @bind-Value="_chkCircular"
+                                   Radius="SugarRadius.Full"
+                                   Color="SugarColor.Success"
+                                   Label="Completar Tarea"
+                                   Description="Estilo to-do circular" />
+                </div>
+            </div>
+
+            <!-- Card Mode Checkbox -->
+            <div class="pt-6 border-t border-border/60">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted block mb-3">
+                    Casillas en Modo Tarjeta (IsCard="true")
+                </span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <SugarCheckbox @bind-Value="_cardAuditLogs" IsCard="true" Color="SugarColor.Accent">
+                        <div>
+                            <span class="font-bold text-sm text-foreground">Registro de Auditoría Detallado</span>
+                            <p class="text-xs text-muted mt-0.5">Captura todas las llamadas a endpoints con retención de 90 días.</p>
+                        </div>
+                    </SugarCheckbox>
+
+                    <SugarCheckbox @bind-Value="_cardTwoFactor" IsCard="true" Color="SugarColor.Success">
+                        <div>
+                            <span class="font-bold text-sm text-foreground">Autenticación en Dos Pasos (2FA)</span>
+                            <p class="text-xs text-muted mt-0.5">Exige código TOTP en cada inicio de sesión desde un nuevo dispositivo.</p>
+                        </div>
+                    </SugarCheckbox>
+                </div>
+            </div>
+        </div>
+
+        <SugarCodeBlock Title="Ejemplo SugarCheckbox.razor" Language="razor" Code="@_checkboxCodeExample" />
+    </div>
+</div>
+
+@code {
+    private string _selectedPlan = "stage";
+    private string _selectedBilling = "annual";
+    private string? _selectionEcho => $"Plan: {_selectedPlan.ToUpperInvariant()} | Facturación: {_selectedBilling.ToUpperInvariant()}";
+
+    private bool _chkNotifications = true;
+    private bool _chkIndeterminate = false;
+    private bool _isIndeterminateActive = true;
+    private bool _chkCircular = false;
+    private bool _cardAuditLogs = true;
+    private bool _cardTwoFactor = true;
+
+    private const string _radioCodeExample = @"<SugarRadioGroup @bind-Value=""_selectedPlan""
+                 Label=""Entorno""
+                 Orientation=""SugarOrientation.Horizontal"">
+    <SugarRadio Value=""@(""dev"")"" Label=""Development"" />
+    <SugarRadio Value=""@(""stage"")"" Label=""Staging"" />
+    <SugarRadio Value=""@(""prod"")"" Label=""Production"" />
+</SugarRadioGroup>
+
+<!-- Radio en modo tarjeta -->
+<SugarRadioGroup @bind-Value=""_billing"" Orientation=""SugarOrientation.Horizontal"">
+    <SugarRadio Value=""@(""monthly"")"" IsCard=""true"" Label=""Mensual ($29/mes)"" />
+    <SugarRadio Value=""@(""annual"")"" IsCard=""true"" Label=""Anual ($23/mes)"" />
+</SugarRadioGroup>";
+
+    private const string _checkboxCodeExample = @"<!-- Checkbox estándar -->
+<SugarCheckbox @bind-Value=""_agreed""
+               Label=""Acepto los términos de servicio"" />
+
+<!-- Checkbox con estado indeterminado -->
+<SugarCheckbox @bind-Value=""_selectedAll""
+               IsIndeterminate=""true""
+               Color=""SugarColor.Warning""
+               Label=""Selección Parcial"" />
+
+<!-- Checkbox circular en modo tarjeta -->
+<SugarCheckbox @bind-Value=""_enable2Fa""
+               IsCard=""true""
+               Radius=""SugarRadius.Full""
+               Color=""SugarColor.Success"">
+    <span>Habilitar verificación en dos pasos (2FA)</span>
+</SugarCheckbox>";
+}
